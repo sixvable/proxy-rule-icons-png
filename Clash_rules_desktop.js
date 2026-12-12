@@ -2,9 +2,16 @@
 // 完整全局扩展脚本。全部复制到 Clash Verge Rev 的全局扩展脚本。
 // 全局扩展配置使用 {}。不需要刷新机场订阅。
 // Proxy 首选香港，Crypto-Binance 首选台湾。保留字幕直连和订阅的节点 DNS，缺失时补齐阿里 DoH。
-function main(config) {
-  var source = JSON.parse(JSON.stringify(config || {}));
-  var result = JSON.parse(JSON.stringify(source));
+// 静态订阅自动裁剪空地区。可选的手动规则标记及顺序见 README。
+function main(config, profileName) {
+  var source = config || {};
+  var result = {};
+  // 可选：按订阅名称提供额外的前置规则。名称只用于本地匹配，不写入日志。
+  var rulesByProfile = {
+    // "示例订阅": ["DOMAIN-SUFFIX,example.org,Proxy"]
+  };
+  var stats = {removed: 0, custom: 0, skipped: 0, blocked: 0, badMarkers: false};
+  var pinned = Object.create(null);
   var airportDns = source.dns || {};
   function list(s) { return s ? s.split(",") : []; }
   var baseMenu = list("Proxy,America,Japan,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Singapore,Southeast.Asia,Canada,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,PASS");
@@ -40,9 +47,7 @@ function main(config) {
     {"name":null,"type":"select","icon":null,"include-all":true,"proxies":null,"filter":null,"exclude-filter":excludeFilter},
     {"name":null,"type":"url-test","include-all":true,"url":"https://www.gstatic.com/generate_204","interval":300,"lazy":true,"hidden":true,"expected-status":"204","tolerance":50,"filter":null,"exclude-filter":excludeFilter},
     {"name":null,"type":"fallback","include-all":true,"url":"https://www.gstatic.com/generate_204","interval":300,"lazy":true,"hidden":true,"expected-status":"204","filter":null,"exclude-filter":excludeFilter},
-    {"name":null,"default-selected":"DIRECT","icon":null,"type":"select","proxies":null},
     {"name":null,"type":"select","icon":null,"proxies":null,"use":["AppleTV 字幕桥接节点"]},
-    {"name":null,"icon":null,"type":"select","default-selected":"Proxy","proxies":null},
   ];
   var groupRows = [
     [0,"Proxy",icon("Rocket"),list("HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
@@ -104,13 +109,13 @@ function main(config) {
     [3,"AF-FallBack",filters["Africa"]],
     [3,"SAM-FallBack",filters["South.America"]],
     [3,"All-FallBack",filters["AllServer"]],
-    [4,"Video-AppleTV",icon("Apple_TV"),menu("DIRECT,America")],
-    [5,"Apple TV 双语字幕",icon("Apple_TV"),list("DIRECT")],
+    [0,"Video-AppleTV",icon("Apple_TV"),menu("DIRECT,America")],
+    [4,"Apple TV 双语字幕",icon("Apple_TV"),list("DIRECT")],
     [0,"Network-LAN",icon("WiFi"),menu("DIRECT,REJECT,REJECT-DROP,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
     [0,"Protection-HTTPDNS",icon("Hijacking"),menu("REJECT-DROP,REJECT,DIRECT,America,Japan,UnitedKingdom,Australia")],
     [0,"Protection-Hijacking",icon("Hijacking"),menu("REJECT-DROP,REJECT,DIRECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
     [0,"DNS-China",icon("China"),menu("DIRECT,REJECT-DROP,REJECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [6,"DNS-Global",icon("World_Map"),list("Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
+    [0,"DNS-Global",icon("World_Map"),list("Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
     [0,"NTP-Global",icon("World_Map"),menu("DIRECT,America,Japan,UnitedKingdom,Australia")],
     [0,"NTP-China",icon("China"),menu("DIRECT,REJECT-DROP,REJECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
     [0,"Meeting-Zoom","https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/zoom.png",list("DIRECT,Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer")],
@@ -179,13 +184,25 @@ function main(config) {
     [0,"Apps-Apple",icon("Apple"),menu("DIRECT,America,Proxy,UnitedKingdom")],
     [0,"Apps-Microsoft",icon("Microsoft"),menu("DIRECT,America,Proxy,UnitedKingdom")],
   ];
-  var groups = groupRows.map(function (row, index) {
-    var g = JSON.parse(JSON.stringify(groupTemplates[row[0]]));
+  // 业务策略默认跟随 Proxy，以下为例外。菜单顺序和初始选择独立维护。
+  var defaults = Object.create(null);
+  function prefer(target, names) {
+    list(names).forEach(function (name) { defaults[name] = target; });
+  }
+  prefer("HongKong", "Proxy");
+  prefer("Proxy", "Final,DNS-Global");
+  prefer("DIRECT", "Video-AppleTV,Apple TV 双语字幕,Network-LAN,DNS-China,NTP-Global,NTP-China,Meeting-Zoom,Country-China,Speedtest,NAS-Synology,Home-Aqara,Drive-OneDrive");
+  prefer("DIRECT", "Game-Xbox,Game-PlayStation,Game-Nintendo,AI-AppleAI,Tool-Adobe,Tool-GitHub,Tool-BingEdge,Tool-Notion,Apps-Apple,Apps-Microsoft");
+  prefer("REJECT-DROP", "Protection-HTTPDNS,Protection-Hijacking");
+  prefer("TaiWan", "Crypto-Binance,AI-OpenAI,AI-Grok,AI-Claude,AI-Gemini,AI-Copilot,AI-GlobalAI");
+  var groups = groupRows.map(function (row) {
+    var g = Object.assign({}, groupTemplates[row[0]]);
     var i = 1;
     ["name","icon","proxies","filter"].forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(g, key)) g[key] = row[i++];
     });
-    if (row[0] === 0 && index > 1) return {name:g.name, icon:g.icon, type:g.type, proxies:g.proxies};
+    if (row[0] === 1) defaults[g.name] = g.proxies[0]; // 地区首选对应的 Auto
+    if (g.type === "url-test" || g.type === "fallback") g["empty-fallback"] = "REJECT";
     return g;
   });
   var ruleProviders = {};
@@ -456,6 +473,12 @@ function main(config) {
       "MATCH                                                        , Final",
     ],
   };
+  // 只复制要保留的订阅字段。规则和未被引用的原策略组不参与深拷贝。
+  Object.keys(source).forEach(function (key) {
+    if (own(desktopOverride, key) || key === 'proxies' || key === '__proto__') return;
+    var value = source[key];
+    result[key] = value && typeof value === 'object' ? copy(value) : value;
+  });
   Object.keys(desktopOverride).forEach(function (key) {
     result[key] = desktopOverride[key];
   });
@@ -477,7 +500,7 @@ function main(config) {
   Object.keys(builtins).forEach(function (name) { used[name] = true; });
   desktopOverride['proxy-groups'].forEach(function (g) { used[g.name] = true; });
   used['Apple TV 字幕桥接'] = true;
-  var nodes = Array.isArray(source.proxies) ? source.proxies : [];
+  var nodes = Array.isArray(source.proxies) ? copy(source.proxies) : [];
   var oldGroups = Object.create(null);
   (Array.isArray(source['proxy-groups']) ? source['proxy-groups'] : []).forEach(function (g) {
     if (!g || typeof g.name !== 'string') fail('机场策略组缺少有效名称');
@@ -509,7 +532,7 @@ function main(config) {
     }
   });
 
-  var originalProviders = source['proxy-providers'] || {};
+  var originalProviders = copy(source['proxy-providers'] || {});
   var providers = Object.create(null);
   var providerNames = Object.create(null);
   Object.keys(originalProviders).forEach(function (name) { used[name] = true; });
@@ -530,6 +553,7 @@ function main(config) {
     if (typeof name !== 'string' || !name) fail(context + ' 缺少有效的代理名称');
     if (own(oldGroups, name)) return retainGroup(name);
     if (own(nodeNames, name)) return nodeNames[name];
+    if (own(desktopNames, name)) pinned[name] = true;
     if (own(builtins, name) || own(desktopNames, name)) return name;
     fail(context + ' 引用了不存在的代理或策略组：' + name);
   }
@@ -554,7 +578,7 @@ function main(config) {
     }
     if (group['default-selected']) {
       var selected = group['default-selected'];
-      if (own(oldGroups, selected) || own(nodeNames, selected)) {
+      if (own(oldGroups, selected) || own(nodeNames, selected) || own(desktopNames, selected)) {
         group['default-selected'] = resolveReference(selected, '机场依赖组的默认选择');
       }
     }
@@ -596,7 +620,7 @@ function main(config) {
     var tail = value.slice(hash + 1);
     var amp = tail.indexOf('&');
     var transport = amp < 0 ? tail : tail.slice(0, amp);
-    if (!own(oldGroups, transport) && !own(nodeNames, transport)) return value;
+    if (!own(oldGroups, transport) && !own(nodeNames, transport) && !own(desktopNames, transport)) return value;
     return value.slice(0, hash + 1) + resolveReference(transport, '机场节点 DNS') + (amp < 0 ? '' : tail.slice(amp));
   }
   // Node DNS policies may depend on airport rule providers, not only proxy groups.
@@ -673,7 +697,162 @@ function main(config) {
     });
     result.dns['proxy-server-nameserver-policy'] = policies;
   }
-  result['proxy-groups'] = result['proxy-groups'].concat(retained);
+
+  // JS 只能看到静态节点和简单的 inline 列表。远端、文件、改名或二次过滤交由内核处理。
+  var candidates = nodes.map(function (node) { return node.name; });
+  var dynamic = Object.keys(originalProviders).some(function (name) {
+    var p = originalProviders[name];
+    if (p.type !== 'inline' || !Array.isArray(p.payload) || p.override ||
+        p.filter || p['exclude-filter'] || p['exclude-type']) return true;
+    return p.payload.some(function (node) {
+      if (!node || typeof node.name !== 'string') return true;
+      candidates.push(node.name);
+      return false;
+    });
+  });
+  function matcher(pattern) {
+    // 仅做“是否存在匹配”判断，将 Mihomo 的行内修饰符和后顾转成兼容的 JS 表达式。
+    return new RegExp(pattern.replace(/^\(\?i\)/, '').split('(?<![A-Z])').join('(?:^|[^A-Z])'), 'i');
+  }
+  var removed = Object.create(null);
+  if (!dynamic) {
+    try {
+      var excluded = matcher(excludeFilter);
+      candidates = candidates.filter(function (name) { return !excluded.test(name); });
+      groups.forEach(function (g) {
+        if (g.type !== 'select' || !g['include-all'] || g.name === 'AllServer') return;
+        var matches = matcher(g.filter);
+        if (candidates.some(function (name) { return matches.test(name); })) return;
+        removed[g.name] = removed[g.proxies[0]] = removed[g.proxies[1]] = true;
+        stats.removed++;
+        // 订阅 DNS 或链式代理引用的空地区仍需保留完整依赖，但不展示在业务菜单中。
+        if (pinned[g.name]) pinned[g.proxies[0]] = pinned[g.proxies[1]] = true;
+      });
+    } catch (e) {
+      // 运行时不支持某个表达式时不能把“未知”当作“空”。
+      removed = Object.create(null);
+      stats.removed = 0;
+      dynamic = true;
+    }
+  }
+  var visible = groups.filter(function (g) {
+    if (!removed[g.name]) return true;
+    if (!pinned[g.name]) return false;
+    g.hidden = true;
+    return true;
+  });
+  visible.forEach(function (g) {
+    if (g.type !== 'select') return;
+    if (!removed[g.name]) {
+      g.proxies = g.proxies.filter(function (name) { return !removed[name]; });
+    }
+    var target = defaults[g.name] || 'Proxy';
+    if (g.proxies.indexOf(target) === -1) {
+      // Proxy 优先选其他现有地区，最后是 AllServer。缺少台湾的业务跟随 Proxy。
+      target = g.name === 'Proxy' ? g.proxies[0] : 'Proxy';
+    }
+    if (g.proxies.indexOf(target) === -1) fail('默认策略不在菜单中：' + g.name);
+    g['default-selected'] = target;
+  });
+  result['proxy-groups'] = visible.concat(retained);
+
+  // Clash Verge 合并后的规则没有来源标签。仅接收标记外侧的前置和后置规则。
+  // 两个标记都必须唯一且顺序正确。中间的订阅规则（包括 MATCH）一律不导入。
+  var input = Array.isArray(source.rules) ? source.rules : [];
+  var start = -1, end = -1;
+  input.forEach(function (raw, i) {
+    if (typeof raw !== 'string' || raw.indexOf('cvr-') === -1) return;
+    var rule = raw.trim().replace(/\s*,\s*/g, ',');
+    if (rule === 'DOMAIN,cvr-prepend-end.invalid,DIRECT') {
+      if (start !== -1) stats.badMarkers = true;
+      start = i;
+    } else if (rule === 'DOMAIN,cvr-append-start.invalid,DIRECT') {
+      if (end !== -1) stats.badMarkers = true;
+      end = i;
+    }
+  });
+  if ((start !== -1 || end !== -1) && (start < 0 || end <= start)) stats.badMarkers = true;
+  var marked = !stats.badMarkers && start !== -1;
+  var before = marked ? input.slice(0, start) : [];
+  var after = marked ? input.slice(end + 1) : [];
+  if (typeof profileName === 'string' && own(rulesByProfile, profileName)) {
+    before = before.concat(rulesByProfile[profileName]);
+  }
+
+  function validCidr(value, type) {
+    var pair = value.split('/');
+    if (pair.length !== 2 || !/^\d{1,3}$/.test(pair[1])) return false;
+    var addr = pair[0], mask = Number(pair[1]);
+    if (addr.indexOf(':') === -1) {
+      var bytes = addr.split('.');
+      return type !== 'IP-CIDR6' && mask <= 32 && bytes.length === 4 &&
+        bytes.every(function (b) { return /^(0|[1-9]\d{0,2})$/.test(b) && Number(b) <= 255; });
+    }
+    if (mask > 128 || addr.indexOf(':::') !== -1) return false;
+    var halves = addr.split('::');
+    var parts = [];
+    halves.forEach(function (half) { if (half) parts = parts.concat(half.split(':')); });
+    return (halves.length === 1 ? parts.length === 8 : halves.length === 2 && parts.length < 8) &&
+      parts.every(function (part) { return /^[\da-f]{1,4}$/i.test(part); });
+  }
+  var seen = Object.create(null);
+  function manualRule(raw) {
+    if (typeof raw !== 'string' || /[\r\n\0]/.test(raw)) return null;
+    var parts = raw.split(',').map(function (s) { return s.trim(); });
+    var type = parts[0].toUpperCase(), value = parts[1], target = parts[2];
+    var ip = /^(IP-CIDR6?|SRC-IP-CIDR)$/.test(type);
+    if (!value || !target || (parts.length !== 3 &&
+        !(parts.length === 4 && parts[3] === 'no-resolve' && (ip || type === 'RULE-SET')))) return null;
+    if (ip) {
+      if (!validCidr(value, type)) return null;
+    } else if (type === 'RULE-SET') {
+      if (!own(ruleProviders, value)) return null;
+    } else if (/^DOMAIN(-SUFFIX|-KEYWORD)?$/.test(type)) {
+      if (/[\s/:]/.test(value)) return null;
+    } else if (type !== 'PROCESS-NAME' && type !== 'PROCESS-PATH') {
+      return null;
+    }
+    if (removed[target]) {
+      // 固定地区消失时不允许手动规则意外走直连或其他出口。
+      target = 'REJECT';
+      stats.blocked++;
+    } else if (!own(desktopNames, target) && !own(builtins, target)) {
+      if (!own(nodeNames, target)) return null;
+      target = nodeNames[target];
+    }
+    var key = type + ',' + value;
+    if (seen[key]) return null;
+    seen[key] = true;
+    return key + ',' + target + (parts.length === 4 ? ',no-resolve' : '');
+  }
+  function collect(rules) {
+    var accepted = [];
+    rules.forEach(function (raw) {
+      var rule = manualRule(raw);
+      if (rule) accepted.push(rule);
+      else stats.skipped++;
+    });
+    stats.custom += accepted.length;
+    return accepted;
+  }
+  if (before.length || after.length) {
+    // 保留回环、字幕桥接和本地直连；后置规则只在业务规则未命中时参与兜底。
+    var base = result.rules;
+    result.rules = base.slice(0, 6).concat(collect(before), base.slice(6, -2), collect(after), base.slice(-2));
+  }
+
+  if (typeof console !== 'undefined' && console) {
+    if (typeof console.info === 'function') {
+      console.info('[Clash-Desktop] 静态节点 ' + nodes.length + '，' +
+        (dynamic ? '保留动态地区' : '精简空地区 ' + stats.removed) +
+        '，策略组 ' + result['proxy-groups'].length + '，自定义规则 ' + stats.custom +
+        '，节点 DNS ' + (nodeDns.length ? '沿用订阅' : '补入 DoH'));
+    }
+    if (typeof console.warn === 'function' && (stats.badMarkers || stats.skipped || stats.blocked)) {
+      console.warn('[Clash-Desktop] ' + (stats.badMarkers ? '标记缺失、重复或顺序错误，未导入编辑器规则。' : '') +
+        '跳过无效或重复规则 ' + stats.skipped + '，目标地区为空转 REJECT ' + stats.blocked);
+    }
+  }
   return result;
 }
 
