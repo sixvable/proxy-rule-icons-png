@@ -31,7 +31,7 @@ class OptimizerTests(unittest.TestCase):
  def test_latest_rule_priorities_and_removed_groups(self):
   recipe=json.loads(Path(__file__).with_name('recipe.json').read_text())
   rules=recipe['rules'];names=[g['name'] for g in recipe['groups']]
-  self.assertEqual(len(names),112);self.assertEqual(len(rules),168)
+  self.assertEqual(len(names),113);self.assertEqual(len(rules),171)
   self.assertLess(names.index('All-FallBack'),names.index('Video-AppleTV'))
   self.assertLess(names.index('Video-AppleTV'),names.index('Network-LAN'))
   self.assertLess(rules.index('GEOSITE,private,Network-LAN'),rules.index('GEOSITE,apple-tvplus,Video-AppleTV'))
@@ -39,6 +39,10 @@ class OptimizerTests(unittest.TestCase):
   self.assertFalse(set(names)&{'Global-CDN','DNS-Global-Auto','AppleTV-Media-IPv6','Apple TV 双语字幕'})
   self.assertFalse(any('DST-PORT,53' in r or 'DST-PORT,853' in r for r in rules))
   self.assertFalse(any('DOMAIN-SUFFIX,onedrive.live.com,' in r for r in rules))
+
+ def test_zoom_precedes_domestic_routing(self):
+  recipe=json.loads(Path(__file__).with_name('recipe.json').read_text())
+  check_zoom(recipe['groups'],recipe['rules'],recipe['remote_rule_providers'])
 
  def test_filter_cannot_drop_an_explicit_menu_choice(self):
   with self.assertRaisesRegex(AssertionError,'Filter excludes menu choice'):
@@ -66,11 +70,30 @@ class OptimizerTests(unittest.TestCase):
      self.assertFalse(worker.get('hidden',False))
      self.assertTrue(worker['include-all'])
      self.assertEqual(worker['filter'],groups[prefix+'-Auto']['filter'])
-  self.assertEqual(groups['DNS-Global']['proxies'],['HongKong','America','Japan','Singapore','AllServer','DIRECT'])
+  self.assertEqual(groups['DNS-Global']['proxies'],['Proxy','HongKong','America','Japan','Singapore','AllServer','DIRECT'])
   self.assertNotIn('include-all',groups['DNS-Global'])
   self.assertNotIn('filter',groups['DNS-Global'])
   hk=re.compile(groups['HongKong']['filter'])
   self.assertEqual([n for n in samples if hk.search(n)],['香港 01','HK 02'])
+
+def check_zoom(groups,rules,remote):
+ menus={g['name']:g for g in groups}
+ assert menus['DNS-Global']['proxies'][0]=='Proxy'
+ assert menus['Proxy']['proxies'][0]=='HongKong'
+ assert menus['Meeting-Zoom']['proxies'][:2]==['DIRECT','Proxy']
+ expected={
+  'GeoSiteMRS-zoom':('domain','mrs','https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/zoom.mrs'),
+  'ZoomMeetings-IPv4':('ipcidr','text','https://assets.zoom.us/docs/ipranges/ZoomMeetings.txt'),
+  'ZoomMeetings-IPv6':('ipcidr','text','https://assets.zoom.us/docs/ipranges/ZoomMeetings-IPv6.txt'),
+ }
+ assert remote.keys()==expected.keys()
+ before=rules.index('RULE-SET,GeositeCN_Domain,Country-China')
+ for name,(behavior,fmt,url) in expected.items():
+  provider=remote[name]
+  assert (provider['behavior'],provider['format'],provider['url'])==(behavior,fmt,url)
+  assert provider['interval']==86400
+  rule='RULE-SET,'+name+',Meeting-Zoom'+(',no-resolve' if behavior=='ipcidr' else '')
+  assert rules.count(rule)==1 and rules.index(rule)<before
 
 def validate_dist(dist,mihomo):
  cfg=yaml_load((dist/'通用分流_保留机场DNS.stoverride').read_text());report=json.loads((dist/'build-report.json').read_text())
@@ -81,7 +104,12 @@ def validate_dist(dist,mihomo):
  assert not {'dns','ipv6','proxies','proxy-providers','hosts','listeners','port','socks-port','mixed-port','http','script'}&set(cfg)
  assert len(cfg['rules'])<500
  assert not any(p['behavior']=='classical' for p in cfg['rule-providers'].values())
- assert all('/rules-v2/' in p['url'] and '/universal-stash-v2/' in p['path'] for p in cfg['rule-providers'].values())
+ remote=report['remote_rule_providers']
+ check_zoom(cfg['proxy-groups'],cfg['rules'],remote)
+ assert all(cfg['rule-providers'][key]==v for key,v in remote.items())
+ compiled={k:v for k,v in cfg['rule-providers'].items() if k not in remote}
+ assert len(compiled)==report['mrs_providers'] and len(compiled)>0
+ assert all(p['format']=='mrs' and '/rules-v2/' in p['url'] and '/universal-stash-v2/' in p['path'] for p in compiled.values())
  assert not any(',REJECT-DROP,REJECT-DROP' in r for r in cfg['rules'])
  graph_check(cfg['proxy-groups'])
  assert cfg['rules'][0]=='GEOIP,LAN,DIRECT,no-resolve'
@@ -94,7 +122,7 @@ def validate_dist(dist,mihomo):
  assert '18767' not in raw and '18768' not in raw and 'Apple TV 双语字幕' not in raw
  assert not any(n in raw for n in ['sub.ltyun111.com','shanhai.you','password','uuid'])
  # Parse every generated MRS in an isolated file-only config, without nodes or network listeners.
- providers={n:{'type':'file','behavior':v['behavior'],'format':'mrs','path':'./rules/'+n+'.mrs'} for n,v in cfg['rule-providers'].items()}
+ providers={n:{'type':'file','behavior':v['behavior'],'format':'mrs','path':'./rules/'+n+'.mrs'} for n,v in compiled.items()}
  probe={'mode':'rule','log-level':'info','dns':{'enable':False},'rule-providers':providers,'rules':['RULE-SET,'+n+',DIRECT' for n in providers]+['MATCH,DIRECT']}
  f=dist/'mrs-validation.yaml';f.write_text(yaml_dump(probe))
  p=subprocess.run([mihomo,'-t','-d',str(dist.resolve()),'-f',str(f.resolve())],capture_output=True,text=True)

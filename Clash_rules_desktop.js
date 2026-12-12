@@ -1,6 +1,7 @@
+// 2026-12-12 · DNS-Global 默认跟随 Proxy。Meeting-Zoom 默认直连，域名与会议网段每天检查更新。
 // 完整全局扩展脚本。全部复制到 Clash Verge Rev 的全局扩展脚本。
 // 全局扩展配置使用 {}。不需要刷新机场订阅。
-// 保留香港首选、Apple TV 字幕固定直连及机场节点 DNS；缺失时补齐阿里 DoH。
+// Proxy 首选香港，Crypto-Binance 首选台湾。保留字幕直连和订阅的节点 DNS，缺失时补齐阿里 DoH。
 function main(config) {
   var source = JSON.parse(JSON.stringify(config || {}));
   var result = JSON.parse(JSON.stringify(source));
@@ -33,7 +34,6 @@ function main(config) {
     "Africa":"(?i)非洲|南非|埃及|尼日利亚|尼日利亞|肯尼亚|肯尼亞|摩洛哥|阿尔及利亚|阿爾及利亞|突尼斯|加纳|加納|埃塞俄比亚|埃塞俄比亞|安哥拉|乌干达|烏干達|喀麦隆|喀麥隆|塞内加尔|塞內加爾|🇿🇦|🇪🇬|🇳🇬|🇰🇪|🇲🇦|Africa|South\\s*Africa|Egypt|Nigeria|Kenya|Morocco|Johannesburg|Cape\\s*Town|Cairo|Lagos|Nairobi|Casablanca|(?<![A-Z])(?:ZA|ZAF|EG|EGY|NG|NGA|KE|KEN|MA|MAR|DZ|DZA|TN|TUN|GH|GHA|ET|ETH|AO|AGO|UG|UGA|CM|CMR|SN|SEN)[0-9]*(?![A-Z])",
     "South.America":"(?i)南美|南美洲|拉美|拉丁美洲|巴西|阿根廷|智利|哥伦比亚|哥倫比亞|秘鲁|秘魯|乌拉圭|烏拉圭|巴拉圭|玻利维亚|玻利維亞|厄瓜多尔|厄瓜多爾|委内瑞拉|委內瑞拉|🇧🇷|🇦🇷|🇨🇱|🇨🇴|🇵🇪|South\\s*America|Latin\\s*America|Brazil|Argentina|Chile|Colombia|Peru|Sao\\s*Paulo|São\\s*Paulo|Rio|Buenos\\s*Aires|Santiago|Bogota|Lima|(?<![A-Z])(?:BR|BRA|AR|ARG|CL|CHL|CO|COL|PE|PER|UY|URY|PY|PRY|BO|BOL|EC|ECU|VE|VEN)[0-9]*(?![A-Z])",
     "AllServer":".+",
-    "DNS-Global":"(?i)(?:香港|港|🇭🇰|Hong\\s*Kong|(?<![A-Z])(?:HK|HKG)[0-9]*(?![A-Z]))|(?:美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|旧金山|舊金山|纽约|紐約|西雅图|西雅圖|🇺🇸|🇺🇲|United\\s*States|Los\\s*Angeles|San\\s*Jose|San\\s*Francisco|New\\s*York|Seattle|(?<![A-Z])(?:US|USA|LAX|SJC|SFO|NYC|SEA|IAD)[0-9]*(?![A-Z]))|(?:日本|东京|東京|大阪|🇯🇵|Japan|Tokyo|Osaka|(?<![A-Z])(?:JP|JPN|TYO|NRT|KIX)[0-9]*(?![A-Z]))|(?:新加坡|坡|狮城|獅城|🇸🇬|Singapore|Singa|(?<![A-Z])(?:SG|SGP)[0-9]*(?![A-Z]))",
   };
   var groupTemplates = [
     {"name":null,"type":"select","icon":null,"proxies":null},
@@ -42,7 +42,7 @@ function main(config) {
     {"name":null,"type":"fallback","include-all":true,"url":"https://www.gstatic.com/generate_204","interval":300,"lazy":true,"hidden":true,"expected-status":"204","filter":null,"exclude-filter":excludeFilter},
     {"name":null,"default-selected":"DIRECT","icon":null,"type":"select","proxies":null},
     {"name":null,"type":"select","icon":null,"proxies":null,"use":["AppleTV 字幕桥接节点"]},
-    {"name":null,"icon":null,"type":"select","include-all":true,"default-selected":"HongKong","proxies":null,"filter":null,"exclude-filter":excludeFilter},
+    {"name":null,"icon":null,"type":"select","default-selected":"Proxy","proxies":null},
   ];
   var groupRows = [
     [0,"Proxy",icon("Rocket"),list("HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
@@ -110,9 +110,10 @@ function main(config) {
     [0,"Protection-HTTPDNS",icon("Hijacking"),menu("REJECT-DROP,REJECT,DIRECT,America,Japan,UnitedKingdom,Australia")],
     [0,"Protection-Hijacking",icon("Hijacking"),menu("REJECT-DROP,REJECT,DIRECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
     [0,"DNS-China",icon("China"),menu("DIRECT,REJECT-DROP,REJECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [6,"DNS-Global",icon("World_Map"),list("HongKong,America,Japan,Singapore,DIRECT"),filters["DNS-Global"]],
+    [6,"DNS-Global",icon("World_Map"),list("Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
     [0,"NTP-Global",icon("World_Map"),menu("DIRECT,America,Japan,UnitedKingdom,Australia")],
     [0,"NTP-China",icon("China"),menu("DIRECT,REJECT-DROP,REJECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
+    [0,"Meeting-Zoom","https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/zoom.png",list("DIRECT,Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer")],
     [0,"Country-China",icon("China"),menu("DIRECT,REJECT,REJECT-DROP,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
     [0,"Speedtest",icon("Speedtest"),menu("DIRECT,America,Japan,UnitedKingdom,Australia,Proxy,REJECT-DROP")],
     [0,"NAS-Synology","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/app-synology.png",menu("DIRECT")],
@@ -124,7 +125,7 @@ function main(config) {
     [0,"Drive-InternetArchive","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-internet-archive.png",menu()],
     [0,"Finance-PayPal",icon("PayPal"),menu("Proxy,America,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan")],
     [0,"Finance-Wise","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/0c/1d/b90c1d16-7473-6596-8bf6-609cc4af01c4/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",menu("Proxy,America,UnitedKingdom,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,Canada")],
-    [0,"Crypto-Binance","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/3b/3f/ae3b3f2e-d4db-4a89-fbe8-2a6fd2d8e2c6/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",menu("Proxy,Japan,America,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Singapore,Southeast.Asia,Canada")],
+    [0,"Crypto-Binance","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/3b/3f/ae3b3f2e-d4db-4a89-fbe8-2a6fd2d8e2c6/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",menu("TaiWan,Proxy,Japan,America,DIRECT,REJECT,REJECT-DROP,Final,HongKong,Singapore,Southeast.Asia,Canada")],
     [0,"Crypto-OKX","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/03/aa/a0/03aaa030-4c0d-b75c-d9a3-49f4125b8331/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",menu("Proxy,Japan,America,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Singapore,Southeast.Asia,Canada")],
     [0,"Finance-Monzo","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/53/e9/17/53e9176c-a48d-f03e-0bc9-097f225a28d4/AppIconProd-0-0-1x_U007ephone-0-1-0-0-sRGB-85-220.png/512x512bb.jpg",menu("Proxy,America,UnitedKingdom,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,Canada")],
     [0,"Finance-Revolut","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/e3/5a/dbe35a64-c880-15fe-46ce-81f70e920e8d/AppIcon-Production-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",menu("Proxy,America,UnitedKingdom,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,Canada")],
@@ -269,11 +270,18 @@ function main(config) {
       url:ruleBases[r[2]] + r[3] + ".yaml", path:"./ruleset/" + filename + ".yaml"
     };
   });
-  list("category-httpdns-cn,apple-tvplus,cloudflare-cn,synology,dropbox,mega,imgur,paypal,wise,binance,okx,ebay,patreon,xbox,playstation,nintendo,steam,gog,rockstar,ea,origin,ubisoft,primevideo,hbo,fox,pornhub,twitch,spotify,facebook,reddit,telegram,whatsapp,line,discord,linkedin,clubhouse,signal,apple-intelligence,xai,twitter,anthropic,google-gemini,adobe,github,bing,notion,pinterest,youtube").forEach(function (tag) {
+  list("category-httpdns-cn,apple-tvplus,zoom,cloudflare-cn,synology,dropbox,mega,imgur,paypal,wise,binance,okx,ebay,patreon,xbox,playstation,nintendo,steam,gog,rockstar,ea,origin,ubisoft,primevideo,hbo,fox,pornhub,twitch,spotify,facebook,reddit,telegram,whatsapp,line,discord,linkedin,clubhouse,signal,apple-intelligence,xai,twitter,anthropic,google-gemini,adobe,github,bing,notion,pinterest,youtube").forEach(function (tag) {
     ruleProviders["GeoSiteMRS-" + tag] = {
       type:"http", behavior:"domain", format:"mrs", interval:86400, proxy:"Proxy",
       url:"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/" + tag + ".mrs",
       path:"./ruleset/geosite/" + tag + ".mrs"
+    };
+  });
+  // 直接读取 Zoom Meetings 和 Webinars 的 IPv4、IPv6 列表。
+  [["ZoomMeetings-IPv4","ZoomMeetings.txt"],["ZoomMeetings-IPv6","ZoomMeetings-IPv6.txt"]].forEach(function (r) {
+    ruleProviders[r[0]] = {
+      type:"http", behavior:"ipcidr", format:"text", interval:86400, proxy:"Proxy",
+      url:"https://assets.zoom.us/docs/ipranges/" + r[1], path:"./ruleset/" + r[1]
     };
   });
   var desktopOverride = {
@@ -320,6 +328,9 @@ function main(config) {
       "RULE-SET        , GlobalDNS_IP                               , DNS-Global,no-resolve",
       "AND,((NETWORK,udp),(DST-PORT,123),(NOT,((GEOIP,CN))))        , NTP-Global",
       "AND,((NETWORK,udp),(DST-PORT,123),(GEOIP,CN))                , NTP-China",
+      "RULE-SET,GeoSiteMRS-zoom,Meeting-Zoom",
+      "RULE-SET,ZoomMeetings-IPv4,Meeting-Zoom,no-resolve",
+      "RULE-SET,ZoomMeetings-IPv6,Meeting-Zoom,no-resolve",
       "RULE-SET        , GeositeCN_Domain                           , Country-China",
       "RULE-SET,GeoSiteMRS-cloudflare-cn,Country-China",
       "GEOSITE         , amazon@cn                                  , Country-China",

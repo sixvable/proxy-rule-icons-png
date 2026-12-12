@@ -444,6 +444,7 @@
       "type": "select",
       "icon": "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/World_Map.png",
       "proxies": [
+        "Proxy",
         "HongKong",
         "America",
         "Japan",
@@ -513,6 +514,25 @@
         "TaiWan",
         "Singapore",
         "Southeast.Asia",
+        "Germany",
+        "Europe",
+        "AllServer"
+      ]
+    },
+    {
+      "name": "Meeting-Zoom",
+      "icon": "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/zoom.png",
+      "type": "select",
+      "proxies": [
+        "DIRECT",
+        "Proxy",
+        "HongKong",
+        "TaiWan",
+        "Japan",
+        "Singapore",
+        "Southeast.Asia",
+        "America",
+        "UnitedKingdom",
         "Germany",
         "Europe",
         "AllServer"
@@ -2106,6 +2126,9 @@
     "AND,((NETWORK,udp),(DST-PORT,123),(NOT,((GEOIP,CN)))),NTP-Global",
     "AND,((NETWORK,udp),(DST-PORT,123),(GEOIP,CN)),NTP-China",
     "RULE-SET,Kwai_Domain,ShortVideo-Kwai",
+    "RULE-SET,GeoSiteMRS-zoom,Meeting-Zoom",
+    "RULE-SET,ZoomMeetings-IPv4,Meeting-Zoom,no-resolve",
+    "RULE-SET,ZoomMeetings-IPv6,Meeting-Zoom,no-resolve",
     "RULE-SET,GeositeCN_Domain,Country-China",
     "GEOSITE,cloudflare-cn,Country-China",
     "RULE-SET,CloudflareCN_Do_Resolve,Country-China",
@@ -3014,7 +3037,7 @@
     }
   },
   "dns_provider": "GeositeCN_Domain",
-  "version": "2026.11.14.3",
+  "version": "2026.12.12.3",
   "removed_groups": [
     "AF-Auto",
     "AF-FallBack",
@@ -3067,5 +3090,28 @@
     "Preserve the entire subscription DNS and IPv6 configuration; no optional IPv6 override.",
     "Keep GEOIP,CN after named applications to avoid early real-IP resolution overriding application routing.",
     "Do not include Mac-only subtitle bridges, loopback ports or Mac application-update rules."
-  ]
+  ],
+  "remote_rule_providers": {
+    "GeoSiteMRS-zoom": {
+      "behavior": "domain",
+      "format": "mrs",
+      "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/zoom.mrs",
+      "path": "./ruleset/geosite/zoom.mrs",
+      "interval": 86400
+    },
+    "ZoomMeetings-IPv4": {
+      "behavior": "ipcidr",
+      "format": "text",
+      "url": "https://assets.zoom.us/docs/ipranges/ZoomMeetings.txt",
+      "path": "./ruleset/ZoomMeetings.txt",
+      "interval": 86400
+    },
+    "ZoomMeetings-IPv6": {
+      "behavior": "ipcidr",
+      "format": "text",
+      "url": "https://assets.zoom.us/docs/ipranges/ZoomMeetings-IPv6.txt",
+      "path": "./ruleset/ZoomMeetings-IPv6.txt",
+      "interval": 86400
+    }
+  }
 }
