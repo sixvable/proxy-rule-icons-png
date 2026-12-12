@@ -172,8 +172,12 @@ class Compiler:
    nonlocal pending,last_target
    if pending:self.emit(last_target,pending)
    pending=[];last_target=None
+  # Keep live Zoom lists separate so adding them never renumbers compiled MRS files.
+  remote=self.recipe.get('remote_rule_providers',{})
   for rule in self.recipe['rules']:
    pred,target,options=split_rule(rule);typ=pred.split(',')[0]
+   if typ=='RULE-SET' and pred.split(',')[1] in remote:
+    flush();self.rules.append(rule);continue
    if pred=='RULE-SET,'+self.recipe['dns_provider']:
     flush();self.emit(target,self.expand(pred,options),self.recipe['dns_provider']);continue
    if typ not in {'DOMAIN','DOMAIN-SUFFIX','IP-CIDR','IP-CIDR6','RULE-SET','GEOSITE'}:
@@ -181,13 +185,15 @@ class Compiler:
    if last_target is not None and last_target!=target:flush()
    last_target=target;pending.extend(self.expand(pred,options))
   flush()
+  assert not self.providers.keys() & remote.keys()
+  self.providers.update(remote)
   names=graph_check(self.recipe['groups'])
   for rule in self.rules:
    pred,target,opts=split_rule(rule);assert target in names|{'DIRECT','REJECT','REJECT-DROP'}
    if pred.startswith('RULE-SET,'):assert pred.split(',')[1] in self.providers
   assert self.rules[-1]=='MATCH,Final'
   assert not any(r.startswith(('GEOSITE,','PROCESS-')) for r in self.rules)
-  cfg={'name':'通用分流｜保留机场 DNS','desc':'地区组内直接选择 Auto、Fallback 或具体节点，DNS-Global 可选地区组。完整保留机场 DNS、IPv6、节点和订阅更新。仅需这一份覆写；停用旧的可选开启 IPv6 覆写。适用于 Stash 3.6+。','category':'自用分流','version':self.recipe['version'],'mode':'rule','proxy-groups':self.recipe['groups'],'rule-providers':self.providers,'rules':self.rules}
+  cfg={'name':'通用分流｜保留机场 DNS','desc':'适用于 Stash 3.6+。保留订阅的 DNS、IPv6 和节点。DNS-Global 默认跟随 Proxy，Meeting-Zoom 默认直连。地区组支持自动选择、故障回退和手动选节点。','category':'自用分流','version':self.recipe['version'],'mode':'rule','proxy-groups':self.recipe['groups'],'rule-providers':self.providers,'rules':self.rules}
   source_url=f'https://raw.githubusercontent.com/{self.recipe["repository"]}/stash-release/universal.stoverride'
   text='#SUBSCRIBED '+source_url+'\n'+yaml_dump(cfg)
   for key in ('proxy-groups','rule-providers','rules'):text=re.sub('^'+key+r':\s*$',key+': #!replace',text,flags=re.M)
@@ -197,7 +203,8 @@ class Compiler:
   (self.out/'通用分流_保留机场DNS.stoverride').write_text(text)
   (self.out/'universal.stoverride').write_text(text)
   (self.out/'config.json').write_text(json.dumps(cfg,ensure_ascii=False,indent=2)+'\n')
-  report={'groups':len(cfg['proxy-groups']),'routing_rows':len(self.rules),'mrs_providers':len(self.providers),'classical_providers':0,'geosite_routing_rows':0,'expanded_public_atoms':self.expanded_count,'process_rules_removed':self.dropped_process,'residual_rule_rows':self.residual,'indexed_entries':sum(p['entries'] for p in self.stats),'text_bytes':sum(p['text_bytes'] for p in self.stats),'mrs_bytes':sum(p['mrs_bytes'] for p in self.stats),'dns_untouched':True,'node_and_subscription_fields_untouched':True,'coverage_assertions_passed':True,'ios_runtime_tested':False,'sources':{n:{k:v for k,v in x.items() if k!='payload'} for n,x in self.sources.items()},'providers':self.stats,'segments':self.coverage}
+  report={'groups':len(cfg['proxy-groups']),'routing_rows':len(self.rules),'mrs_providers':len(self.stats),'classical_providers':0,'geosite_routing_rows':0,'expanded_public_atoms':self.expanded_count,'process_rules_removed':self.dropped_process,'residual_rule_rows':self.residual,'indexed_entries':sum(p['entries'] for p in self.stats),'text_bytes':sum(p['text_bytes'] for p in self.stats),'mrs_bytes':sum(p['mrs_bytes'] for p in self.stats),'dns_untouched':True,'node_and_subscription_fields_untouched':True,'coverage_assertions_passed':True,'ios_runtime_tested':False,'sources':{n:{k:v for k,v in x.items() if k!='payload'} for n,x in self.sources.items()},'providers':self.stats,'segments':self.coverage}
+  report['remote_rule_providers']=remote
   report['source_notation_repairs']=self.repairs
   (self.out/'build-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
   print(json.dumps({k:v for k,v in report.items() if k not in ('providers','segments','sources')},ensure_ascii=False,indent=2))
