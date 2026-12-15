@@ -4,7 +4,7 @@
 
 | 客户端 | 配置文件 | 使用方式 |
 | --- | --- | --- |
-| Clash Verge Rev 桌面版 | [Clash_rules_desktop.js](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/main/Clash_rules_desktop.js) | 复制全文到「全局扩展脚本」 |
+| Clash Verge Rev 桌面版 | [Clash_rules_desktop.js](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/main/Clash_rules_desktop.js) | 复制全文到「全局扩展脚本」 · [2.6.0 快捷规则](#连接详情快捷规则) |
 | Stash 5.1.0+（iOS / iPadOS） | [Stash-Universal.stoverride](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/main/Stash-Universal.stoverride) | [一键导入覆写](https://link.stash.ws/install-override/raw.githubusercontent.com/sixvable/proxy-rule-icons-png/main/Stash-Universal.stoverride) |
 
 使用旧地址 `stash-release/universal.stoverride` 的设备可以继续更新[保留订阅 DNS 的兼容版](stash-universal/README.md)。需要 5.1 版的 Smart 或覆写参数时，请停用旧覆写，再从上表导入新版。
@@ -246,7 +246,13 @@ Apple TV 字幕功能可选。未运行字幕工具时，请将「Apple TV 双�
 
 ### 在「编辑规则」中添加例外（可选）
 
-不添加自定义规则时无需设置。首次使用时，在对应订阅的「编辑规则」中切换到高级模式。空白配置可直接使用下方模板。已有规则时，请保留原内容，只在 `prepend` **末尾**和 `append` **开头**各加一条对应的标记。
+每份需要自定义规则的订阅只需设置一次。只用内置分流可跳过本节。
+
+#### 连接详情快捷规则
+
+从 [Clash Verge Rev 2.6.0](https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v2.6.0) 起，可以从一条连接直接为**当前订阅**添加例外。使用本仓库的全局 JS 时，请先加上下面的两条标记。
+
+**首次设置**　在「订阅」中右键目标订阅，选择「编辑规则」→「高级」。空白配置可粘贴下方模板并保存。已有规则时保留原内容，只在 `prepend` **末尾**和 `append` **开头**各放一条对应标记，不要重复添加。
 
 ```yaml
 prepend:
@@ -256,7 +262,19 @@ append:
 delete: []
 ```
 
-保存后，可以回到可视化编辑器添加规则。例如将 `DOMAIN-SUFFIX,example.org,Proxy` 加到前置列表顶部。标记只用于区分来源，不写入最终配置。缺少任一标记、标记重复或次序错误时，脚本会忽略编辑器规则，防止误导入整份订阅的分流。
+**添加和验证**
+
+1. 在规则模式下访问目标网站。打开「连接」，找到对应请求，在连接详情中点「设置规则…」。
+2. 选择匹配对象和出口，点「添加并应用」。只想改变一个主机时，选「域名」→「仅此域名」。例如为 `example.org` 选择 `Proxy`，会在前置列表顶部新增 `DOMAIN,example.org,Proxy`。
+3. 到「规则」中搜索该域名，确认规则和顺序。重新建立连接后，在「连接」中核对命中规则和实际出口。离线查询工具只展示仓库快照，不包含本地例外。
+
+域名规则会覆盖所选主机的所有路径。选择主域名还会影响子域名。按进程、源 IP 或目标 IP 网段匹配时，先确认范围，避免影响同一进程访问的其他网站或共用 IP 的服务。
+
+**修改或撤销**　同一匹配条件再次打开时可更换出口，点「保存并应用」会保留原位置。撤销时，回到该订阅的「编辑规则」，移除相应的手动规则并保存，保留两条标记。
+
+#### 手动规则的顺序
+
+也可以在可视化编辑器中将 `DOMAIN-SUFFIX,example.org,Proxy` 加到前置列表顶部。两条标记只用于区分规则来源，不进入最终配置。若已保存却在「规则」中找不到例外，请先核对当前订阅。缺少标记、标记重复或顺序错误时，脚本会忽略编辑器规则，防止引入订阅自带的分流。
 
 | 位置 | 匹配顺序 |
 | --- | --- |
