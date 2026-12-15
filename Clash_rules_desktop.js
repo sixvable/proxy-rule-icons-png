@@ -1,4 +1,4 @@
-// 2026-12-15 · 地区组固定保留，区分本次订阅无匹配节点和节点测速超时。
+// 2026-12-15 · 仅精简静态订阅中匹配数为零的地区，测速超时和动态源保留。
 // DNS-Global 默认跟随 Proxy。Meeting-Zoom 默认直连，域名与会议网段每天检查更新。
 // 完整全局扩展脚本。全部复制到 Clash Verge Rev 的全局扩展脚本。
 // 全局扩展配置使用 {}。不需要刷新机场订阅。
@@ -7,13 +7,11 @@
 function main(config, profileName) {
   var source = config || {};
   var result = {};
-  // 默认所有菜单保留地区。改为 true 只精简业务菜单，保留地区组、Proxy 和 DNS-Global。
-  var compactBusinessMenus = false;
   // 可选：按订阅名称提供额外的前置规则。名称只用于本地匹配，不写入日志。
   var rulesByProfile = {
     // "示例订阅": ["DOMAIN-SUFFIX,example.org,Proxy"]
   };
-  var stats = {custom: 0, skipped: 0, badMarkers: false};
+  var stats = {custom: 0, skipped: 0, blocked: 0, badMarkers: false};
   var airportDns = source.dns || {};
   function list(s) { return s ? s.split(",") : []; }
   var baseMenu = list("Proxy,America,Japan,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Singapore,Southeast.Asia,Canada,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,PASS");
@@ -548,6 +546,55 @@ function main(config, profileName) {
     providers[mapped] = originalProviders[name];
   });
 
+  // 仅完整静态清单能证明某个地区匹配数为零。动态、改名或二次过滤的源交给内核。
+  // 这里不读取 delay、alive 或 history，测速全超时也不影响节点数。
+  function countRegionNodes() {
+    var candidates = nodes.map(function (node) { return node.name; });
+    var incomplete = Object.keys(originalProviders).some(function (name) {
+      var p = originalProviders[name];
+      if (!p || p.type !== 'inline' || !Array.isArray(p.payload) || p.override ||
+          p.filter || p['exclude-filter'] || p['exclude-type']) return true;
+      return p.payload.some(function (node) {
+        if (!node || typeof node.name !== 'string' || !node.name) return true;
+        candidates.push(node.name);
+        return false;
+      });
+    });
+    if (incomplete) return null;
+    function matcher(pattern) {
+      // 只需判断是否匹配，将行内修饰符和后顾转成兼容的 JS 表达式。
+      return new RegExp(pattern.replace(/^\(\?i\)/, '').split('(?<![A-Z])').join('(?:^|[^A-Z])'), 'i');
+    }
+    try {
+      var excluded = matcher(excludeFilter);
+      candidates = candidates.filter(function (name) { return !excluded.test(name); });
+      var counts = Object.create(null);
+      Object.keys(filters).forEach(function (region) {
+        var matches = matcher(filters[region]);
+        counts[region] = candidates.reduce(function (count, name) {
+          return count + (matches.test(name) ? 1 : 0);
+        }, 0);
+      });
+      return counts;
+    } catch (e) {
+      // JS 无法编译某个过滤条件时，保留所有地区供内核匹配。
+      return null;
+    }
+  }
+  var counts = countRegionNodes();
+  var emptyRegions = [];
+  var removed = Object.create(null);
+  groups.forEach(function (g) {
+    if (!counts || g.type !== 'select' || !g['include-all'] ||
+        g.name === 'AllServer' || counts[g.name] !== 0) return;
+    emptyRegions.push(g.name);
+    removed[g.name] = true;
+    // 与地区绑定的 Auto、FallBack 同步精简，保留 DIRECT 等内置出口。
+    g.proxies.forEach(function (name) {
+      if (own(desktopNames, name)) removed[name] = true;
+    });
+  });
+
   var groupNames = Object.create(null);
   var visiting = Object.create(null);
   var retained = [];
@@ -555,6 +602,8 @@ function main(config, profileName) {
     if (typeof name !== 'string' || !name) fail(context + ' 缺少有效的代理名称');
     if (own(oldGroups, name)) return retainGroup(name);
     if (own(nodeNames, name)) return nodeNames[name];
+    // 显式依赖已精简地区的 DNS、链式代理和提供商不能静默改走其他出口。
+    if (removed[name]) return 'REJECT';
     if (own(builtins, name) || own(desktopNames, name)) return name;
     fail(context + ' 引用了不存在的代理或策略组：' + name);
   }
@@ -699,74 +748,27 @@ function main(config, profileName) {
     result.dns['proxy-server-nameserver-policy'] = policies;
   }
 
-  // 只统计配置中能看到的节点名。测速状态由内核维护，不能用来判定地区有无节点。
-  var candidates = nodes.map(function (node) { return node.name; });
-  var dynamic = Object.keys(originalProviders).some(function (name) {
-    var p = originalProviders[name];
-    if (p.type !== 'inline' || !Array.isArray(p.payload) || p.override ||
-        p.filter || p['exclude-filter'] || p['exclude-type']) return true;
-    return p.payload.some(function (node) {
-      if (!node || typeof node.name !== 'string') return true;
-      used[node.name] = true;
-      candidates.push(node.name);
-      return false;
-    });
-  });
-  function matcher(pattern) {
-    // 仅做“是否存在匹配”判断，将 Mihomo 的行内修饰符和后顾转成兼容的 JS 表达式。
-    return new RegExp(pattern.replace(/^\(\?i\)/, '').split('(?<![A-Z])').join('(?:^|[^A-Z])'), 'i');
-  }
-  // 缺少计数代表未知。只有完整的静态清单才能判定为 0，不能据此删除任何策略组。
-  var counts = Object.create(null);
-  if (!dynamic) {
-    try {
-      var excluded = matcher(excludeFilter);
-      candidates = candidates.filter(function (name) { return !excluded.test(name); });
-      groups.forEach(function (g) {
-        if (g.type !== 'select' || !g['include-all']) return;
-        var matches = matcher(g.filter);
-        counts[g.name] = candidates.reduce(function (count, name) {
-          return count + (matches.test(name) ? 1 : 0);
-        }, 0);
-      });
-    } catch (e) {
-      // 运行时不支持某个表达式时不能把“未知”当作“空”。
-      counts = Object.create(null);
-      dynamic = true;
-    }
-  }
-  // 共享一个仅指向 REJECT 的隐藏组，让空地区的当前选择直接显示原因。
-  // 不添加假节点，不改地区名称。下次订阅重新匹配到节点时，恢复原来的选择列表。
-  var emptyLabel;
-  groups.forEach(function (g) {
+  // 同一份精简清单用于顶层地区、隐藏组和所有选择菜单，保持其余项的相对顺序。
+  var keptGroups = groups.filter(function (g) { return !removed[g.name]; });
+  keptGroups.forEach(function (g) {
     if (g.type !== 'select') return;
-    if (counts[g.name] === 0) {
-      if (!emptyLabel) emptyLabel = unique('', '无匹配节点 · REJECT');
-      g.proxies = [emptyLabel];
-      g['default-selected'] = emptyLabel;
+    g.proxies = g.proxies.filter(function (name) { return !removed[name]; });
+    var target = defaults[g.name] || 'Proxy';
+    if (g.name === 'AllServer' && counts && counts.AllServer === 0) {
+      // 即使没有可用的节点名称，也保留 AllServer 作为拒绝出口。
+      g.proxies = ['REJECT'];
+      target = 'REJECT';
       delete g['include-all'];
       delete g.filter;
       delete g['exclude-filter'];
-      return;
-    }
-    if (compactBusinessMenus && !g['include-all'] && g.name !== 'Proxy' && g.name !== 'DNS-Global') {
-      g.proxies = g.proxies.filter(function (name) { return name === 'AllServer' || counts[name] !== 0; });
-    }
-    var target = defaults[g.name] || 'Proxy';
-    if (counts[target] === 0) {
-      // 仅初始化默认选择时跳过无匹配的地区。显式指定的地区不改道。
-      target = g.name === 'Proxy'
-        ? g.proxies.find(function (name) { return counts[name] > 0; }) || 'AllServer'
-        : 'Proxy';
+    } else if (removed[target]) {
+      // 香港缺失时 Proxy 依次选下一个匹配地区或 AllServer，台湾缺失时相关业务跟随 Proxy。
+      target = g.name === 'Proxy' ? g.proxies[0] : 'Proxy';
     }
     if (g.proxies.indexOf(target) === -1) fail('默认策略不在菜单中：' + g.name);
     g['default-selected'] = target;
   });
-  if (emptyLabel) {
-    groups.push({name: emptyLabel, type: 'select', hidden: true,
-      proxies: ['REJECT'], 'default-selected': 'REJECT'});
-  }
-  result['proxy-groups'] = groups.concat(retained);
+  result['proxy-groups'] = keptGroups.concat(retained);
 
   // Clash Verge 合并后的规则没有来源标签。仅接收标记外侧的前置和后置规则。
   // 两个标记都必须唯一且顺序正确。中间的订阅规则（包括 MATCH）一律不导入。
@@ -824,13 +826,16 @@ function main(config, profileName) {
     } else if (type !== 'PROCESS-NAME' && type !== 'PROCESS-PATH') {
       return null;
     }
-    // 保留手动规则的目的地区。没有匹配节点时由地区本身拒绝，恢复后规则继续生效。
-    if (!own(desktopNames, target) && !own(builtins, target)) {
+    var key = type + ',' + value;
+    if (seen[key]) return null;
+    // 仅改写生成的配置，订阅重新出现该地区时自动恢复原规则。
+    if (removed[target]) {
+      target = 'REJECT';
+      stats.blocked++;
+    } else if (!own(desktopNames, target) && !own(builtins, target)) {
       if (!own(nodeNames, target)) return null;
       target = nodeNames[target];
     }
-    var key = type + ',' + value;
-    if (seen[key]) return null;
     seen[key] = true;
     return key + ',' + target + (parts.length === 4 ? ',no-resolve' : '');
   }
@@ -854,14 +859,19 @@ function main(config, profileName) {
     if (typeof console.info === 'function') {
       console.info('[Clash-Desktop] 策略组 ' + result['proxy-groups'].length + '，自定义规则 ' + stats.custom +
         '，节点 DNS ' + (nodeDns.length ? '沿用订阅' : '补入 DoH'));
-      console.info(dynamic
-        ? '[Clash-Desktop] 节点列表需由内核加载或匹配，保留全部地区。请展开地区查看节点和测速状态。'
-        : '[Clash-Desktop] 按名称匹配的节点数（含超时节点，0 表示本次未匹配，走 REJECT） ' +
+      if (counts) {
+        console.info('[Clash-Desktop] 按名称匹配的节点数（包含测速超时的节点） ' +
           Object.keys(counts).map(function (name) { return name + '=' + counts[name]; }).join(' '));
+        console.info(emptyRegions.length
+          ? '[Clash-Desktop] 已精简 ' + emptyRegions.length + ' 个地区（本次订阅无匹配节点） ' + emptyRegions.join('、')
+          : '[Clash-Desktop] 所有地区均有匹配节点，未精简。');
+      } else {
+        console.info('[Clash-Desktop] 节点列表需由内核加载或匹配，保留全部地区。');
+      }
     }
-    if (typeof console.warn === 'function' && (stats.badMarkers || stats.skipped)) {
+    if (typeof console.warn === 'function' && (stats.badMarkers || stats.skipped || stats.blocked)) {
       console.warn('[Clash-Desktop] ' + (stats.badMarkers ? '标记缺失、重复或顺序错误，未导入编辑器规则。' : '') +
-        '跳过无效或重复规则 ' + stats.skipped);
+        '跳过无效或重复规则 ' + stats.skipped + '，固定地区无匹配节点转 REJECT ' + stats.blocked);
     }
   }
   return result;
