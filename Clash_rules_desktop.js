@@ -1,5 +1,6 @@
 // 2026-12-15 · 专项服务优先。仅精简静态订阅中匹配数为零的地区，测速超时和动态源保留。
 // 游戏和 Zoom 默认直连。Grok、Gemini、两组 Copilot 和 DNS-Global 跟随 Proxy。地区菜单末项为 DIRECT。
+// 分流查询与来源 https://github.com/sixvable/proxy-rule-icons-png#分流查询
 // 完整全局扩展脚本。全部复制到 Clash Verge Rev 的全局扩展脚本。
 // 全局扩展配置使用 {}。不需要刷新机场订阅。
 // Proxy 首选香港，Crypto-Binance 首选台湾。保留字幕直连和订阅的节点 DNS，缺失时补齐阿里 DoH。
@@ -306,6 +307,8 @@ function main(config, profileName) {
       // 先识别测速站点，国内站点和 fast.com 也能单独选择测速出口。
       "GEOSITE,category-speedtest,Speedtest",
       "DOMAIN-SUFFIX,oca.nflxvideo.net,Speedtest",
+      // 国内规则包含整个香港 OSS 后缀。只提前匹配 GitHub 的头像域名。
+      "DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub",
       "RULE-SET        , GeositeCN_Domain                           , Country-China",
       "RULE-SET,GeoSiteMRS-cloudflare-cn,Country-China",
       "GEOSITE         , amazon@cn                                  , Country-China",
@@ -321,6 +324,8 @@ function main(config, profileName) {
       "GEOSITE,onedrive,Drive-OneDrive",
       "PROCESS-NAME,OneDrive,Drive-OneDrive",
       "PROCESS-NAME,OneDriveUpdater,Drive-OneDrive",
+      // Reddit 规则集中的上传子域位于 dropbox.com 下，普通 Dropbox 服务仍走网盘组。
+      "DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,Social-Reddit",
       "RULE-SET,GeoSiteMRS-dropbox,Drive-Dropbox",
       "RULE-SET        , Dropbox_Do_Resolve                         , Drive-Dropbox",
       "RULE-SET,GeoSiteMRS-mega,Drive-MEGA",
@@ -466,7 +471,6 @@ function main(config, profileName) {
       "RULE-SET        , Adobe_Do_Resolve                           , Tool-Adobe",
       "RULE-SET,GeoSiteMRS-github,Tool-GitHub",
       "DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net,Tool-GitHub",
-      "DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub",
       "DOMAIN,github-cloud.s3.amazonaws.com,Tool-GitHub",
       "RULE-SET,GeoSiteMRS-bing,Tool-BingEdge",
       "RULE-SET        , MicrosoftEdge_Do_Resolve                   , Tool-BingEdge",
@@ -491,6 +495,8 @@ function main(config, profileName) {
       "RULE-SET        , Google_Do_Resolve                          , Apps-Google",
       "GEOSITE         , amazon                                     , Apps-Amazon",
       "DOMAIN-SUFFIX,awscloud.com,Apps-Amazon",
+      // Apple_Domain 包含 edgesuite.net，先匹配 Office 使用的微软专属子域。
+      "DOMAIN-SUFFIX,microsoft.com.edgesuite.net,Apps-Microsoft",
       "RULE-SET        , Apple_Domain                               , Apps-Apple",
       "RULE-SET        , Apple_IP                                   , Apps-Apple",
       // 共享微软服务后置，避免抢走 Xbox、OneDrive、Copilot、GitHub 和 Bing 的连接。
@@ -503,7 +509,6 @@ function main(config, profileName) {
       "DOMAIN-SUFFIX,msauthimages.net,Apps-Microsoft",
       "DOMAIN-SUFFIX,phonefactor.net,Apps-Microsoft",
       "DOMAIN-SUFFIX,msftidentity.com,Apps-Microsoft",
-      "DOMAIN-SUFFIX,microsoft.com.edgesuite.net,Apps-Microsoft",
       "DOMAIN-SUFFIX,microsoft-com.akamaized.net,Apps-Microsoft",
       "DOMAIN-SUFFIX,msn-com.akamaized.net,Apps-Microsoft",
       "GEOIP,CN,Country-China",

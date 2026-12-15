@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; object-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'">
+<title>分流查询 · Clash Verge Rev 和 Stash</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172940;--muted:#5b6e81;--line:#dbe3ea;--bg:#f4f7f9;--panel:white;--soft:#f6f9fc;--blue:#2755b4;--blu:#edf3ff;--green:#007568;--grn:#e4f6f0;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft Yahei",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select,summary{cursor:pointer}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0;padding:9px 12px}
+button{background:none;border:0;padding:7px 10px;border-radius:7px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+button:hover,summary:hover{color:var(--blue);background-color:var(--blu)}
+:focus-visible{outline:3px solid #5d97e1;outline-offset:2px}
+small,.hint{font-size:12px;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px;letter-spacing:.02em}
+h2{font-size:19px}
+h3{font-size:16px}
+svg{vertical-align:middle;flex:none}
+code,.mono{font-family:var(--mono);font-size:13px;overflow-wrap:anywhere}
+.wrap{width:min(1112px,93%);margin:auto}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.flex,.header,.tabs,.cluster,.tools,.field,.suggest,.top,.title{display:flex;align-items:center;gap:10px}
+.header,.top,.title{justify-content:space-between}
+.header{padding:20px 0}
+.logo{width:38px;height:38px;color:white;background:#193658;display:grid;place-items:center;border-radius:12px}
+.stamp{color:var(--muted);font-size:12px}
+.stamp i,.dot{display:inline-block;width:7px;height:7px;border-radius:100%;background:#169782;margin-right:6px}
+.tabs{gap:24px;overflow-x:auto}
+.tabs button{display:flex;align-items:center;font-weight:550;gap:7px;padding:10px 2px 12px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;border-radius:0}
+.tabs button[aria-pressed=true]{color:var(--blue);border-color:currentColor}
+.tabs button:hover{background:none;color:var(--blue)}
+main{padding:24px 0 0}
+.panel,article,.catalog{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 10px #0e365804}
+.panel{padding:23px 26px}
+[hidden]{display:none!important}
+.field{margin:12px 0;border:1px solid #b5c5d8;padding:6px 6px 6px 14px;border-radius:11px;gap:8px;color:var(--muted)}
+.field:focus-within{box-shadow:0 0 0 3px #3982f319;border-color:var(--blue)}
+.field input{flex:1;border:0;padding:6px;font:16px/1.5 var(--mono);color:var(--ink);outline:none;width:0}
+.submit{background:#2455b6;color:white;padding:10px 23px;font-weight:550;display:flex;align-items:center;gap:10px}
+.submit:hover{background:#194597;color:white}
+.suggest{flex-wrap:wrap;gap:7px;font-size:12px;color:var(--muted)}
+.suggest button,.badge,.mini{border-radius:6px;padding:4px 9px;font-size:12px;background:var(--soft);color:var(--muted)}
+.suggest button{border:1px solid var(--line)}
+.suggest button:hover,.suggest button.on{color:var(--blue);border-color:var(--blue);background:var(--blu)}
+#advanced{font-size:13px;color:var(--blue);padding:5px}
+#args,.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#args{margin-top:15px;padding:15px 0 0;border-top:1px solid var(--line)}
+#args label{color:var(--muted);font-size:12px}
+#args input,#args select{display:block;width:100%;margin-top:5px;color:var(--ink);font-size:14px;height:40px}
+.title{margin:23px 0 12px;flex-wrap:wrap;gap:5px 12px}
+.title .mono{font-size:13px;color:var(--muted)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+article{padding:20px 22px;min-width:0}
+article .top .flex{gap:8px;font-size:16px}
+.badge{color:var(--green);background:var(--grn);font-weight:550}
+.mini{color:var(--blue);background:var(--blu);font-family:var(--mono);white-space:nowrap}
+.route{display:grid;grid-template-columns:minmax(0,1.7fr) auto minmax(0,1fr);align-items:center;gap:13px;margin:16px 0 19px;padding:15px 17px;border-radius:12px;background:var(--grn);color:var(--green)}
+.route small{color:inherit;font-size:12px;display:block;opacity:.94}
+.route b{font:650 19px/1.4 var(--mono);letter-spacing:-.5px;overflow-wrap:anywhere}
+.route svg{opacity:.62}
+.route.maybe{color:var(--muted);background:var(--soft)}
+.row{padding-left:25px;position:relative;overflow-wrap:anywhere}
+.row+.row{margin-top:13px}
+.row:before,.row:after{content:'';position:absolute;left:4px;top:7px}
+.row:before{width:8px;height:8px;border-radius:50%;background:var(--panel);border:2px solid #adbdcd;z-index:1}
+.row.win:before{background:var(--green);border-color:var(--green);box-shadow:0 0 0 3px var(--grn)}
+.row:not(:last-child):after{left:9px;height:calc(100% + 15px);background:var(--line);width:2px}
+.rowhead{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:13px}
+.rowhead b{font-weight:600}
+.win .rowhead b{color:var(--green)}
+.why{color:var(--ink);font-size:13px;margin:5px 0 1px}
+.trace .hint{margin-top:4px}
+.row strong,.row code{overflow-wrap:anywhere}
+.src{display:flex;gap:4px 10px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px;margin-top:3px}
+.src button{padding:2px 0;font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:3px;color:var(--blue);overflow-wrap:anywhere}
+.src a{overflow-wrap:anywhere}
+details{margin:7px 0 0}
+summary{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+details code{display:block;margin-top:5px;background:var(--soft);border-radius:6px;padding:7px 10px;white-space:pre-wrap}
+.note{font-size:13px;color:var(--muted);margin:17px 0 0;line-height:1.85}
+.error{color:#bc4531;margin-top:10px}
+.filters{grid-template-columns:2fr 1fr 1fr 1.25fr;margin-top:15px}
+.filters>*{width:100%}
+.item{border-top:1px solid var(--line);padding:15px 20px;overflow-wrap:anywhere}
+.item:first-child{border:0}
+.item .cluster{flex-wrap:wrap;gap:5px 10px}
+.item .raw{font-size:13px;line-height:1.6;margin:6px 0 2px}
+.item .hint{font-size:12px}
+.terms{font:12px/1.8 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:225px;overflow:auto;color:var(--muted);padding:8px 12px;background:var(--soft);margin-top:6px}
+.item input{width:100%;margin:8px 0 0}
+.pager{display:flex;align-items:center;justify-content:center;margin:16px 0;gap:12px}
+.pager button{background:var(--panel);border:1px solid var(--line);padding:7px 17px}
+button:disabled{opacity:.44;cursor:default}
+footer{font-size:12px;border-top:1px solid var(--line);margin:24px 0;padding:14px 0;color:var(--muted)}
+@media(prefers-color-scheme:dark){
+:root{--ink:#e4eef9;--muted:#a9b8cb;--line:#304359;--bg:#111d2c;--panel:#182638;--soft:#203045;--blue:#90baff;--blu:#20395e;--green:#7adbc5;--grn:#133c39;color-scheme:dark}
+.field{border-color:#4c627b}.error{color:#ff9e90}}
+@media(max-width:790px){.duo{grid-template-columns:minmax(0,1fr)}.filters,#args{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,article{padding:16px}.header{padding:14px 0}.subhead{display:none}.route b{font-size:17px}.submit{padding:9px 14px}.title{margin-top:17px}.tabs{gap:20px}.field input{font-size:14px}.stamp .online{display:none}.wrap{width:94%}.tabs svg{display:none}main{padding-top:14px}}
+@media(max-width:490px){.submit svg,.field>svg{display:none}.field{padding-left:5px}.item{padding:12px}.route{gap:7px;padding:12px}.route b{font-size:15px}.tabs{justify-content:space-around;gap:8px}.title .mono{font-size:12px}.logo{width:32px;height:32px}h1{font-size:19px}.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#filter{grid-column:1/-1}#owner{grid-column:1/-1}.top{gap:6px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="header">
+<div class="cluster"><span class="logo"><svg viewBox="0 0 30 30" width="27" height="27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 24v-7c0-7 15-1 15-10M6 18c1-8 15-4 15 4"/><circle cx="6" cy="24" r="2.5" fill="white"/><circle cx="21" cy="6" r="3" stroke="#77e6ca" fill="#77e6ca"/><circle cx="21" cy="23" r="3"/></svg></span><h1>分流查询</h1><span class="stamp subhead">Clash Verge Rev &nbsp;/&nbsp; Stash</span></div>
+<div class="stamp"><i></i><span class="online">本地计算 · </span><span id="date">载入规则中</span></div>
+</div>
+<nav class="tabs" aria-label="查询方式">
+<button data-tab="test" aria-pressed="true">模拟匹配</button><button data-tab="rules" aria-pressed="false">规则目录</button><button data-tab="sources" aria-pressed="false">规则来源</button>
+</nav></div></header>
+<main class="wrap">
+<p id="status" role="alert">正在读取内置规则。请在支持 JavaScript 和 DecompressionStream 的新版浏览器中打开。</p>
+<div id="app" hidden>
+<section id="lookup">
+<form class="panel" id="form" autocomplete="off">
+<div class="top"><h2><label for="query">这条连接走哪一组？</label></h2><button type="button" id="advanced" aria-expanded="false" aria-controls="args">附加条件 ＋</button></div>
+<div class="field"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+<input id="query" type="search" maxlength="4096" required spellcheck="false" autocapitalize="off" placeholder="域名、网址、IPv4 或 IPv6" value="officecdn.microsoft.com.edgesuite.net">
+<button class="submit">查询 <svg viewBox="0 0 20 20" fill="none" width="17" height="17" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button></div>
+<div class="suggest" id="examples"><span>试一试</span></div>
+<div id="args" hidden>
+<label>协议<select id="protocol"><option value="tcp">TCP</option><option value="udp">UDP</option></select></label>
+<label>目标端口<input id="port" type="number" min="1" max="65535" placeholder="按网址或 443"></label>
+<label>已知解析 IP<input id="addr" spellcheck="false" placeholder="可留空"></label>
+<label>桌面进程<input id="process" spellcheck="false" placeholder="例如 ChatGPT"></label>
+</div>
+<p id="error" class="error" role="alert" hidden></p>
+</form>
+<div id="report" aria-live="polite"></div>
+<p class="note">仅在浏览器本地计算，不查询 DNS。已知目标 IP 时可补充网段匹配。未填进程时跳过进程条件。中国大陆 IP 使用 MetaCubeX 快照估算，局域网按常见私有地址判断。客户端缓存、规则更新、自定义规则、订阅节点及手动选择都可能改变实际结果。</p>
+</section>
+<section id="library" hidden>
+<div class="panel"><div class="top"><h2 id="catalogTitle"></h2><button id="reset" type="button">清除筛选</button></div>
+<p id="catalogNote" class="hint"></p>
+<div class="filters">
+<input id="filter" type="search" autocomplete="off" spellcheck="false" aria-label="搜索目录" placeholder="搜索域名、策略组、规则集或作者">
+<select id="client" aria-label="平台"><option value="">两个平台</option><option value="0">Clash Verge Rev</option><option value="1">Stash</option></select>
+<select id="owner" aria-label="来源"></select><select id="group" aria-label="策略组"></select>
+</div></div>
+<div class="title"><h3 id="count" aria-live="polite"></h3><span class="hint" id="range"></span></div>
+<div id="list" class="catalog"></div><div class="pager"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</section>
+</div>
+<footer class="top"><span id="foot"></span><a href="https://github.com/sixvable/proxy-rule-icons-png#分流查询" target="_blank" rel="noopener noreferrer">仓库与使用说明 ↗</a></footer>
+</main>
+<script id="snapshot" type="application/octet-stream">SNAPSHOT_BASE64</script>
+<script>
+/* MATCHER */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(text)+' ↗</a>';
+const icon=path=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg>';
+const symbols=[icon('M4 4h16v12H4z M2 19h20'),icon('M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M10 18h4')];
+const arrow=icon('M2 12h20m-6-6 6 6-6 6');
+const samples=[['Office 下载','officecdn.microsoft.com.edgesuite.net'],['GitHub 头像','github-avatars.oss-cn-hongkong.aliyuncs.com'],['Reddit 上传','reddituploads.com.cdn-cf.dropbox.com'],['Copilot','copilot.microsoft.com'],['Trae','trae.ai'],['Instagram','www.instagram.com'],['测速','fast.com'],['Telegram IPv6','2001:b28:f23d::1']];
+let db,clients,allRules,allSources,tab='test',page=0,queryRows=[];
+const size=16;
+const unique=arr=>[...new Set(arr)];
+const options=(label,values)=>'<option value="">'+label+'</option>'+unique(values).sort().map(v=>'<option>'+esc(v)+'</option>').join('');
+function sourceLink(s) {
+  const readable=s.preview || (s.format==='mrs'&&s.owner==='MetaCubeX'?s.url.replace(/\.mrs$/,'.list'):null);
+  return link(s.url,s.owner+' · '+s.format)+(readable?' '+link(readable,'文本参考'):'');
+}
+function refButton(idx,key,label=key){
+  return '<button data-ref="'+esc(key)+'" data-id="'+idx+'">'+esc(label)+'</button>';
+}
+function refs(rule,idx) {
+  const client=clients[idx];
+  const names=rule.refs.map(key=>{
+    const src=client.sources[key];
+    return refButton(idx,key)+' '+sourceLink(src);
+  });
+  return '<div class="src">'+link(rule.href,(client.mobile?'覆写':'JS')+' L'+rule.line)+(names.length?' '+names.join(' '):' · 配置内规则')+'</div>';
+}
+function row(hit,i,winner) {
+  const {rule:r,reason}=hit;
+  return '<div class="row'+(winner?' win':'')+'"><div class="rowhead"><b>'+(winner?'首次命中':'后续匹配')+'</b><span class="mini">#'+r.n+'</span><strong>'+esc(r.group)+'</strong><small>'+esc(r.kind)+(r.pre?' · 预匹配':'')+'</small></div><p class="why mono">'+esc(reason)+'</p>'+refs(r,i)+'<details><summary>完整规则</summary><code>'+esc(r.raw)+'</code></details></div>';
+}
+function card(c,i,t) {
+  const hits=c.trace(t),hit=hits[0],r=hit.rule;
+  const ntp=!t.addr && t.network==='udp' && t.port===123 && r.n>c.rules.find(x=>x.group==='NTP-Global').n;
+  const unknown=ntp || (r.kind==='MATCH' && !t.addr);
+  const fallback=r.kind==='MATCH';
+  const more=hits.slice(1).filter(h=>h.rule.kind!=='MATCH');
+  const body=ntp?'<p class="note">UDP 123 需要目标 IP 来区分 NTP-China 和 NTP-Global。请在附加条件中填写解析 IP。</p>':unknown?'<p class="note">当前域名没有专属匹配。若解析 IP 命中其他网段，结果可能改变。国内 IP 可由 Country-China 处理，其余连接由 Final 兜底。</p>':row(hit,i,true)+more.map(h=>row(h,i,false)).join('');
+  return '<article><div class="top"><strong class="flex">'+symbols[i]+esc(c.name)+'</strong><span class="hint">'+c.rules.length+' 条规则</span></div>'+
+    '<div class="route'+(fallback||ntp?' maybe':'')+'"><div><small>'+(unknown?'需要补充信息':'策略组')+'</small><b>'+esc(unknown?'待解析 IP':r.group)+'</b></div>'+arrow+
+    '<div><small>'+(ntp?'待判断':unknown?'兜底策略':'默认选择')+'</small><b>'+esc(ntp?'NTP':unknown?'Final':r.choice)+'</b></div></div>'+
+    '<div class="trace">'+body+'</div></article>';
+}
+function lookup(){
+  const opts={network:$('protocol').value,port:$('port').value,address:$('addr').value,process:$('process').value};
+  try{
+    const t=RuleExplorer.target($('query').value,opts);
+    $('error').hidden=true;
+    const label=[t.network.toUpperCase(),t.port,t.domain&&t.addr?opts.address:'',t.process?'桌面进程 '+opts.process:''].filter(Boolean).map(esc).join(' · ');
+    $('report').innerHTML='<div class="title"><h2>命中顺序</h2><span class="mono">'+esc(t.host)+' &nbsp; '+label+'</span></div><div class="duo">'+clients.map((c,i)=>card(c,i,t)).join('')+'</div>';
+    for(const b of $('examples').querySelectorAll('button'))b.classList.toggle('on',b.dataset.host===t.host);
+  }catch(err){
+    $('report').textContent='';$('error').hidden=false;$('error').textContent=err.message;
+  }
+}
+function termsFor(s) {
+  return db.blocks[s.id];
+}
+function termPreview(s,text) {
+  const query=text.trim().toLowerCase();
+  const rows=termsFor(s).filter(v=>!query||v.slice(1).toLowerCase().includes(query));
+  return (rows.length?'共 '+rows.length+' 项'+(rows.length>150?'，显示前 150 项':''):'没有匹配条目')+'\n'+rows.slice(0,150).map(RuleExplorer.describe).join('\n');
+}
+function ruleItem({r,i}) {
+  return '<div class="item"><div class="cluster"><span class="mini">'+esc(clients[i].name)+' #'+r.n+'</span><b>'+esc(r.group)+'</b> <span class="badge">'+esc(r.choice)+'</span></div><p class="raw mono">'+esc(r.raw)+'</p>'+refs(r,i)+'</div>';
+}
+function sourceItem({s,key,i,uses}){
+  const ruleList=uses.map(r=>link(r.href,'#'+r.n+' '+r.group)).join(' · ');
+  const freq=s.interval?'每 '+s.interval/3600+' 小时检查':'仅作离线参考';
+  return '<div class="item"><div class="cluster"><span class="mini">'+esc(clients[i].name)+'</span><b>'+esc(key)+'</b><span class="badge">'+termsFor(s).length+' 项</span></div>'+
+    '<div class="src">'+sourceLink(s)+'<span>'+esc(s.behavior)+' · '+freq+(s.owner==='sixvable'?' · 固定提交':'')+'</span></div><div class="src">引用 '+ruleList+'</div>'+
+    '<details data-key="'+esc(key)+'" data-idx="'+i+'"><summary>查看或搜索收录条目</summary><input type="search" aria-label="查找条目" placeholder="在此来源中搜索域名或网段"><div class="terms">'+esc(termPreview(s,''))+'</div></details></div>';
+}
+function renderList(){
+  const ruleMode=tab==='rules', total=queryRows.length, start=page*size;
+  $('count').textContent='共 '+total+(ruleMode?' 条规则':' 份来源');
+  $('range').textContent=total?'显示 '+(start+1)+'–'+Math.min(total,start+size):'';
+  $('list').innerHTML=queryRows.slice(start,start+size).map(ruleMode?ruleItem:sourceItem).join('')||'<div class="item">没有匹配结果。可以清除筛选，或改用域名的一部分搜索。</div>';
+  $('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/size));
+  $('prev').disabled=page===0;$('next').disabled=start+size>=total;
+}
+function filterRows(){
+  const q=$('filter').value.toLowerCase().trim(), i=$('client').value,owner=$('owner').value,group=$('group').value;
+  const rules=tab==='rules';
+  const contains=s=>s.text.includes(q);
+  queryRows=(rules?allRules:allSources).filter(x=>{
+    if(i!=='' && x.i!==Number(i))return false;
+    if(rules) {
+      if(owner&&!x.r.owners.includes(owner) || group&&x.r.group!==group) return false;
+      return !q || x.r.search.includes(q) || x.r.refs.some(k=>contains(clients[x.i].sources[k]));
+    }
+    if(owner&&x.s.owner!==owner || group&&!x.uses.some(r=>r.group===group))return false;
+    return !q || x.search.includes(q) || contains(x.s);
+  });
+  page=0;renderList();
+}
+function reset(){
+  for(const id of ['client','owner','group','filter'])$(id).value='';
+}
+function showTab(name){
+  tab=name;
+  for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(b.dataset.tab===tab));
+  $('lookup').hidden=tab!=='test';$('library').hidden=tab==='test';
+  if(tab!=='test'){
+    $('catalogTitle').textContent=tab==='rules'?'规则目录':'规则来源';
+    $('catalogNote').textContent=tab==='rules'?'按各端原始序号排列。绿色标签是初始选择，点行号查看配置。':'按平台列出引用的规则集与地理分类。条目来自生成时的快照，外链内容可能已更新。';
+    reset();filterRows();
+  }
+}
+async function init(){
+  const packed=Uint8Array.from(atob($('snapshot').textContent.trim()),c=>c.charCodeAt(0));
+  const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'));
+  db=await new Response(stream).json();
+  clients=RuleExplorer.compile(db);
+  allRules=clients.flatMap((c,i)=>c.rules.map(r=>({r,i})));
+  allSources=clients.flatMap((c,i)=>Object.entries(c.sources).map(([key,s])=>{
+    const uses=c.rules.filter(r=>r.refs.includes(key));
+    s.text=termsFor(s).map(v=>v.slice(1)).join('\n').toLowerCase();
+    return {i,key,s,uses,search:[key,s.owner,s.url,s.format,...uses.map(r=>r.group)].join(' ').toLowerCase()};
+  }));
+  $('date').textContent=db.date+' 快照';
+  $('foot').textContent=clients.map(c=>c.name+' '+c.rules.length+' 条').join('  ·  ');
+  $('group').innerHTML=options('全部策略组',allRules.map(x=>x.r.group));
+  $('owner').innerHTML=options('全部来源',allRules.flatMap(x=>x.r.owners));
+  $('form').addEventListener('submit',e=>{e.preventDefault();lookup();});
+  $('query').addEventListener('input',()=>{
+    $('error').hidden=true;
+    $('report').textContent='';
+    for(const b of $('examples').querySelectorAll('button'))b.classList.remove('on');
+  });
+  $('args').addEventListener('input',lookup);
+  $('advanced').onclick=()=>{
+    const el=$('args');el.hidden=!el.hidden;
+    $('advanced').textContent=el.hidden?'附加条件 ＋':'收起条件 －';
+    $('advanced').setAttribute('aria-expanded',String(!el.hidden));
+  };
+  for(const [label,host] of samples){
+    const b=document.createElement('button');
+    b.type='button';b.textContent=label;b.dataset.host=host;
+    b.onclick=()=>{$('form').reset();$('query').value=host;lookup();};
+    $('examples').appendChild(b);
+  }
+  for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>showTab(b.dataset.tab);
+  for(const id of ['filter','client','owner','group'])$(id).addEventListener('input',filterRows);
+  $('reset').onclick=()=>{reset();filterRows();};
+  function scrollTop(){window.scrollTo(0,0);}
+  $('prev').onclick=()=>{page--;renderList();scrollTop();};
+  $('next').onclick=()=>{page++;renderList();scrollTop();};
+  $('list').addEventListener('input',e=>{
+    const d=e.target.closest('details[data-key]');
+    if(d)d.querySelector('.terms').textContent=termPreview(clients[+d.dataset.idx].sources[d.dataset.key],e.target.value);
+  });
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-ref]');
+    if(!b)return;
+    showTab('sources');$('filter').value=b.dataset.ref;$('client').value=b.dataset.id;
+    filterRows();
+    const d=Array.from($('list').querySelectorAll('details')).find(el=>el.dataset.key===b.dataset.ref);
+    if(d)d.open=true;
+    scrollTop();
+  });
+  $('status').hidden=true;$('app').hidden=false;lookup();
+}
+init().catch(e=>{$('status').textContent='载入失败。请下载完整文件，用新版 Safari、Chrome 或 Edge 打开。'+e.message;});
+</script>
+</body>
+</html>

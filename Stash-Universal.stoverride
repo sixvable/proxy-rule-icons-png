@@ -1,5 +1,6 @@
 #SUBSCRIBED https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/main/Stash-Universal.stoverride
-# Stash iOS / iPadOS 5.1.0+ 通用覆写 · 2026.12.15.1
+# Stash iOS / iPadOS 5.1.0+ 通用覆写 · 2026.12.15.2
+# 分流查询与来源 https://github.com/sixvable/proxy-rule-icons-png#分流查询
 # 在「覆写」中启用本文件，替换旧版。保留原订阅配置与节点，无需刷新订阅。
 # 地区入口直接列出 Auto、FallBack、可用的 Smart 和本组节点。手选时直接点节点即可。
 # 旧版若选过 *-Select，首次切换后请在地区入口重新点选原节点。
@@ -21,7 +22,7 @@
 name: 通用分流｜原生订阅
 desc: 适用 Stash 5.1+。地区默认 Auto，支持 FallBack 和手选节点。AI、影音、下载等可独立选择港、台、日、新、美 Smart。DNS-Global 跟随 Proxy，Proxy 首选香港，Zoom 默认直连，币安首选台湾。
 category: 自用分流
-version: 2026.12.15.1
+version: 2026.12.15.2
 arguments-version: 1
 arguments:
   test_interval:
@@ -3446,6 +3447,8 @@ rules: #!replace
 - DOMAIN-KEYWORD,1drv,Drive-OneDrive
 - DOMAIN-KEYWORD,onedrive,Drive-OneDrive
 - DOMAIN-KEYWORD,skydrive,Drive-OneDrive
+# Reddit 规则集中的上传子域位于 dropbox.com 下，普通 Dropbox 服务仍走网盘组。
+- DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,Social-Reddit
 - RULE-SET,GeoSiteMRS-dropbox,Drive-Dropbox
 - DOMAIN-SUFFIX,dropbox.zendesk.com,Drive-Dropbox
 - DOMAIN-SUFFIX,paper-attachments.s3.amazonaws.com,Drive-Dropbox

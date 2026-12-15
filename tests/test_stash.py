@@ -118,6 +118,7 @@ class StashTests(unittest.TestCase):
         before("AND,((RULE-SET,GeoSiteMRS-bing),(" + ai + ")),AI-Copilot", ai)
         for later in ("RULE-SET,GeoSiteMRS-github,", "RULE-SET,GeoSiteMRS-bing,", "RULE-SET,047-"):
             before(ai, later)
+        before("DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,", "RULE-SET,GeoSiteMRS-dropbox,")
         before("DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,", "RULE-SET,GeositeCN_Domain,")
         before("DOMAIN-SUFFIX,microsoft.com.edgesuite.net,", "RULE-SET,081-")
         before("DOMAIN,login.live.com,", "RULE-SET,GeoSiteMRS-onedrive,")

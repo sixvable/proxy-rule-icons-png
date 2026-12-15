@@ -414,6 +414,18 @@ test('Telegram uses the official CIDR feed and WhatsApp and Meta AI precede comm
   }
 });
 
+test('dedicated GitHub, Reddit and Office hosts precede broader CDN suffixes', () => {
+  const rules = compactRules(run());
+  for (const [specific, broad] of [
+    ['DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,Social-Reddit', 'RULE-SET,GeoSiteMRS-dropbox,Drive-Dropbox'],
+    ['DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub', 'RULE-SET,GeositeCN_Domain,Country-China'],
+    ['DOMAIN-SUFFIX,microsoft.com.edgesuite.net,Apps-Microsoft', 'RULE-SET,Apple_Domain,Apps-Apple']
+  ]) {
+    ordered(rules, specific, broad);
+    assert.equal(rules.filter(r => r === specific).length, 1);
+  }
+});
+
 test('shared logins, cloud storage, games, video and measurement endpoints retain distinct routes', () => {
   const out = run(), rules = compactRules(out);
   ordered(rules,'DOMAIN,login.live.com,Apps-Microsoft','GEOSITE,onedrive,Drive-OneDrive',
