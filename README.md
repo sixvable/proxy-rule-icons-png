@@ -32,6 +32,37 @@ Zoom 规则在国内通用分流之前匹配，使用 [MetaCubeX 域名规则](h
 
 Apple TV 字幕功能可选。未运行字幕工具时，请将「Apple TV 双语字幕」保留在 `DIRECT`。本机 `18767` 为直连出口，`18768` 为字幕桥接端口。
 
+### 桌面版默认选择与菜单顺序
+
+桌面版的 9 个 `Game-*` 组和 Zoom 默认直连。Grok、Gemini、微软 Copilot 和 GitHub Copilot 默认跟随 `Proxy`。OpenAI、Claude、GlobalAI 和 Binance 首选台湾。菜单位置与默认选择相互独立。Clash Verge Rev 会记住手动选择，升级后已有策略组可能沿用原出口。
+
+所有跨地区菜单（含 `Final`、`DNS-Global` 和 Zoom）都会列出本次订阅匹配到的全部地区，使用同一顺序。
+
+1. `Proxy`（主代理组自身跳过此项）
+2. 香港 → 台湾 → 日本 → 新加坡 → 美国 → 韩国 → 东南亚 → 英国 → 加拿大 → 澳大利亚 → 德国 → 法国 → 荷兰 → 欧洲 → 大洋洲 → 西亚 → 南美洲 → 非洲
+3. `AllServer`，再列出该组原有的 `Final`、`REJECT`、`REJECT-DROP`、`PASS` 等选项
+4. `DIRECT`
+
+纯静态订阅的地区组内部按 Auto → FallBack → 具体节点 → `DIRECT` 排列。使用节点提供商时，内核会把提供商节点追加到固定选项后。
+
+### 桌面版如何分流
+
+在规则模式下，连接采用第一条匹配的规则。可以在「连接」中查看目标域名、命中规则和实际出口。同一应用的登录、内容和支付可能分别使用不同服务。
+
+| 连接 | 策略组与匹配范围 |
+| --- | --- |
+| 微软 Copilot | `AI-Copilot` 匹配 Bing 与海外 AI 分类的交集，另补 Sydney 和 Designer。普通 Bing 搜索与 Edge 服务走 `Tool-BingEdge`，微软共享登录走 `Apps-Microsoft`。 |
+| GitHub Copilot | `AI-GitHubCopilot` 匹配代码建议、专用实时连接和用量报告。GitHub 网页、登录与通用 `api.github.com` 走 `Tool-GitHub`。 |
+| 其他 AI | OpenAI、Claude、Grok、Gemini 和 Apple 智能优先匹配各自的组。AI Studio、NotebookLM 和 Antigravity 归入 Gemini。Meta AI 和其他命中海外 AI 分类的服务走 `AI-GlobalAI`。 |
+| 共享服务 | Stripe 脚本、Cloudflare 验证等仅在识别出 ChatGPT 或 Codex 进程时随 OpenAI。Google 登录、通用 API 和公共图片由 Google 组处理。Drive、OneDrive 和 Xbox 各自匹配专用服务。 |
+| 通讯 | WhatsApp 和 Meta AI 优先于 Facebook 的共享网段。Instagram、Messenger 归入 Facebook。Telegram 使用域名、客户端进程和[官方 IPv4 / IPv6 网段](https://core.telegram.org/resources/cidr.txt)。 |
+| 视频和测速 | Netflix、Disney+、Prime Video、HBO 按服务和专用 CDN 匹配。Amazon 商城图片和通用 AWS 地址由 Amazon 组处理。国内外测速站及 Fast.com 优先走 `Speedtest`。 |
+| 工具和资料 | Notion、Signal、Internet Archive 和 Wikimedia 使用各自的域名规则。Wikipedia 组也覆盖 Wikimedia Commons 和 Wikidata。 |
+
+域名和网段优先使用 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo) 的 MRS 文件。OpenAI、Netflix 等使用 GeoSite 保留正则匹配。仍需额外覆盖的规则沿用 [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script) 和 [Accademia](https://github.com/Accademia/Additional_Rule_For_Clash)。桌面脚本配置的在线规则集和地理数据库每 24 小时检查更新。首次加载时需要能通过 `Proxy` 下载新规则集。
+
+升级时如有自定义 `RULE-SET`，请核对名称。旧的 `Copilot_Domain`、`Gemini_Domain`、`OpenAI_Do_Resolve` 等已移除。手动指定单个网站的出口时，可直接将域名指向上表中的策略组。
+
 ### 何时精简地区组
 
 桌面脚本按本次订阅中匹配到的节点名称决定是否显示地区。切换订阅或更新后会重新计算，`AllServer` 始终保留。
@@ -46,7 +77,7 @@ Apple TV 字幕功能可选。未运行字幕工具时，请将「Apple TV 双�
 
 **出口与回退保护**
 
-- `Proxy` 首选香港。未匹配到香港节点时，默认按原顺序选下一个有节点的地区，最后使用 `AllServer`。台湾地区缺失时，原本首选台湾的 AI 服务和 Binance 默认跟随 `Proxy`。
+- `Proxy` 首选香港。未匹配到香港节点时，按上面的顺序选下一个有节点的地区，最后使用 `AllServer`。台湾地区缺失时，原本首选台湾的 AI 服务和 Binance 默认跟随 `Proxy`。
 - Auto 和 FallBack 没有候选节点时使用 `REJECT`。静态清单中没有任何可用节点名称时，`AllServer` 也只提供 `REJECT`。
 - 手动规则、节点 DNS 或链式代理显式引用已精简的地区及其自动组时，仅在生成的配置中将对应出口设为 `REJECT`。地区重新出现后恢复原引用。若之前在菜单里手选的地区消失，请检查客户端当前选择。
 

@@ -1,5 +1,5 @@
-// 2026-12-15 · 仅精简静态订阅中匹配数为零的地区，测速超时和动态源保留。
-// DNS-Global 默认跟随 Proxy。Meeting-Zoom 默认直连，域名与会议网段每天检查更新。
+// 2026-12-15 · 专项服务优先。仅精简静态订阅中匹配数为零的地区，测速超时和动态源保留。
+// 游戏和 Zoom 默认直连。Grok、Gemini、两组 Copilot 和 DNS-Global 跟随 Proxy。地区菜单末项为 DIRECT。
 // 完整全局扩展脚本。全部复制到 Clash Verge Rev 的全局扩展脚本。
 // 全局扩展配置使用 {}。不需要刷新机场订阅。
 // Proxy 首选香港，Crypto-Binance 首选台湾。保留字幕直连和订阅的节点 DNS，缺失时补齐阿里 DoH。
@@ -14,11 +14,6 @@ function main(config, profileName) {
   var stats = {custom: 0, skipped: 0, blocked: 0, badMarkers: false};
   var airportDns = source.dns || {};
   function list(s) { return s ? s.split(",") : []; }
-  var baseMenu = list("Proxy,America,Japan,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Singapore,Southeast.Asia,Canada,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,PASS");
-  function menu(s) {
-    var p = list(s);
-    return p.concat(baseMenu.filter(function (n) { return p.indexOf(n) < 0; }));
-  }
   function icon(s) { return "https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/" + s + ".png"; }
   var excludeFilter = "(?i)^(Apple TV 字幕桥接)$|流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\\b";
   var filters = {
@@ -49,158 +44,135 @@ function main(config, profileName) {
     {"name":null,"type":"fallback","include-all":true,"url":"https://www.gstatic.com/generate_204","interval":300,"lazy":true,"hidden":true,"expected-status":"204","filter":null,"exclude-filter":excludeFilter},
     {"name":null,"type":"select","icon":null,"proxies":null,"use":["AppleTV 字幕桥接节点"]},
   ];
-  var groupRows = [
-    [0,"Proxy",icon("Rocket"),list("HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
-    [0,"Final",icon("Final"),list("Proxy,AllServer,DIRECT")],
-    [1,"HongKong",icon("Hong_Kong"),list("HK-Auto,HK-FallBack,DIRECT"),filters["HongKong"]],
-    [1,"TaiWan",icon("Taiwan"),list("TW-Auto,TW-FallBack,DIRECT"),filters["TaiWan"]],
-    [1,"Japan",icon("Japan"),list("JP-Auto,JP-FallBack,DIRECT"),filters["Japan"]],
-    [1,"Singapore",icon("Singapore"),list("SG-Auto,SG-FallBack,DIRECT"),filters["Singapore"]],
-    [1,"Southeast.Asia","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/region-asean.png",list("SEA-Auto,SEA-FallBack,DIRECT"),filters["Southeast.Asia"]],
-    [1,"America",icon("United_States"),list("US-Auto,US-FallBack,DIRECT"),filters["America"]],
-    [1,"Canada",icon("Canada"),list("CA-Auto,CA-FallBack,DIRECT"),filters["Canada"]],
-    [1,"UnitedKingdom",icon("United_Kingdom"),list("UK-Auto,UK-FallBack,DIRECT"),filters["UnitedKingdom"]],
-    [1,"Australia",icon("Australia"),list("AU-Auto,AU-FallBack,DIRECT"),filters["Australia"]],
-    [1,"Germany",icon("Germany"),list("DE-Auto,DE-FallBack,DIRECT"),filters["Germany"]],
-    [1,"Netherlands","https://flagcdn.com/w80/nl.png",list("NL-Auto,NL-FallBack,DIRECT"),filters["Netherlands"]],
-    [1,"France",icon("France"),list("FR-Auto,FR-FallBack,DIRECT"),filters["France"]],
-    [1,"Korea",icon("Korea"),list("KR-Auto,KR-FallBack,DIRECT"),filters["Korea"]],
-    [1,"Europe",icon("Europe_Map"),list("EU-Auto,EU-FallBack,DIRECT"),filters["Europe"]],
-    [1,"Oceania",icon("Oceania_Map"),list("OC-Auto,OC-FallBack,DIRECT"),filters["Oceania"]],
-    [1,"West.Asia",icon("Asia_Map"),list("WA-Auto,WA-FallBack,DIRECT"),filters["West.Asia"]],
-    [1,"Africa",icon("Africa_Map"),list("AF-Auto,AF-FallBack,DIRECT"),filters["Africa"]],
-    [1,"South.America",icon("LA_Map"),list("SAM-Auto,SAM-FallBack,DIRECT"),filters["South.America"]],
-    [1,"AllServer",icon("Airport"),list("All-Auto,All-FallBack,DIRECT"),filters["AllServer"]],
-    [2,"HK-Auto",filters["HongKong"]],
-    [2,"TW-Auto",filters["TaiWan"]],
-    [2,"JP-Auto",filters["Japan"]],
-    [2,"SG-Auto",filters["Singapore"]],
-    [2,"SEA-Auto",filters["Southeast.Asia"]],
-    [2,"US-Auto",filters["America"]],
-    [2,"CA-Auto",filters["Canada"]],
-    [2,"UK-Auto",filters["UnitedKingdom"]],
-    [2,"AU-Auto",filters["Australia"]],
-    [2,"DE-Auto",filters["Germany"]],
-    [2,"NL-Auto",filters["Netherlands"]],
-    [2,"FR-Auto",filters["France"]],
-    [2,"KR-Auto",filters["Korea"]],
-    [2,"EU-Auto",filters["Europe"]],
-    [2,"OC-Auto",filters["Oceania"]],
-    [2,"WA-Auto",filters["West.Asia"]],
-    [2,"AF-Auto",filters["Africa"]],
-    [2,"SAM-Auto",filters["South.America"]],
-    [2,"All-Auto",filters["AllServer"]],
-    [3,"HK-FallBack",filters["HongKong"]],
-    [3,"TW-FallBack",filters["TaiWan"]],
-    [3,"JP-FallBack",filters["Japan"]],
-    [3,"SG-FallBack",filters["Singapore"]],
-    [3,"SEA-FallBack",filters["Southeast.Asia"]],
-    [3,"US-FallBack",filters["America"]],
-    [3,"CA-FallBack",filters["Canada"]],
-    [3,"UK-FallBack",filters["UnitedKingdom"]],
-    [3,"AU-FallBack",filters["Australia"]],
-    [3,"DE-FallBack",filters["Germany"]],
-    [3,"NL-FallBack",filters["Netherlands"]],
-    [3,"FR-FallBack",filters["France"]],
-    [3,"KR-FallBack",filters["Korea"]],
-    [3,"EU-FallBack",filters["Europe"]],
-    [3,"OC-FallBack",filters["Oceania"]],
-    [3,"WA-FallBack",filters["West.Asia"]],
-    [3,"AF-FallBack",filters["Africa"]],
-    [3,"SAM-FallBack",filters["South.America"]],
-    [3,"All-FallBack",filters["AllServer"]],
-    [0,"Video-AppleTV",icon("Apple_TV"),menu("DIRECT,America")],
-    [4,"Apple TV 双语字幕",icon("Apple_TV"),list("DIRECT")],
-    [0,"Network-LAN",icon("WiFi"),menu("DIRECT,REJECT,REJECT-DROP,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [0,"Protection-HTTPDNS",icon("Hijacking"),menu("REJECT-DROP,REJECT,DIRECT,America,Japan,UnitedKingdom,Australia")],
-    [0,"Protection-Hijacking",icon("Hijacking"),menu("REJECT-DROP,REJECT,DIRECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [0,"DNS-China",icon("China"),menu("DIRECT,REJECT-DROP,REJECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [0,"DNS-Global",icon("World_Map"),list("Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer,DIRECT")],
-    [0,"NTP-Global",icon("World_Map"),menu("DIRECT,America,Japan,UnitedKingdom,Australia")],
-    [0,"NTP-China",icon("China"),menu("DIRECT,REJECT-DROP,REJECT,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [0,"Meeting-Zoom","https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/zoom.png",list("DIRECT,Proxy,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada,UnitedKingdom,Australia,Germany,Netherlands,France,Korea,Europe,Oceania,West.Asia,Africa,South.America,AllServer")],
-    [0,"Country-China",icon("China"),menu("DIRECT,REJECT,REJECT-DROP,Proxy,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,America,Canada")],
-    [0,"Speedtest",icon("Speedtest"),menu("DIRECT,America,Japan,UnitedKingdom,Australia,Proxy,REJECT-DROP")],
-    [0,"NAS-Synology","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/app-synology.png",menu("DIRECT")],
-    [0,"Home-Aqara","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/41/94/7e/41947edf-870c-ac6a-218a-6d72b8886715/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg",menu("DIRECT")],
-    [0,"Drive-OneDrive",icon("OneDrive"),menu("DIRECT")],
-    [0,"Drive-Dropbox","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-dropbox.png",menu()],
-    [0,"Drive-MEGA","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-mega.png",menu()],
-    [0,"Drive-Imgur","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-imgur.png",menu()],
-    [0,"Drive-InternetArchive","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-internet-archive.png",menu()],
-    [0,"Finance-PayPal",icon("PayPal"),menu("Proxy,America,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan")],
-    [0,"Finance-Wise","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/0c/1d/b90c1d16-7473-6596-8bf6-609cc4af01c4/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",menu("Proxy,America,UnitedKingdom,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,Canada")],
-    [0,"Crypto-Binance","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/3b/3f/ae3b3f2e-d4db-4a89-fbe8-2a6fd2d8e2c6/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",menu("TaiWan,Proxy,Japan,America,DIRECT,REJECT,REJECT-DROP,Final,HongKong,Singapore,Southeast.Asia,Canada")],
-    [0,"Crypto-OKX","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/03/aa/a0/03aaa030-4c0d-b75c-d9a3-49f4125b8331/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",menu("Proxy,Japan,America,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Singapore,Southeast.Asia,Canada")],
-    [0,"Finance-Monzo","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/53/e9/17/53e9176c-a48d-f03e-0bc9-097f225a28d4/AppIconProd-0-0-1x_U007ephone-0-1-0-0-sRGB-85-220.png/512x512bb.jpg",menu("Proxy,America,UnitedKingdom,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,Canada")],
-    [0,"Finance-Revolut","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/e3/5a/dbe35a64-c880-15fe-46ce-81f70e920e8d/AppIcon-Production-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",menu("Proxy,America,UnitedKingdom,DIRECT,REJECT,REJECT-DROP,Final,HongKong,TaiWan,Japan,Singapore,Southeast.Asia,Canada")],
-    [0,"Shopping-eBay","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/shopping-ebay.png",menu()],
-    [0,"Shopping-Patreon","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/40/c6/bd40c6aa-793c-ca87-14fb-34313e30f01a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",menu()],
-    [0,"Game-Xbox",icon("Xbox"),menu("DIRECT")],
-    [0,"Game-PlayStation",icon("PlayStation"),menu("DIRECT")],
-    [0,"Game-Nintendo",icon("Nintendo"),menu("DIRECT")],
-    [0,"Game-Steam",icon("Steam"),menu("Proxy,DIRECT")],
-    [0,"Game-Epic",icon("Epic_Games"),menu("Proxy,DIRECT")],
-    [0,"Game-GOG","https://img.icons8.com/fluency/512/gog-galaxy.png",menu("Proxy,DIRECT")],
-    [0,"Game-Rockstar","https://img.icons8.com/nolan/512/rockstar-games.png",menu("Proxy,DIRECT")],
-    [0,"Game-EA-Origin","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/game-ea.png",menu("Proxy,DIRECT")],
-    [0,"Game-Ubisoft","https://img.icons8.com/doodle/512/ubisoft-connect.png",menu("Proxy,DIRECT")],
-    [0,"Video-Netflix",icon("Netflix"),menu()],
-    [0,"Video-DisneyPlus",icon("Disney+"),menu()],
-    [0,"Video-PrimeVideo",icon("Prime_Video"),menu()],
-    [0,"Video-HBO",icon("HBO"),menu()],
-    [0,"Video-FOX",icon("FOX"),menu()],
-    [0,"Video-Adult",icon("Pornhub"),menu()],
-    [0,"Live-Twitch",icon("Twitch"),menu("Proxy,America,Japan,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,TaiWan")],
-    [0,"Audio-Spotify",icon("Spotify"),menu()],
-    [0,"Social-Facebook",icon("Facebook"),menu()],
-    [0,"Social-Reddit","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-reddit.png",menu()],
-    [0,"Social-Telegram",icon("Telegram"),menu()],
-    [0,"Social-WhatsApp","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-whatsapp.png",menu()],
-    [0,"Social-LINE",icon("Line"),menu()],
-    [0,"Social-Discord",icon("Discord"),menu()],
-    [0,"Social-LinkedIn",icon("Linkedin"),menu()],
-    [0,"Social-Clubhouse",icon("Clubhouse"),menu()],
-    [0,"Social-Signal","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-signal.png",menu()],
-    [0,"News-Wikipedia","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/news-wikipedia.png",menu()],
-    [0,"AI-AppleAI",icon("Apple_2"),menu("DIRECT,Proxy,America,UnitedKingdom")],
-    [0,"AI-OpenAI","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/c8/33/cfc83360-f210-5c47-cee1-ef9458924dfa/AppIcon-0-0-1x_U007epad-0-0-0-1-0-P3-85-220.png/512x512bb.jpg",menu("TaiWan,Proxy,America,UnitedKingdom")],
-    [0,"AI-Grok","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/4f/c6/8b4fc632-ad34-0bf5-6003-0fa5a4723145/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-P3-0-85-220.png/512x512bb.jpg",menu("TaiWan,Proxy,America,UnitedKingdom")],
-    [0,"Social-Twitter",icon("X"),menu("Proxy,America,Japan,UnitedKingdom,Australia,DIRECT,REJECT,REJECT-DROP,TaiWan")],
-    [0,"AI-Claude","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/6d/22/bd6d2240-8ddf-6cd4-f55a-fc74122c96a4/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",menu("TaiWan,Proxy,America,UnitedKingdom")],
-    [0,"AI-Gemini","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/ai-gemini.png",menu("TaiWan,Proxy,America,UnitedKingdom")],
-    [0,"AI-Copilot",icon("Copilot"),menu("TaiWan,Proxy,America,UnitedKingdom")],
-    [0,"AI-GlobalAI",icon("AI"),menu("TaiWan,Proxy,America,UnitedKingdom")],
-    [0,"Tool-Adobe","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/tool-adobe.png",menu("DIRECT,Proxy,America,UnitedKingdom")],
-    [0,"Tool-GitHub",icon("GitHub"),menu("DIRECT,Proxy,America,UnitedKingdom")],
-    [0,"Tool-BingEdge","https://cdn.jsdelivr.net/gh/shindgewongxj/WHATSINStash@master/icon/bing.png",menu("DIRECT,America,Proxy,UnitedKingdom")],
-    [0,"Tool-Notion",icon("Notion"),menu("DIRECT,Proxy,America,UnitedKingdom")],
-    [0,"Tool-Pinterest","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/tool-pinterest.png",menu("Proxy,America,UnitedKingdom")],
-    [0,"Drive-GoogleDrive",icon("Google_Drive"),menu()],
-    [0,"Video-YouTube",icon("YouTube"),menu()],
-    [0,"Audio-YouTubeMusic",icon("YouTube_Music"),menu()],
-    [0,"Apps-Google",icon("Google"),menu("Proxy,America,UnitedKingdom")],
-    [0,"Apps-Amazon",icon("Amazon"),menu()],
-    [0,"Apps-Apple",icon("Apple"),menu("DIRECT,America,Proxy,UnitedKingdom")],
-    [0,"Apps-Microsoft",icon("Microsoft"),menu("DIRECT,America,Proxy,UnitedKingdom")],
+  // 顶层地区、业务菜单和 Proxy 的缺区回退顺序共用这份列表。AllServer 始终保留。
+  var regions = [
+    ["HongKong", "HK", icon("Hong_Kong")],
+    ["TaiWan", "TW", icon("Taiwan")],
+    ["Japan", "JP", icon("Japan")],
+    ["Singapore", "SG", icon("Singapore")],
+    ["America", "US", icon("United_States")],
+    ["Korea", "KR", icon("Korea")],
+    ["Southeast.Asia", "SEA", "https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/region-asean.png"],
+    ["UnitedKingdom", "UK", icon("United_Kingdom")],
+    ["Canada", "CA", icon("Canada")],
+    ["Australia", "AU", icon("Australia")],
+    ["Germany", "DE", icon("Germany")],
+    ["France", "FR", icon("France")],
+    ["Netherlands", "NL", "https://flagcdn.com/w80/nl.png"],
+    ["Europe", "EU", icon("Europe_Map")],
+    ["Oceania", "OC", icon("Oceania_Map")],
+    ["West.Asia", "WA", icon("Asia_Map")],
+    ["South.America", "SAM", icon("LA_Map")],
+    ["Africa", "AF", icon("Africa_Map")],
+    ["AllServer", "All", icon("Airport")],
   ];
+  var regionNames = regions.map(function (r) { return r[0]; });
+  var compactMenu = ["Proxy"].concat(regionNames, "DIRECT");
+  var fullMenu = ["Proxy"].concat(regionNames, "Final", "REJECT", "REJECT-DROP", "PASS", "DIRECT");
+  var groupRows = [
+    [0,"Proxy",icon("Rocket"),regionNames.concat("DIRECT")],
+    [0,"Final",icon("Final"),compactMenu],
+  ];
+  regions.forEach(function (r) {
+    groupRows.push([1,r[0],r[2],[r[1] + "-Auto", r[1] + "-FallBack", "DIRECT"],filters[r[0]]]);
+  });
+  regions.forEach(function (r) { groupRows.push([2,r[1] + "-Auto",filters[r[0]]]); });
+  regions.forEach(function (r) { groupRows.push([3,r[1] + "-FallBack",filters[r[0]]]); });
+  groupRows = groupRows.concat([
+    [0,"Video-AppleTV",icon("Apple_TV"),fullMenu],
+    [4,"Apple TV 双语字幕",icon("Apple_TV"),list("DIRECT")],
+    [0,"Network-LAN",icon("WiFi"),fullMenu],
+    [0,"Protection-HTTPDNS",icon("Hijacking"),fullMenu],
+    [0,"Protection-Hijacking",icon("Hijacking"),fullMenu],
+    [0,"DNS-China",icon("China"),fullMenu],
+    [0,"DNS-Global",icon("World_Map"),compactMenu],
+    [0,"NTP-Global",icon("World_Map"),fullMenu],
+    [0,"NTP-China",icon("China"),fullMenu],
+    [0,"Meeting-Zoom","https://raw.githubusercontent.com/homarr-labs/dashboard-icons/main/png/zoom.png",compactMenu],
+    [0,"Country-China",icon("China"),fullMenu],
+    [0,"Speedtest",icon("Speedtest"),fullMenu],
+    [0,"NAS-Synology","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/app-synology.png",fullMenu],
+    [0,"Home-Aqara","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/41/94/7e/41947edf-870c-ac6a-218a-6d72b8886715/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Drive-OneDrive",icon("OneDrive"),fullMenu],
+    [0,"Drive-Dropbox","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-dropbox.png",fullMenu],
+    [0,"Drive-MEGA","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-mega.png",fullMenu],
+    [0,"Drive-Imgur","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-imgur.png",fullMenu],
+    [0,"Drive-InternetArchive","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-internet-archive.png",fullMenu],
+    [0,"Finance-PayPal",icon("PayPal"),fullMenu],
+    [0,"Finance-Wise","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b9/0c/1d/b90c1d16-7473-6596-8bf6-609cc4af01c4/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Crypto-Binance","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ae/3b/3f/ae3b3f2e-d4db-4a89-fbe8-2a6fd2d8e2c6/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Crypto-OKX","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/03/aa/a0/03aaa030-4c0d-b75c-d9a3-49f4125b8331/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Finance-Monzo","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/53/e9/17/53e9176c-a48d-f03e-0bc9-097f225a28d4/AppIconProd-0-0-1x_U007ephone-0-1-0-0-sRGB-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Finance-Revolut","https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/e3/5a/dbe35a64-c880-15fe-46ce-81f70e920e8d/AppIcon-Production-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Shopping-eBay","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/shopping-ebay.png",fullMenu],
+    [0,"Shopping-Patreon","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/40/c6/bd40c6aa-793c-ca87-14fb-34313e30f01a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Game-Xbox",icon("Xbox"),fullMenu],
+    [0,"Game-PlayStation",icon("PlayStation"),fullMenu],
+    [0,"Game-Nintendo",icon("Nintendo"),fullMenu],
+    [0,"Game-Steam",icon("Steam"),fullMenu],
+    [0,"Game-Epic",icon("Epic_Games"),fullMenu],
+    [0,"Game-GOG","https://img.icons8.com/fluency/512/gog-galaxy.png",fullMenu],
+    [0,"Game-Rockstar","https://img.icons8.com/nolan/512/rockstar-games.png",fullMenu],
+    [0,"Game-EA-Origin","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/game-ea.png",fullMenu],
+    [0,"Game-Ubisoft","https://img.icons8.com/doodle/512/ubisoft-connect.png",fullMenu],
+    [0,"Video-Netflix",icon("Netflix"),fullMenu],
+    [0,"Video-DisneyPlus",icon("Disney+"),fullMenu],
+    [0,"Video-PrimeVideo",icon("Prime_Video"),fullMenu],
+    [0,"Video-HBO",icon("HBO"),fullMenu],
+    [0,"Video-FOX",icon("FOX"),fullMenu],
+    [0,"Video-Adult",icon("Pornhub"),fullMenu],
+    [0,"Live-Twitch",icon("Twitch"),fullMenu],
+    [0,"Audio-Spotify",icon("Spotify"),fullMenu],
+    [0,"Social-Facebook",icon("Facebook"),fullMenu],
+    [0,"Social-Reddit","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-reddit.png",fullMenu],
+    [0,"Social-Telegram",icon("Telegram"),fullMenu],
+    [0,"Social-WhatsApp","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-whatsapp.png",fullMenu],
+    [0,"Social-LINE",icon("Line"),fullMenu],
+    [0,"Social-Discord",icon("Discord"),fullMenu],
+    [0,"Social-LinkedIn",icon("Linkedin"),fullMenu],
+    [0,"Social-Clubhouse",icon("Clubhouse"),fullMenu],
+    [0,"Social-Signal","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-signal.png",fullMenu],
+    [0,"News-Wikipedia","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/news-wikipedia.png",fullMenu],
+    [0,"AI-AppleAI",icon("Apple_2"),fullMenu],
+    [0,"AI-OpenAI","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/c8/33/cfc83360-f210-5c47-cee1-ef9458924dfa/AppIcon-0-0-1x_U007epad-0-0-0-1-0-P3-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"AI-Grok","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/4f/c6/8b4fc632-ad34-0bf5-6003-0fa5a4723145/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-P3-0-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"Social-Twitter",icon("X"),fullMenu],
+    [0,"AI-Claude","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/6d/22/bd6d2240-8ddf-6cd4-f55a-fc74122c96a4/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg",fullMenu],
+    [0,"AI-Gemini","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/ai-gemini.png",fullMenu],
+    [0,"AI-Copilot",icon("Copilot"),fullMenu],
+    [0,"AI-GitHubCopilot","https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons@main/png/github-copilot.png",fullMenu],
+    [0,"AI-GlobalAI",icon("AI"),fullMenu],
+    [0,"Tool-Adobe","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/tool-adobe.png",fullMenu],
+    [0,"Tool-GitHub",icon("GitHub"),fullMenu],
+    [0,"Tool-BingEdge","https://cdn.jsdelivr.net/gh/shindgewongxj/WHATSINStash@master/icon/bing.png",fullMenu],
+    [0,"Tool-Notion",icon("Notion"),fullMenu],
+    [0,"Tool-Pinterest","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/tool-pinterest.png",fullMenu],
+    [0,"Drive-GoogleDrive",icon("Google_Drive"),fullMenu],
+    [0,"Video-YouTube",icon("YouTube"),fullMenu],
+    [0,"Audio-YouTubeMusic",icon("YouTube_Music"),fullMenu],
+    [0,"Apps-Google",icon("Google"),fullMenu],
+    [0,"Apps-Amazon",icon("Amazon"),fullMenu],
+    [0,"Apps-Apple",icon("Apple"),fullMenu],
+    [0,"Apps-Microsoft",icon("Microsoft"),fullMenu],
+  ]);
   // 业务策略默认跟随 Proxy，以下为例外。菜单顺序和初始选择独立维护。
   var defaults = Object.create(null);
   function prefer(target, names) {
     list(names).forEach(function (name) { defaults[name] = target; });
   }
   prefer("HongKong", "Proxy");
-  prefer("Proxy", "Final,DNS-Global");
+  prefer("Proxy", "Final,DNS-Global,AI-Grok,AI-Gemini,AI-Copilot,AI-GitHubCopilot");
   prefer("DIRECT", "Video-AppleTV,Apple TV 双语字幕,Network-LAN,DNS-China,NTP-Global,NTP-China,Meeting-Zoom,Country-China,Speedtest,NAS-Synology,Home-Aqara,Drive-OneDrive");
-  prefer("DIRECT", "Game-Xbox,Game-PlayStation,Game-Nintendo,AI-AppleAI,Tool-Adobe,Tool-GitHub,Tool-BingEdge,Tool-Notion,Apps-Apple,Apps-Microsoft");
+  prefer("DIRECT", "AI-AppleAI,Tool-Adobe,Tool-GitHub,Tool-BingEdge,Tool-Notion,Apps-Apple,Apps-Microsoft");
   prefer("REJECT-DROP", "Protection-HTTPDNS,Protection-Hijacking");
-  prefer("TaiWan", "Crypto-Binance,AI-OpenAI,AI-Grok,AI-Claude,AI-Gemini,AI-Copilot,AI-GlobalAI");
+  prefer("TaiWan", "Crypto-Binance,AI-OpenAI,AI-Claude,AI-GlobalAI");
   var groups = groupRows.map(function (row) {
     var g = Object.assign({}, groupTemplates[row[0]]);
     var i = 1;
     ["name","icon","proxies","filter"].forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(g, key)) g[key] = row[i++];
     });
+    if (g.name.indexOf("Game-") === 0) defaults[g.name] = "DIRECT";
     if (row[0] === 1) defaults[g.name] = g.proxies[0]; // 地区首选对应的 Auto
     if (g.type === "url-test" || g.type === "fallback") g["empty-fallback"] = "REJECT";
     return g;
@@ -218,14 +190,10 @@ function main(config, profileName) {
     ["HijackingPlus_Do_Resolve","c",0,"HijackingPlus/HijackingPlus"],
     ["PreRepairEasyPrivacy_REJECT_Do_Resolve","c",0,"PreRepairEasyPrivacy/PreRepairEasyPrivacy_REJECT"],
     ["GeositeCN_Domain","d",0,"GeositeCN/GeositeCN_Domain"],
-    ["Speedtest_Do_Resolve","c",1,"Speedtest/Speedtest"],
     ["Synology_Do_Resolve","c",1,"Synology/Synology"],
     ["AqaraGlobal_Do_Resolve","c",0,"Aqara/AqaraGlobal"],
-    ["OneDrive_Do_Resolve","c",1,"OneDrive/OneDrive"],
     ["Dropbox_Do_Resolve","c",1,"Dropbox/Dropbox"],
     ["MEGA_Do_Resolve","c",1,"MEGA/MEGA"],
-    ["GoogleDrive_Do_Resolve","c",1,"GoogleDrive/GoogleDrive"],
-    ["WaybackMachine_Domain","d",0,"WaybackMachine/WaybackMachine_Domain"],
     ["WaybackMachine_IP","i",0,"WaybackMachine/WaybackMachine_IP"],
     ["Paypal_Do_Resolve","c",0,"VirtualFinance/Paypal"],
     ["Wise_Do_Resolve","c",0,"VirtualFinance/Wise"],
@@ -233,19 +201,13 @@ function main(config, profileName) {
     ["Monzo_Do_Resolve","c",0,"VirtualFinance/Monzo"],
     ["Revolut_Do_Resolve","c",0,"VirtualFinance/Revolut"],
     ["eBay_Do_Resolve","c",1,"eBay/eBay"],
-    ["Xbox_Do_Resolve","c",1,"Xbox/Xbox"],
     ["Nintendo_Do_Resolve","c",1,"Nintendo/Nintendo"],
     ["Steam_Do_Resolve","c",1,"Steam/Steam"],
-    ["EPIC_Do_Resolve","c",1,"Epic/Epic","EPIC"],
     ["GOG_Do_Resolve","c",1,"Gog/Gog","GOG"],
     ["RockStar_Do_Resolve","c",1,"Rockstar/Rockstar","RockStar"],
     ["EA_Do_Resolve","c",1,"EA/EA"],
     ["UBI_Do_Resolve","c",1,"UBI/UBI"],
     ["YouTube_Do_Resolve","c",1,"YouTube/YouTube"],
-    ["Netflix_Do_Resolve","c",1,"Netflix/Netflix"],
-    ["Disney_Do_Resolve","c",1,"Disney/Disney"],
-    ["PrimeVideo_Do_Resolve","c",1,"PrimeVideo/PrimeVideo"],
-    ["HBO_Do_Resolve","c",1,"HBO/HBO"],
     ["FOXPlus_Do_Resolve","c",1,"FOXPlus/FOXPlus"],
     ["FOXNOW_Do_Resolve","c",1,"FOXNOW/FOXNOW"],
     ["AppleTV_Do_Resolve","c",1,"AppleTV/AppleTV"],
@@ -253,29 +215,15 @@ function main(config, profileName) {
     ["Twitch_Do_Resolve","c",1,"Twitch/Twitch"],
     ["Spotify_Do_Resolve","c",1,"Spotify/Spotify"],
     ["Twitter_Do_Resolve","c",1,"Twitter/Twitter"],
-    ["Facebook_Do_Resolve","c",1,"Facebook/Facebook"],
-    ["Telegram_Do_Resolve","c",1,"Telegram/Telegram"],
-    ["Whatsapp_Do_Resolve","c",1,"Whatsapp/Whatsapp"],
     ["Line_Do_Resolve","c",1,"Line/Line"],
     ["Reddit_Do_Resolve","c",1,"Reddit/Reddit"],
     ["Discord_Do_Resolve","c",1,"Discord/Discord"],
     ["Clubhouse_Do_Resolve","c",1,"Clubhouse/Clubhouse"],
     ["ClubhouseIP_Do_Resolve","c",1,"ClubhouseIP/ClubhouseIP"],
-    ["Signal_Domain","d",0,"Signal/Signal_Domain"],
-    ["Wikipedia_Do_Resolve","c",1,"Wikipedia/Wikipedia"],
     ["AppleAI_Domain","d",0,"AppleAI/AppleAI_Domain"],
-    ["OpenAI_Do_Resolve","c",1,"OpenAI/OpenAI"],
-    ["Grok_Domain","d",0,"Grok/Grok_Domain","Grok_Domian"],
-    ["Gemini_Domain","d",0,"Gemini/Gemini_Domain","Gemini_Domian"],
-    ["Claude_Do_Resolve","c",1,"Claude/Claude"],
-    ["Copilot_Domain","d",0,"Copilot/Copilot_Domain","Copilot_Domian"],
     ["Adobe_Do_Resolve","c",1,"Adobe/Adobe"],
-    ["GitHub_Do_Resolve","c",1,"GitHub/GitHub"],
-    ["Notion_Do_Resolve","c",1,"Notion/Notion"],
     ["MicrosoftEdge_Do_Resolve","c",1,"MicrosoftEdge/MicrosoftEdge"],
     ["Google_Do_Resolve","c",1,"Google/Google"],
-    ["Amazon_Do_Resolve","c",1,"Amazon/Amazon"],
-    ["MicrosoftAPPs_Domain","d",0,"MicrosoftAPPs/MicrosoftAPPs_Domain","MicrosoftAPPs"],
     ["Apple_Domain","d",0,"Apple/Apple_Domain"],
     ["Apple_IP","i",0,"Apple/Apple_IP"],
   ];
@@ -287,13 +235,20 @@ function main(config, profileName) {
       url:ruleBases[r[2]] + r[3] + ".yaml", path:"./ruleset/" + filename + ".yaml"
     };
   });
-  list("category-httpdns-cn,apple-tvplus,zoom,cloudflare-cn,synology,dropbox,mega,imgur,paypal,wise,binance,okx,ebay,patreon,xbox,playstation,nintendo,steam,gog,rockstar,ea,origin,ubisoft,primevideo,hbo,fox,pornhub,twitch,spotify,facebook,reddit,telegram,whatsapp,line,discord,linkedin,clubhouse,signal,apple-intelligence,xai,twitter,anthropic,google-gemini,adobe,github,bing,notion,pinterest,youtube").forEach(function (tag) {
-    ruleProviders["GeoSiteMRS-" + tag] = {
-      type:"http", behavior:"domain", format:"mrs", interval:86400, proxy:"Proxy",
-      url:"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/" + tag + ".mrs",
-      path:"./ruleset/geosite/" + tag + ".mrs"
+  // GeoSite 域名与 GeoIP 网段分目录缓存，避免同名文件（例如 facebook）相互覆盖。
+  function addMrs(tag, isIP) {
+    var folder = isIP ? "geoip/" : "geosite/";
+    var filename = folder + tag + ".mrs";
+    ruleProviders[(isIP ? "GeoIPMRS-" : "GeoSiteMRS-") + tag] = {
+      type:"http", behavior:isIP ? "ipcidr" : "domain", format:"mrs", interval:86400, proxy:"Proxy",
+      url:"https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/" + filename,
+      path:"./ruleset/" + filename
     };
-  });
+  }
+  ruleProviders["Telegram-CIDR"] = {
+    type:"http", behavior:"ipcidr", format:"text", interval:86400, proxy:"Proxy",
+    url:"https://core.telegram.org/resources/cidr.txt", path:"./ruleset/telegram-cidr.txt"
+  };
   // 直接读取 Zoom Meetings 和 Webinars 的 IPv4、IPv6 列表。
   [["ZoomMeetings-IPv4","ZoomMeetings.txt"],["ZoomMeetings-IPv6","ZoomMeetings-IPv6.txt"]].forEach(function (r) {
     ruleProviders[r[0]] = {
@@ -348,26 +303,31 @@ function main(config, profileName) {
       "RULE-SET,GeoSiteMRS-zoom,Meeting-Zoom",
       "RULE-SET,ZoomMeetings-IPv4,Meeting-Zoom,no-resolve",
       "RULE-SET,ZoomMeetings-IPv6,Meeting-Zoom,no-resolve",
+      // 先识别测速站点，国内站点和 fast.com 也能单独选择测速出口。
+      "GEOSITE,category-speedtest,Speedtest",
+      "DOMAIN-SUFFIX,oca.nflxvideo.net,Speedtest",
       "RULE-SET        , GeositeCN_Domain                           , Country-China",
       "RULE-SET,GeoSiteMRS-cloudflare-cn,Country-China",
       "GEOSITE         , amazon@cn                                  , Country-China",
-      "GEOSITE         , ookla-speedtest                            , Speedtest",
-      "RULE-SET        , Speedtest_Do_Resolve                       , Speedtest",
-      "DOMAIN-SUFFIX   , oca.nflxvideo.net                          , Speedtest",
       "RULE-SET,GeoSiteMRS-synology,NAS-Synology",
       "RULE-SET        , Synology_Do_Resolve                        , NAS-Synology",
       "RULE-SET        , AqaraGlobal_Do_Resolve                     , Home-Aqara",
-      "GEOSITE         , onedrive                                   , Drive-OneDrive",
-      "RULE-SET        , OneDrive_Do_Resolve                        , Drive-OneDrive",
-      "DOMAIN-SUFFIX   , events.data.microsoft.com                  , Drive-OneDrive",
-      "DOMAIN-SUFFIX   , ecs.office.com                             , Drive-OneDrive",
+      // 微软共享登录、配置与遥测不随 Xbox 或网盘切换。先处理域名，再匹配客户端进程。
+      "DOMAIN,login.live.com,Apps-Microsoft",
+      "DOMAIN,logincdn.msauth.net,Apps-Microsoft",
+      "DOMAIN,login.microsoftonline.com,Apps-Microsoft",
+      "DOMAIN-SUFFIX,events.data.microsoft.com,Apps-Microsoft",
+      "DOMAIN-SUFFIX,ecs.office.com,Apps-Microsoft",
+      "GEOSITE,onedrive,Drive-OneDrive",
+      "PROCESS-NAME,OneDrive,Drive-OneDrive",
+      "PROCESS-NAME,OneDriveUpdater,Drive-OneDrive",
       "RULE-SET,GeoSiteMRS-dropbox,Drive-Dropbox",
       "RULE-SET        , Dropbox_Do_Resolve                         , Drive-Dropbox",
       "RULE-SET,GeoSiteMRS-mega,Drive-MEGA",
       "RULE-SET        , MEGA_Do_Resolve                            , Drive-MEGA",
       "RULE-SET,GeoSiteMRS-imgur,Drive-Imgur",
-      "RULE-SET        , WaybackMachine_Domain                      , Drive-InternetArchive",
-      "RULE-SET        , WaybackMachine_IP                          , Drive-InternetArchive",
+      "RULE-SET,GeoSiteMRS-internet-archive,Drive-InternetArchive",
+      "RULE-SET,WaybackMachine_IP,Drive-InternetArchive,no-resolve",
       "RULE-SET,GeoSiteMRS-paypal,Finance-PayPal",
       "RULE-SET        , Paypal_Do_Resolve                          , Finance-PayPal",
       "RULE-SET,GeoSiteMRS-wise,Finance-Wise",
@@ -381,7 +341,9 @@ function main(config, profileName) {
       "RULE-SET        , eBay_Do_Resolve                            , Shopping-eBay",
       "RULE-SET,GeoSiteMRS-patreon,Shopping-Patreon",
       "RULE-SET,GeoSiteMRS-xbox,Game-Xbox",
-      "RULE-SET        , Xbox_Do_Resolve                            , Game-Xbox",
+      "DOMAIN-SUFFIX,msgamestudios.com,Game-Xbox",
+      "DOMAIN-SUFFIX,xboxab.net,Game-Xbox",
+      "DOMAIN-SUFFIX,xboxservice.com,Game-Xbox",
       "RULE-SET,GeoSiteMRS-playstation,Game-PlayStation",
       "RULE-SET,GeoSiteMRS-nintendo,Game-Nintendo",
       "RULE-SET        , Nintendo_Do_Resolve                        , Game-Nintendo",
@@ -389,7 +351,6 @@ function main(config, profileName) {
       "RULE-SET        , Steam_Do_Resolve                           , Game-Steam",
       "DOMAIN-SUFFIX   , steamserver.net                            , Game-Steam",
       "GEOSITE         , epicgames                                  , Game-Epic",
-      "RULE-SET        , EPIC_Do_Resolve                            , Game-Epic",
       "RULE-SET,GeoSiteMRS-gog,Game-GOG",
       "RULE-SET        , GOG_Do_Resolve                             , Game-GOG",
       "RULE-SET,GeoSiteMRS-rockstar,Game-Rockstar",
@@ -399,14 +360,37 @@ function main(config, profileName) {
       "RULE-SET,GeoSiteMRS-origin,Game-EA-Origin",
       "RULE-SET,GeoSiteMRS-ubisoft,Game-Ubisoft",
       "RULE-SET        , UBI_Do_Resolve                             , Game-Ubisoft",
-      "GEOSITE         , netflix                                    , Video-Netflix",
-      "RULE-SET        , Netflix_Do_Resolve                         , Video-Netflix",
-      "GEOSITE         , disney                                     , Video-DisneyPlus",
-      "RULE-SET        , Disney_Do_Resolve                          , Video-DisneyPlus",
+      // 保留 GeoSite 中的 CDN 正则和服务专用地址。公共 AWS 区域及 API 网关留给后续规则。
+      "GEOSITE,netflix,Video-Netflix",
+      "DOMAIN,e13252.dscg.akamaiedge.net,Video-Netflix",
+      "DOMAIN,h-netflix.online-metrix.net,Video-Netflix",
+      "DOMAIN-SUFFIX,netflix.com.au,Video-Netflix",
+      "DOMAIN-SUFFIX,netflixstudios.com,Video-Netflix",
+      "PROCESS-NAME,com.netflix.mediaclient,Video-Netflix",
+      "GEOSITE,disney,Video-DisneyPlus",
+      "DOMAIN-SUFFIX,dlp-media.com,Video-DisneyPlus",
+      "DOMAIN-SUFFIX,dssedge.com,Video-DisneyPlus",
+      "DOMAIN,disney.my.sentry.io,Video-DisneyPlus",
+      "PROCESS-NAME,com.disney.datg.videoplatforms.android.abc,Video-DisneyPlus",
+      "PROCESS-NAME,com.disney.disneyplus,Video-DisneyPlus",
+      // Prime Video 分类也包含购物站图片。对共享域名单独指向 Amazon。
+      "DOMAIN,www.amazon.com,Apps-Amazon",
+      "DOMAIN-SUFFIX,media-amazon.com,Apps-Amazon",
+      "DOMAIN-SUFFIX,ssl-images-amazon.com,Apps-Amazon",
       "RULE-SET,GeoSiteMRS-primevideo,Video-PrimeVideo",
-      "RULE-SET        , PrimeVideo_Do_Resolve                      , Video-PrimeVideo",
+      "DOMAIN,atv-ps.amazon.com,Video-PrimeVideo",
+      "DOMAIN,avodmp4s3ww-a.akamaihd.net,Video-PrimeVideo",
+      "DOMAIN-SUFFIX,aiv-delivery.net,Video-PrimeVideo",
+      "PROCESS-NAME,com.amazon.avod.thirdpartyclient,Video-PrimeVideo",
       "RULE-SET,GeoSiteMRS-hbo,Video-HBO",
-      "RULE-SET        , HBO_Do_Resolve                             , Video-HBO",
+      "DOMAIN,bcbolthboa-a.akamaihd.net,Video-HBO",
+      "DOMAIN,hboasialive.akamaized.net,Video-HBO",
+      "DOMAIN,hbogoprod-vod.akamaized.net,Video-HBO",
+      "DOMAIN,hbogeo.cust.footprint.net,Video-HBO",
+      "DOMAIN,hbolb.onwardsmg.com,Video-HBO",
+      "DOMAIN,hbounify-prod.evergent.com,Video-HBO",
+      "DOMAIN-WILDCARD,hboasia*-i.akamaihd.net,Video-HBO",
+      "PROCESS-NAME,com.hbo.hbonow,Video-HBO",
       "RULE-SET,GeoSiteMRS-fox,Video-FOX",
       "RULE-SET        , FOXPlus_Do_Resolve                         , Video-FOX",
       "RULE-SET        , FOXNOW_Do_Resolve                          , Video-FOX",
@@ -416,14 +400,28 @@ function main(config, profileName) {
       "RULE-SET        , Twitch_Do_Resolve                          , Live-Twitch",
       "RULE-SET,GeoSiteMRS-spotify,Audio-Spotify",
       "RULE-SET        , Spotify_Do_Resolve                         , Audio-Spotify",
-      "RULE-SET,GeoSiteMRS-facebook,Social-Facebook",
-      "RULE-SET        , Facebook_Do_Resolve                        , Social-Facebook",
-      "RULE-SET,GeoSiteMRS-reddit,Social-Reddit",
-      "RULE-SET        , Reddit_Do_Resolve                          , Social-Reddit",
-      "RULE-SET,GeoSiteMRS-telegram,Social-Telegram",
-      "RULE-SET        , Telegram_Do_Resolve                        , Social-Telegram",
+      // 专属域名先于 Meta 的共享域名和 IP。IP 规则只匹配已有地址，避免触发无关 DNS 查询。
+      "RULE-SET,GeoSiteMRS-meta-ai,AI-GlobalAI",
       "RULE-SET,GeoSiteMRS-whatsapp,Social-WhatsApp",
-      "RULE-SET        , Whatsapp_Do_Resolve                        , Social-WhatsApp",
+      "DOMAIN-SUFFIX,whatsapp.biz,Social-WhatsApp",
+      "PROCESS-NAME,WhatsApp,Social-WhatsApp",
+      "PROCESS-NAME,WhatsApp.exe,Social-WhatsApp",
+      "RULE-SET,GeoSiteMRS-facebook,Social-Facebook",
+      "RULE-SET,GeoSiteMRS-instagram,Social-Facebook",
+      "RULE-SET,GeoSiteMRS-messenger,Social-Facebook",
+      "DOMAIN-SUFFIX,meta.com,Social-Facebook",
+      "RULE-SET,GeoIPMRS-facebook,Social-Facebook,no-resolve",
+      "RULE-SET,GeoSiteMRS-reddit,Social-Reddit",
+      "RULE-SET,Reddit_Do_Resolve,Social-Reddit",
+      "RULE-SET,GeoSiteMRS-telegram,Social-Telegram",
+      "RULE-SET,Telegram-CIDR,Social-Telegram,no-resolve",
+      "DOMAIN-SUFFIX,telegramdownload.com,Social-Telegram",
+      "DOMAIN-SUFFIX,legra.ph,Social-Telegram",
+      "DOMAIN-SUFFIX,stel.com,Social-Telegram",
+      "DOMAIN,api.swiftgram.app,Social-Telegram",
+      "PROCESS-NAME,Telegram,Social-Telegram",
+      "PROCESS-NAME,Telegram.exe,Social-Telegram",
+      "PROCESS-NAME,telegram-desktop,Social-Telegram",
       "RULE-SET,GeoSiteMRS-line,Social-LINE",
       "RULE-SET        , Line_Do_Resolve                            , Social-LINE",
       "RULE-SET,GeoSiteMRS-discord,Social-Discord",
@@ -433,46 +431,94 @@ function main(config, profileName) {
       "RULE-SET        , Clubhouse_Do_Resolve                       , Social-Clubhouse",
       "RULE-SET        , ClubhouseIP_Do_Resolve                     , Social-Clubhouse",
       "RULE-SET,GeoSiteMRS-signal,Social-Signal",
-      "RULE-SET        , Signal_Domain                              , Social-Signal",
-      "RULE-SET        , Wikipedia_Do_Resolve                       , News-Wikipedia",
+      "RULE-SET,GeoSiteMRS-wikimedia,News-Wikipedia",
       "RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI",
       "RULE-SET        , AppleAI_Domain                             , AI-AppleAI",
-      "GEOSITE         , openai                                     , AI-OpenAI",
-      "RULE-SET        , OpenAI_Do_Resolve                          , AI-OpenAI",
+      // OpenAI 的 GeoSite 含动态 WebSocket 主机正则。仅补充服务专属域名和客户端内的共享依赖。
+      "GEOSITE,openai,AI-OpenAI",
+      "DOMAIN,chat.openai.com.cdn.cloudflare.net,AI-OpenAI",
+      "DOMAIN,openai-api.arkoselabs.com,AI-OpenAI",
+      "AND,((OR,((DOMAIN,js.stripe.com),(DOMAIN,challenges.cloudflare.com)," +
+        "(DOMAIN,cdn.workos.com),(DOMAIN,forwarder.workos.com),(DOMAIN,frontend-apps-multi-region.workos.com)," +
+        "(DOMAIN,images.workoscdn.com),(DOMAIN-SUFFIX,intercom.io),(DOMAIN-SUFFIX,intercomcdn.com)))," +
+        "(OR,((PROCESS-NAME,ChatGPT),(PROCESS-NAME,Codex),(PROCESS-NAME,codex)))),AI-OpenAI",
       "RULE-SET,GeoSiteMRS-xai,AI-Grok",
-      "RULE-SET        , Grok_Domain                                , AI-Grok",
+      "DOMAIN-SUFFIX,xai.chronosphere.io,AI-Grok",
       "RULE-SET,GeoSiteMRS-twitter,Social-Twitter",
-      "RULE-SET        , Twitter_Do_Resolve                         , Social-Twitter",
+      "RULE-SET,Twitter_Do_Resolve,Social-Twitter",
       "RULE-SET,GeoSiteMRS-anthropic,AI-Claude",
-      "RULE-SET        , Claude_Do_Resolve                          , AI-Claude",
-      "RULE-SET,GeoSiteMRS-google-gemini,AI-Gemini",
-      "RULE-SET        , Gemini_Domain                              , AI-Gemini",
-      "RULE-SET        , Copilot_Domain                             , AI-Copilot",
-      "GEOSITE         , category-ai-!cn                            , AI-GlobalAI",
+      "RULE-SET,GeoSiteMRS-google-deepmind,AI-Gemini",
+      // 代码补全与实时会话独立选路。github.com 和 api.github.com 等共享登录接口留给 Tool-GitHub。
+      "RULE-SET,GeoSiteMRS-github-copilot,AI-GitHubCopilot",
+      "DOMAIN,origin-tracker.githubusercontent.com,AI-GitHubCopilot",
+      "DOMAIN,copilot-reports.github.com,AI-GitHubCopilot",
+      "DOMAIN-WILDCARD,copilot-reports-*.b01.azurefd.net,AI-GitHubCopilot",
+      "DOMAIN,production-copilot-host.webpubsub.azure.com,AI-GitHubCopilot",
+      "DOMAIN-WILDCARD,production-copilot-host-*.webpubsub.azure.com,AI-GitHubCopilot",
+      // 微软 Copilot 对应 Bing 与海外 AI 的交集。普通搜索及 Edge 交给后面的 BingEdge。
+      "AND,((RULE-SET,GeoSiteMRS-bing),(GEOSITE,category-ai-!cn)),AI-Copilot",
+      "DOMAIN,sydney.bing.com,AI-Copilot",
+      "DOMAIN-SUFFIX,designer.microsoft.com,AI-Copilot",
+      "DOMAIN-SUFFIX,designerapp.osi.office.net,AI-Copilot",
+      "DOMAIN-SUFFIX,designerapp.officeapps.live.com,AI-Copilot",
+      "GEOSITE,category-ai-!cn,AI-GlobalAI",
       "RULE-SET,GeoSiteMRS-adobe,Tool-Adobe",
       "RULE-SET        , Adobe_Do_Resolve                           , Tool-Adobe",
       "RULE-SET,GeoSiteMRS-github,Tool-GitHub",
-      "RULE-SET        , GitHub_Do_Resolve                          , Tool-GitHub",
+      "DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net,Tool-GitHub",
+      "DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub",
+      "DOMAIN,github-cloud.s3.amazonaws.com,Tool-GitHub",
       "RULE-SET,GeoSiteMRS-bing,Tool-BingEdge",
       "RULE-SET        , MicrosoftEdge_Do_Resolve                   , Tool-BingEdge",
       "RULE-SET,GeoSiteMRS-notion,Tool-Notion",
-      "RULE-SET        , Notion_Do_Resolve                          , Tool-Notion",
+      "DOMAIN,http-inputs-notion.splunkcloud.com,Tool-Notion",
       "RULE-SET,GeoSiteMRS-pinterest,Tool-Pinterest",
-      "RULE-SET        , GoogleDrive_Do_Resolve                     , Drive-GoogleDrive",
+      // 不把 Google 登录、搜索、通用 API、字体和图片资源全部交给 Gemini 或 Drive。
+      "DOMAIN-SUFFIX,docs.google.com,Drive-GoogleDrive",
+      "DOMAIN-SUFFIX,drive.google.com,Drive-GoogleDrive",
+      "DOMAIN-SUFFIX,googledrive.com,Drive-GoogleDrive",
+      "DOMAIN,drive.googleapis.com,Drive-GoogleDrive",
+      "DOMAIN,drive.usercontent.google.com,Drive-GoogleDrive",
+      "DOMAIN,drive.googleusercontent.com,Drive-GoogleDrive",
+      "DOMAIN,drive-thirdparty.googleusercontent.com,Drive-GoogleDrive",
+      "PROCESS-NAME,BackupandSync,Drive-GoogleDrive",
+      "PROCESS-NAME,GoogleDriveFS,Drive-GoogleDrive",
+      "PROCESS-NAME,GoogleDriveFS.exe,Drive-GoogleDrive",
       "DOMAIN,music.youtube.com,Audio-YouTubeMusic",
       "RULE-SET,GeoSiteMRS-youtube,Video-YouTube",
       "RULE-SET        , YouTube_Do_Resolve                         , Video-YouTube",
       "GEOSITE         , google                                     , Apps-Google",
       "RULE-SET        , Google_Do_Resolve                          , Apps-Google",
       "GEOSITE         , amazon                                     , Apps-Amazon",
-      "RULE-SET        , Amazon_Do_Resolve                          , Apps-Amazon",
+      "DOMAIN-SUFFIX,awscloud.com,Apps-Amazon",
       "RULE-SET        , Apple_Domain                               , Apps-Apple",
       "RULE-SET        , Apple_IP                                   , Apps-Apple",
-      "RULE-SET        , MicrosoftAPPs_Domain                       , Apps-Microsoft",
+      // 共享微软服务后置，避免抢走 Xbox、OneDrive、Copilot、GitHub 和 Bing 的连接。
+      "GEOSITE,microsoft,Apps-Microsoft",
+      "DOMAIN-SUFFIX,cloud.microsoft,Apps-Microsoft",
+      "DOMAIN-SUFFIX,lync.com,Apps-Microsoft",
+      "DOMAIN-SUFFIX,microsoftonline-p.net,Apps-Microsoft",
+      "DOMAIN-SUFFIX,onmicrosoft.com,Apps-Microsoft",
+      "DOMAIN-SUFFIX,microsoftusercontent.com,Apps-Microsoft",
+      "DOMAIN-SUFFIX,msauthimages.net,Apps-Microsoft",
+      "DOMAIN-SUFFIX,phonefactor.net,Apps-Microsoft",
+      "DOMAIN-SUFFIX,msftidentity.com,Apps-Microsoft",
+      "DOMAIN-SUFFIX,microsoft.com.edgesuite.net,Apps-Microsoft",
+      "DOMAIN-SUFFIX,microsoft-com.akamaized.net,Apps-Microsoft",
+      "DOMAIN-SUFFIX,msn-com.akamaized.net,Apps-Microsoft",
       "GEOIP,CN,Country-China",
       "MATCH                                                        , Final",
     ],
   };
+  // 从内置规则收集 MRS 引用（含 AND 中的子规则），相同文件只注册一次。
+  desktopOverride.rules.forEach(function (rule) {
+    var pattern = /RULE-SET\s*,\s*(GeoSiteMRS-|GeoIPMRS-)([a-z0-9@.!-]+)/g;
+    var match;
+    while ((match = pattern.exec(rule)) !== null) {
+      if (!ruleProviders[match[1] + match[2]]) addMrs(match[2], match[1] === "GeoIPMRS-");
+    }
+  });
+
   // 只复制要保留的订阅字段。规则和未被引用的原策略组不参与深拷贝。
   Object.keys(source).forEach(function (key) {
     if (own(desktopOverride, key) || key === 'proxies' || key === '__proto__') return;
@@ -548,7 +594,7 @@ function main(config, profileName) {
 
   // 仅完整静态清单能证明某个地区匹配数为零。动态、改名或二次过滤的源交给内核。
   // 这里不读取 delay、alive 或 history，测速全超时也不影响节点数。
-  function countRegionNodes() {
+  function matchRegionNodes() {
     var candidates = nodes.map(function (node) { return node.name; });
     var incomplete = Object.keys(originalProviders).some(function (name) {
       var p = originalProviders[name];
@@ -567,26 +613,25 @@ function main(config, profileName) {
     }
     try {
       var excluded = matcher(excludeFilter);
-      candidates = candidates.filter(function (name) { return !excluded.test(name); });
-      var counts = Object.create(null);
-      Object.keys(filters).forEach(function (region) {
+      candidates = candidates.filter(function (name) { return !excluded.test(name); }).sort();
+      var members = Object.create(null);
+      regionNames.forEach(function (region) {
         var matches = matcher(filters[region]);
-        counts[region] = candidates.reduce(function (count, name) {
-          return count + (matches.test(name) ? 1 : 0);
-        }, 0);
+        members[region] = candidates.filter(function (name) { return matches.test(name); });
       });
-      return counts;
+      return members;
     } catch (e) {
       // JS 无法编译某个过滤条件时，保留所有地区供内核匹配。
       return null;
     }
   }
-  var counts = countRegionNodes();
+  var members = matchRegionNodes();
+  var staticNodesOnly = members && Object.keys(originalProviders).length === 0;
   var emptyRegions = [];
   var removed = Object.create(null);
   groups.forEach(function (g) {
-    if (!counts || g.type !== 'select' || !g['include-all'] ||
-        g.name === 'AllServer' || counts[g.name] !== 0) return;
+    if (!members || g.type !== 'select' || !g['include-all'] ||
+        g.name === 'AllServer' || members[g.name].length !== 0) return;
     emptyRegions.push(g.name);
     removed[g.name] = true;
     // 与地区绑定的 Auto、FallBack 同步精简，保留 DIRECT 等内置出口。
@@ -754,10 +799,15 @@ function main(config, profileName) {
     if (g.type !== 'select') return;
     g.proxies = g.proxies.filter(function (name) { return !removed[name]; });
     var target = defaults[g.name] || 'Proxy';
-    if (g.name === 'AllServer' && counts && counts.AllServer === 0) {
-      // 即使没有可用的节点名称，也保留 AllServer 作为拒绝出口。
-      g.proxies = ['REJECT'];
-      target = 'REJECT';
+    var emptyAll = g.name === 'AllServer' && members && members.AllServer.length === 0;
+    if (emptyAll || (staticNodesOnly && g['include-all'])) {
+      // include-all 会把节点追加到 DIRECT 后。静态订阅直接列出节点，提供商仍由内核动态加载。
+      if (emptyAll) {
+        g.proxies = ['REJECT'];
+        target = 'REJECT';
+      } else {
+        g.proxies = g.proxies.slice(0, -1).concat(members[g.name], 'DIRECT');
+      }
       delete g['include-all'];
       delete g.filter;
       delete g['exclude-filter'];
@@ -859,9 +909,9 @@ function main(config, profileName) {
     if (typeof console.info === 'function') {
       console.info('[Clash-Desktop] 策略组 ' + result['proxy-groups'].length + '，自定义规则 ' + stats.custom +
         '，节点 DNS ' + (nodeDns.length ? '沿用订阅' : '补入 DoH'));
-      if (counts) {
+      if (members) {
         console.info('[Clash-Desktop] 按名称匹配的节点数（包含测速超时的节点） ' +
-          Object.keys(counts).map(function (name) { return name + '=' + counts[name]; }).join(' '));
+          regionNames.map(function (name) { return name + '=' + members[name].length; }).join(' '));
         console.info(emptyRegions.length
           ? '[Clash-Desktop] 已精简 ' + emptyRegions.length + ' 个地区（本次订阅无匹配节点） ' + emptyRegions.join('、')
           : '[Clash-Desktop] 所有地区均有匹配节点，未精简。');

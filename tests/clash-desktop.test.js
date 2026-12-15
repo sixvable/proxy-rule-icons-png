@@ -36,7 +36,9 @@ function checkGroups(out) {
   }
   for (const raw of out.rules) {
     const fields = raw.split(',').map(s => s.trim());
-    if (fields[0] === 'RULE-SET') assert.ok(out['rule-providers'][fields[1]], raw);
+    for (const [, name] of raw.matchAll(/RULE-SET\s*,\s*([^,\s)]+)/g)) {
+      assert.ok(Object.hasOwn(out['rule-providers'],name), raw);
+    }
     if (fields.at(-1) === 'no-resolve') fields.pop();
     assert.ok(names.has(fields.at(-1)), raw);
   }
@@ -60,11 +62,73 @@ test('zero matches prune the region, both workers and all menu references and lo
   assert.equal(g.HongKong['default-selected'], 'HK-Auto');
   assert.equal(g.Proxy['default-selected'], 'HongKong');
   for (const name of ['DNS-Global', 'Final', 'Video-YouTube']) assert.equal(g[name]['default-selected'], 'Proxy');
-  for (const name of ['AI-OpenAI', 'AI-Claude', 'AI-Gemini', 'Crypto-Binance']) {
+  for (const name of ['AI-OpenAI', 'AI-Claude', 'AI-GlobalAI', 'Crypto-Binance']) {
     assert.equal(g[name]['default-selected'], 'TaiWan');
   }
   assert.equal(g['Protection-HTTPDNS']['default-selected'], 'REJECT-DROP');
   assert.equal(out.profile['store-selected'], true);
+});
+
+const regionOrder = ['HongKong','TaiWan','Japan','Singapore','America','Korea','Southeast.Asia',
+  'UnitedKingdom','Canada','Australia','Germany','France','Netherlands','Europe','Oceania',
+  'West.Asia','South.America','Africa'];
+
+function checkMenus(out, expected) {
+  checkGroups(out);
+  const g = groups(out);
+  assert.deepEqual(Object.keys(g).filter(n => regionOrder.includes(n)), expected);
+  const regions = [...expected, 'AllServer'];
+  let checked = 0;
+  for (const group of Object.values(g)) {
+    const name = group.name;
+    if (group.type !== 'select' || group.hidden || name === 'Apple TV 双语字幕' || regions.includes(name)) continue;
+    const lead = name === 'Proxy' ? [] : ['Proxy'];
+    const extra = ['Proxy','Final','DNS-Global','Meeting-Zoom'].includes(name)
+      ? [] : ['Final','REJECT','REJECT-DROP','PASS'];
+    assert.deepEqual(plain(group.proxies), [...lead,...regions,...extra,'DIRECT'], name);
+    checked++;
+  }
+  assert.equal(checked,76);
+}
+
+test('all games use DIRECT and Grok, Gemini and both Copilots follow Proxy regardless of menu position', () => {
+  for (const names of [['HK01','TW01','US01'], ['US01'], []]) {
+    const out = run({proxies:names.map(node)});
+    checkGroups(out);
+    const g = groups(out);
+    const games = Object.keys(g).filter(name => name.startsWith('Game-'));
+    assert.equal(games.length,9);
+    for (const name of games) {
+      assert.equal(g[name]['default-selected'],'DIRECT',name);
+      assert.equal(g[name].proxies.at(-1),'DIRECT',name);
+    }
+    for (const name of ['AI-Grok','AI-Gemini','AI-Copilot','AI-GitHubCopilot','DNS-Global','Final']) {
+      assert.equal(g[name]['default-selected'],'Proxy',name);
+    }
+    assert.equal(g['AI-AppleAI']['default-selected'],'DIRECT');
+    assert.equal(g['Protection-Hijacking']['default-selected'],'REJECT-DROP');
+  }
+});
+
+test('every cross-region menu includes all matching regions in priority order, including Final', () => {
+  const all = ['ZA','BR','AE','AU','NL','FR','DE','CA','UK','KR','US','SG','JP','TW','HK'].map(node);
+  checkMenus(run({proxies:all}),regionOrder);
+  checkMenus(run({'proxy-providers':{P:{type:'file',path:'./nodes.yaml'}}}),regionOrder);
+  checkMenus(run({proxies:['BR','MY','CA','DE','US'].map(node)}),
+    ['America','Southeast.Asia','Canada','Germany','Europe','South.America']);
+  checkMenus(run(),[]);
+  assert.equal(groups(run({proxies:['MY','US'].map(node)})).Proxy['default-selected'],'America');
+});
+
+test('static regional selectors keep Auto and FallBack first, all matching nodes next, DIRECT last', () => {
+  const out = run({proxies:[node('HK02'),node('剩余流量 HK'),node('JP01'),node('HK01'),node('Unknown')]});
+  checkMenus(out,['HongKong','Japan']);
+  const g = groups(out);
+  assert.deepEqual(plain(g.HongKong.proxies),['HK-Auto','HK-FallBack','HK01','HK02','DIRECT']);
+  assert.deepEqual(plain(g.AllServer.proxies),['All-Auto','All-FallBack','HK01','HK02','JP01','Unknown','DIRECT']);
+  assert.ok(!g.HongKong['include-all']);
+  assert.ok(g['HK-Auto']['include-all'] && g['HK-FallBack']['include-all']);
+  assert.equal(g['Apple TV 双语字幕']['default-selected'],'DIRECT');
 });
 
 test('no HK or TW, unclassified nodes and empty subscription never default Proxy to DIRECT', () => {
@@ -133,7 +197,8 @@ test('a region removed upstream returns automatically with its workers, rules an
   assert.ok(!missing.HongKong && !missing['HK-Auto'] && !missing['HK-FallBack']);
   assert.ok(restored['HK-Auto'] && restored['HK-FallBack']);
   assert.equal(missing.Proxy['default-selected'], 'Japan');
-  assert.deepEqual(plain(restored.HongKong), plain(first.HongKong));
+  assert.deepEqual(plain(first.HongKong.proxies), ['HK-Auto','HK-FallBack','HK01','DIRECT']);
+  assert.deepEqual(plain(restored.HongKong.proxies), ['HK-Auto','HK-FallBack','HK02','DIRECT']);
   assert.equal(restored.Proxy['default-selected'], 'HongKong');
   assert.equal(restored.HongKong['default-selected'], 'HK-Auto');
 });
@@ -261,4 +326,113 @@ test('local profile rules only apply to the intended subscription', () => {
   assert.equal(run({},[],'Work',custom).rules[6],rule);
   assert.ok(!run({},[],'Other',custom).rules.includes(rule));
   assert.ok(!run({},[],'constructor',custom).rules.includes(rule));
+});
+
+const compactRules = out => Array.from(out.rules, r => r.split(',').map(s => s.trim()).join(','));
+
+function ordered(rules, ...expected) {
+  let prev = -1;
+  for (const entry of expected) {
+    const index = rules.indexOf(entry);
+    assert.ok(index >= 0, 'missing ' + entry);
+    assert.ok(index > prev, entry + ' must follow ' + rules[prev]);
+    prev = index;
+  }
+}
+
+test('each rule source has a unique file, an HTTPS URL and a consumer, including nested rules', () => {
+  const out = run();
+  checkGroups(out);
+  const sources = out['rule-providers'];
+  const used = new Set(compactRules(out).flatMap(r => Array.from(r.matchAll(/RULE-SET,([^,)]+)/g), m => m[1])));
+  assert.deepEqual(new Set(Object.keys(sources)),used);
+  const paths = new Set(), urls = new Set();
+  for (const [name,p] of Object.entries(sources)) {
+    assert.equal(p.type,'http');
+    assert.equal(p.interval,86400);
+    assert.equal(p.proxy,'Proxy');
+    assert.equal(new URL(p.url).protocol,'https:');
+    assert.ok(!paths.has(p.path) && !urls.has(p.url),name);
+    paths.add(p.path);
+    urls.add(p.url);
+    if (p.format !== 'mrs') continue;
+    const ip = name.startsWith('GeoIPMRS-');
+    const file = (ip ? 'geoip/' : 'geosite/') + name.split('-').slice(1).join('-') + '.mrs';
+    assert.equal(p.path,'./ruleset/' + file);
+    assert.equal(p.url,'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/' + file);
+    assert.equal(p.behavior, ip ? 'ipcidr' : 'domain');
+  }
+  assert.equal(out['geo-auto-update'],true);
+  assert.equal(out['geo-update-interval'],24);
+});
+
+test('Copilot products are independent of GitHub, Bing and general Microsoft traffic', () => {
+  const out = run({proxies:[node('AI-GitHubCopilot'),node('TW01')]});
+  checkGroups(out);
+  assert.ok(!out.proxies.some(n => n.name === 'AI-GitHubCopilot'));
+  const rules = compactRules(out);
+  const general = 'GEOSITE,category-ai-!cn,AI-GlobalAI';
+  const microsoft = 'GEOSITE,microsoft,Apps-Microsoft';
+  ordered(rules,'RULE-SET,GeoSiteMRS-github-copilot,AI-GitHubCopilot',
+    'DOMAIN,origin-tracker.githubusercontent.com,AI-GitHubCopilot',
+    'DOMAIN-WILDCARD,production-copilot-host-*.webpubsub.azure.com,AI-GitHubCopilot',
+    general,'RULE-SET,GeoSiteMRS-github,Tool-GitHub',microsoft);
+  ordered(rules,'AND,((RULE-SET,GeoSiteMRS-bing),(GEOSITE,category-ai-!cn)),AI-Copilot',
+    'DOMAIN,sydney.bing.com,AI-Copilot',general,'RULE-SET,GeoSiteMRS-bing,Tool-BingEdge',microsoft);
+  assert.ok(!rules.some(r => /,(github\.com|api\.github\.com|www\.bing\.com|edgeservices\.bing\.com),AI-/.test(r)));
+  assert.ok(!Object.hasOwn(out['rule-providers'],'Copilot_Domain'));
+});
+
+test('AI services win over catch-alls and shared OpenAI dependencies require a client process', () => {
+  const rules = compactRules(run());
+  const general = 'GEOSITE,category-ai-!cn,AI-GlobalAI';
+  for (const specific of ['GEOSITE,openai,AI-OpenAI','RULE-SET,GeoSiteMRS-anthropic,AI-Claude',
+    'RULE-SET,GeoSiteMRS-google-deepmind,AI-Gemini','RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI']) {
+    ordered(rules,specific,general,'GEOSITE,google,Apps-Google');
+  }
+  ordered(rules,'RULE-SET,GeoSiteMRS-xai,AI-Grok','RULE-SET,GeoSiteMRS-twitter,Social-Twitter',general);
+  const shared = rules.filter(r => /js\.stripe\.com|challenges\.cloudflare\.com|intercom\.io|cdn\.workos\.com/.test(r));
+  assert.equal(shared.length,1);
+  assert.ok(shared[0].startsWith('AND,') && shared[0].endsWith(',AI-OpenAI'));
+  for (const app of ['ChatGPT','Codex','codex']) assert.ok(shared[0].includes('(PROCESS-NAME,' + app + ')'));
+  assert.ok(!rules.some(r => /IP-ASN,20473|DOMAIN-SUFFIX,(stripe\.com|sentry\.io|cloudflare\.com),/.test(r)));
+});
+
+test('Telegram uses the official CIDR feed and WhatsApp and Meta AI precede common Meta endpoints', () => {
+  const out = run(), rules = compactRules(out);
+  const tg = out['rule-providers']['Telegram-CIDR'];
+  assert.equal(tg.url,'https://core.telegram.org/resources/cidr.txt');
+  assert.equal(tg.format,'text');
+  assert.equal(tg.behavior,'ipcidr');
+  ordered(rules,'RULE-SET,GeoSiteMRS-telegram,Social-Telegram','RULE-SET,Telegram-CIDR,Social-Telegram,no-resolve');
+  ordered(rules,'RULE-SET,GeoSiteMRS-meta-ai,AI-GlobalAI','RULE-SET,GeoSiteMRS-whatsapp,Social-WhatsApp',
+    'PROCESS-NAME,WhatsApp,Social-WhatsApp','RULE-SET,GeoSiteMRS-facebook,Social-Facebook',
+    'RULE-SET,GeoSiteMRS-instagram,Social-Facebook','RULE-SET,GeoSiteMRS-messenger,Social-Facebook',
+    'RULE-SET,GeoIPMRS-facebook,Social-Facebook,no-resolve');
+  for (const name of ['Telegram_Do_Resolve','Whatsapp_Do_Resolve','Facebook_Do_Resolve']) {
+    assert.ok(!Object.hasOwn(out['rule-providers'],name));
+  }
+});
+
+test('shared logins, cloud storage, games, video and measurement endpoints retain distinct routes', () => {
+  const out = run(), rules = compactRules(out);
+  ordered(rules,'DOMAIN,login.live.com,Apps-Microsoft','GEOSITE,onedrive,Drive-OneDrive',
+    'PROCESS-NAME,OneDrive,Drive-OneDrive','RULE-SET,GeoSiteMRS-xbox,Game-Xbox',
+    'GEOSITE,epicgames,Game-Epic','GEOSITE,microsoft,Apps-Microsoft');
+  ordered(rules,'DOMAIN,drive.googleapis.com,Drive-GoogleDrive','PROCESS-NAME,GoogleDriveFS,Drive-GoogleDrive',
+    'DOMAIN,music.youtube.com,Audio-YouTubeMusic','RULE-SET,GeoSiteMRS-youtube,Video-YouTube','GEOSITE,google,Apps-Google');
+  ordered(rules,'GEOSITE,category-speedtest,Speedtest','DOMAIN-SUFFIX,oca.nflxvideo.net,Speedtest',
+    'RULE-SET,GeositeCN_Domain,Country-China','GEOSITE,netflix,Video-Netflix','GEOSITE,disney,Video-DisneyPlus');
+  ordered(rules,'DOMAIN,www.amazon.com,Apps-Amazon','DOMAIN-SUFFIX,media-amazon.com,Apps-Amazon',
+    'RULE-SET,GeoSiteMRS-primevideo,Video-PrimeVideo','RULE-SET,GeoSiteMRS-hbo,Video-HBO','GEOSITE,amazon,Apps-Amazon');
+  ordered(rules,'RULE-SET,GeoSiteMRS-internet-archive,Drive-InternetArchive',
+    'RULE-SET,WaybackMachine_IP,Drive-InternetArchive,no-resolve');
+  for (const m of ['wikimedia,News-Wikipedia','signal,Social-Signal','notion,Tool-Notion']) {
+    assert.ok(rules.includes('RULE-SET,GeoSiteMRS-' + m));
+  }
+  for (const name of ['OpenAI_Do_Resolve','Grok_Domain','Claude_Do_Resolve','Gemini_Domain',
+    'GoogleDrive_Do_Resolve','Xbox_Do_Resolve','Netflix_Do_Resolve','Disney_Do_Resolve','HBO_Do_Resolve',
+    'PrimeVideo_Do_Resolve','Amazon_Do_Resolve','MicrosoftAPPs_Domain','GitHub_Do_Resolve']) {
+    assert.ok(!Object.hasOwn(out['rule-providers'],name));
+  }
 });
