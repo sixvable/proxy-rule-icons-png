@@ -3,7 +3,69 @@ import argparse,ipaddress,json,re,subprocess,tempfile,unittest
 from pathlib import Path
 from build import Compiler,minimized_domains,minimized_networks,graph_check,yaml_load,yaml_dump
 
+# Treat the built override and recipe as public data. Never copy real profile
+# domains or credentials into a denylist, fixtures or validation errors.
+PUBLIC_HOSTS = {
+ 'raw.githubusercontent.com', 'cdn.jsdelivr.net', 'assets.zoom.us',
+ 'is1-ssl.mzstatic.com', 'img.icons8.com',
+}
+PRIVATE_FIELDS = {
+ 'auth','authentication','authorization','bearer','cookie','token','access-token',
+ 'password','passwd','secret','private-key','pre-shared-key','psk','username',
+ 'uuid','server','server-port','sni','subscription-url','proxy-providers',
+ 'proxy-server-nameserver','proxy-server-nameserver-policy',
+}
+PRIVATE_LINK = re.compile(
+ r'(?i)(?:\b(?:ssr?|vless|vmess|trojan|hysteria2?|hy2|tuic|anytls|wireguard|snell)://'
+ r'|/api/v\d+/client/subscribe\b|/(?:subscribe|subscription|sub|link)(?:[/?]|$)'
+ r'|[?&](?:access[_-]?token|token|auth|key|secret|password|uuid)='
+ r'|-----BEGIN (?:\w+ )?PRIVATE KEY-----|/Users/[^/]+/|/home/[^/]+/)')
+
+UUID = re.compile(r'(?i)\b[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\b')
+# App Store artwork uses UUIDs as public asset IDs in the image path.
+ARTWORK = re.compile(r'https://is1-ssl\.mzstatic\.com/image/thumb/[a-zA-Z0-9./_-]+/\d+x\d+bb\.jpg\b')
+
+def check_public_data(value):
+ from urllib.parse import unquote,urlsplit
+ if isinstance(value,dict):
+  for key,item in value.items():
+   if str(key).lower().replace('_','-') in PRIVATE_FIELDS:
+    raise AssertionError('Unexpected private field in public data')
+   check_public_data(key)
+   check_public_data(item)
+ elif isinstance(value,(list,tuple)):
+  for item in value:check_public_data(item)
+ elif isinstance(value,str):
+  decoded=unquote(value)
+  if PRIVATE_LINK.search(decoded) or UUID.search(ARTWORK.sub('',decoded)):
+   raise AssertionError('Possible subscription, credential or local path in public data')
+  for raw_url in re.findall(r'(?i)\bhttps?://[^\s"<>]+',decoded):
+   try:
+    url=urlsplit(raw_url)
+    valid=(url.scheme=='https' and url.netloc in PUBLIC_HOSTS
+           and not url.query and not url.fragment)
+   except ValueError:
+    valid=False
+   if not valid:raise AssertionError('Unexpected URL in public data')
+
+
 class OptimizerTests(unittest.TestCase):
+ def test_recipe_only_contains_public_data(self):
+  check_public_data(json.loads(Path(__file__).with_name('recipe.json').read_text()))
+
+ def test_public_data_rejects_private_inputs(self):
+  for invalid in [
+    {'nested':[{'password':'dummy'}]}, {'UUID':'dummy'}, {'proxy-providers':{}},
+    {'proxy_server_nameserver':['https://resolver.invalid/dns-query']},
+    'https://service.invalid/path', 'https://user:demo@cdn.jsdelivr.net/file',
+    'https://raw.githubusercontent.com/demo/file?token=dummy',
+    'https://cdn.jsdelivr.net/api/v1/client/subscribe',
+    'vmess://example', 'ss%3A%2F%2Fexample', '00000000-0000-4000-8000-000000000000',
+  ]:
+   with self.assertRaises(AssertionError):check_public_data(invalid)
+  check_public_data({'proxies':['DIRECT','Proxy'],'url':'https://cdn.jsdelivr.net/gh/example/repo/rule.mrs'})
+
+
  def test_exact_domain_does_not_remove_subdomain(self):
   self.assertEqual(minimized_domains(['example.com','api.example.com']),['api.example.com','example.com'])
  def test_suffix_covers_apex_and_descendants(self):
@@ -120,7 +182,8 @@ def validate_dist(dist,mihomo):
  assert next(g for g in cfg['proxy-groups'] if g['name']=='Video-AppleTV')['proxies'][0]=='DIRECT'
  raw=json.dumps(cfg,ensure_ascii=False)
  assert '18767' not in raw and '18768' not in raw and 'Apple TV 双语字幕' not in raw
- assert not re.search(r'(?i)"(?:server|password|uuid|token|secret|private-key|proxy-providers|proxy-server-nameserver(?:-policy)?)"\s*:|(?:ssr?|vmess|vless|trojan|hysteria2?|hy2|tuic|anytls)://|/api/v\d+/client/subscribe|[?&](?:token|auth|key|password)=',raw)
+ check_public_data(cfg)
+ check_public_data(text)
  # Parse every generated MRS in an isolated file-only config, without nodes or network listeners.
  providers={n:{'type':'file','behavior':v['behavior'],'format':'mrs','path':'./rules/'+n+'.mrs'} for n,v in compiled.items()}
  probe={'mode':'rule','log-level':'info','dns':{'enable':False},'rule-providers':providers,'rules':['RULE-SET,'+n+',DIRECT' for n in providers]+['MATCH,DIRECT']}
