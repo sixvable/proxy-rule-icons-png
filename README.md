@@ -115,7 +115,27 @@ delete: []
 
 香港、台湾、日本、新加坡和美国支持 Smart。以 `AI-OpenAI` 为例，选 `TaiWan` 会跟随台湾地区组，选 `TW-Smart` 则仅让该业务独立智能选路。需要固定出口时，请在地区组中手选具体节点。
 
-本版启用 IPv6，替换普通 DNS 上游、策略组和规则，在原有节点 DNS 后追加阿里 DoH。关闭「DNS 遵循分流规则」后，普通 DNS 上游连接不再按分流规则选路。除 Zoom 外，MRS 规则固定到仓库提交，每 7 天检查一次。更新这些规则的版本时需同步更新覆写文件。
+### Stash 的默认出口和匹配范围
+
+| 策略组 | 初始选择 | 匹配范围 |
+| --- | --- | --- |
+| Steam、PlayStation、Nintendo、Zoom | `DIRECT` | 手机端保留这三个游戏组。Zoom 会议域名和网段仍优先匹配。 |
+| `AI-Grok`、`AI-Gemini` | `Proxy` | Gemini 包含 AI Studio、NotebookLM 和 Antigravity。Google 登录、通用 API、图片和云盘分开处理。 |
+| `AI-Copilot` | `Proxy` | 微软 Copilot、Sydney 和 Designer。普通 Bing、Edge 和微软登录各走原有服务组。 |
+| `AI-GitHubCopilot` | `Proxy` | GitHub Copilot 专用域名、实时连接与用量报告。普通 GitHub 网页和 API 走 `Tool-GitHub`。 |
+| OpenAI、Claude、GlobalAI、Binance | `TaiWan` | Meta AI 和其他命中海外 AI 分类的服务走 GlobalAI。Instagram 仍有独立的短视频组。 |
+
+**更新后请核对原有选择。** 覆写把初始选择排在首位，已记住的手动选择可能继续生效。其余地区按香港、台湾、日本、新加坡、美国等顺序排列。跨地区菜单和 `Final` 保留全部 18 个地区及 `AllServer`。直连未作为初始选择时排在末尾。Stash 使用固定地区菜单，某个地区没有节点时请手动改选。
+
+测速规则优先于国内通用规则和 Netflix。Prime Video 与 Amazon 商城、通用 AWS 地址分开。Telegram 使用专用域名和[官方 IPv4 / IPv6 网段](https://core.telegram.org/resources/cidr.txt)。[iOS 不支持按进程匹配](https://stash.wiki/rules/rule-types)，共享支付、验证和客服域名按通用规则分流。
+
+### 规则与 DNS 更新
+
+[MetaCubeX 的 MRS 规则](https://github.com/MetaCubeX/meta-rules-dat/tree/meta/geo)以及 Zoom 和 Telegram 官方网段每 24 小时检查更新。部分基础和补充规则固定到仓库提交，每 7 天检查一次，切换版本时需更新覆写。若订阅的节点 DNS 策略引用了旧规则集，请核对名称。
+
+本版启用 IPv6，替换普通 DNS 上游、策略组和规则，在原有节点 DNS 后追加阿里 DoH。关闭「DNS 遵循分流规则」后，普通 DNS 上游连接不再按分流规则选路。
+
+在仓库根目录运行 `python3 tests/test_stash.py` 可离线检查菜单、默认值、规则引用和优先级。解析覆写需要 PyYAML 或 Ruby。
 
 ## jsDelivr
 
