@@ -1,28 +1,12 @@
-#SUBSCRIBED https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/main/Stash-Universal.stoverride
-# Stash iOS / iPadOS 5.1.0+ 通用覆写 · 2026.12.15.2
-# 分流查询与来源 https://github.com/sixvable/proxy-rule-icons-png#分流查询
-# 在「覆写」中启用本文件，替换旧版。保留原订阅配置与节点，无需刷新订阅。
-# 地区入口直接列出 Auto、FallBack、可用的 Smart 和本组节点。手选时直接点节点即可。
-# 旧版若选过 *-Select，首次切换后请在地区入口重新点选原节点。
-# 在覆写详情的「参数」中可调测速间隔、Auto 容差及 DNS 是否遵循分流规则。
-# 默认 Auto 和 FallBack 每 5 分钟按需测试，Auto 容差 50 毫秒，DNS 遵循分流规则。
-# 香港、台湾、日本、新加坡、美国可选 Smart。它按站点和网络选路，出口 IP 可能变化。
-# AI、长短视频、直播、音频、网盘、GitHub 和游戏平台保留地区入口，另可直接选对应的 Smart。
-# 例如 AI-OpenAI 选 TaiWan 会跟随台湾组，选 TW-Smart 则独立使用台湾智能选路。
-# 直接选择 Smart 对该业务组全部流量生效。需要固定出口时请在地区组手选稳定的具体节点。
-# 组内没有匹配节点时不要选用该地区。请先在 AllServer 确认订阅节点及命名。
-# DNS-Global 默认跟随 Proxy。Proxy 首选 HongKong，Crypto-Binance 首选 TaiWan。
-# Meeting-Zoom 默认直连。Zoom 域名和会议 IPv4、IPv6 网段每 24 小时检查更新。
-# 节点 DNS 在原列表后追加阿里 DoH，多上游并发查询。保留订阅的节点域名专用策略。
-# 若原节点 DNS 策略使用 rule-set，请确认本覆写也包含所引用的规则集。
-# Steam、PlayStation 和 Nintendo 默认直连。Grok、Gemini、微软及 GitHub Copilot 默认跟随 Proxy。
-# 手动选择可能沿用旧值。默认项排在首位，其他地区按常用顺序排列。
-# MetaCubeX 域名和网段、Zoom 及 Telegram 官方网段每天检查更新。固定版本的补充规则每 7 天检查一次。
-# 只有 004-REJECT-DROP-domain 提前拦截。更新该规则集时应重新核对与普通放行规则的重叠。
-name: 通用分流｜原生订阅
-desc: 适用 Stash 5.1+。地区默认 Auto，支持 FallBack 和手选节点。AI、影音、下载等可独立选择港、台、日、新、美 Smart。DNS-Global 跟随 Proxy，Proxy 首选香港，Zoom 默认直连，币安首选台湾。
+# Stash · iPhone / iPad 5.1+ · Fake IP C
+# 独立覆写，保留原订阅节点。请先停用旧的通用分流覆写，天气等功能覆写放在此文件之后。
+# 规则首次加载需要联网。远程资源里的规则集更新与整个覆写文件更新相互独立。
+# 地区可选 Auto、FallBack 或具体节点。Smart 可能变更出口，需要固定地址时请手动选择。
+# DNS 默认遵循分流规则。节点 DNS 单独查询，保留原订阅解析器和节点域名策略。
+name: 通用分流｜Fake IP C
+desc: Stash 5.1+ · iPhone / iPad。沿用原订阅节点。支持独立下载、测速及五地 Smart。请单独启用这一份完整分流覆写。
 category: 自用分流
-version: 2026.12.15.2
+version: 2026.12.24.6
 arguments-version: 1
 arguments:
   test_interval:
@@ -31,49 +15,54 @@ arguments:
     description: Auto 和 FallBack 按需测试的间隔。间隔越长，节点状态更新越慢。
     default: 300
     options:
-      - value: 300
-        label: 5 分钟
-      - value: 600
-        label: 10 分钟
-      - value: 900
-        label: 15 分钟
-      - value: 1800
-        label: 30 分钟
+    - value: 300
+      label: 5 分钟
+    - value: 600
+      label: 10 分钟
+    - value: 900
+      label: 15 分钟
+    - value: 1800
+      label: 30 分钟
   test_tolerance:
     type: select
     title: Auto 切换容差
     description: 仅影响 Auto。数值越大，越不容易因小幅延迟波动切换节点。
     default: 50
     options:
-      - value: 30
-        label: 30 毫秒
-      - value: 50
-        label: 50 毫秒
-      - value: 100
-        label: 100 毫秒
-      - value: 150
-        label: 150 毫秒
+    - value: 30
+      label: 30 毫秒
+    - value: 50
+      label: 50 毫秒
+    - value: 100
+      label: 100 毫秒
+    - value: 150
+      label: 150 毫秒
   dns_follow_rule:
     type: switch
     title: DNS 遵循分流规则
     description: 控制普通 DNS 请求连接上游时是否按规则选路。节点域名仍使用独立的 DNS 设置。
     default: true
+  rule_interval:
+    type: select
+    title: 规则集更新间隔
+    description: 适用于全部在线规则集。首次启用时请等待远程资源加载完成。
+    default: 86400
+    options:
+    - value: 43200
+      label: 12 小时
+    - value: 86400
+      label: 24 小时
+    - value: 172800
+      label: 48 小时
 mode: rule
-log-level: info
 ipv6: true
-hosts: #!replace
-  +.clash.dev: 127.0.0.1
-  +.stash.dev: 127.0.0.1
-proxy-hosts: #!replace
-  {}
 dns:
   ipv6: true
   skip-cert-verify: false
-  follow-rule: '${args.dns_follow_rule}'
+  follow-rule: "${args.dns_follow_rule}"
   default-nameserver: #!replace
   - https://223.5.5.5/dns-query
   - https://223.6.6.6/dns-query
-  # Stash 原生节点 DNS 使用独立链路，此处无需 Mihomo 的 #DIRECT 后缀。
   proxy-server-nameserver: #!append
   - https://223.5.5.5/dns-query
   - https://223.6.6.6/dns-query
@@ -83,7 +72,53 @@ dns:
   nameserver-policy: #!replace
     geosite:private:
     - system
-    rule-set:GeositeCN_Domain:
+    rule-set:Lan_Supplement:
+    - system
+    rule-set:CN_ExcludeTLD:
+    - https://8.8.8.8/dns-query
+    - https://1.1.1.1/dns-query
+    rule-set:GeoSiteMRS-cn:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    rule-set:China_Supplement:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    rule-set:CN_Service_Extras:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    "+.localhost":
+    - system
+    "+.local":
+    - system
+    "+.lan":
+    - system
+    "+.localdomain":
+    - system
+    "+.home.arpa":
+    - system
+    "+.internal":
+    - system
+    captive.apple.com:
+    - system
+    "+.pool.ntp.org":
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    "+.ntp.org.cn":
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    "+.time.edu.cn":
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    time.apple.com:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    time.*.apple.com:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    time1.cloud.tencent.com:
+    - https://223.5.5.5/dns-query
+    - https://223.6.6.6/dns-query
+    ntp.aliyun.com:
     - https://223.5.5.5/dns-query
     - https://223.6.6.6/dns-query
   fallback: #!replace
@@ -92,7 +127,53 @@ dns:
     {}
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter: #!replace
-  - '*'
+  - geosite:private
+  - rule-set:Lan_Supplement
+  - "+.localhost"
+  - "+.local"
+  - "+.lan"
+  - "+.localdomain"
+  - "+.home.arpa"
+  - "+.internal"
+  - captive.apple.com
+  - "+.pool.ntp.org"
+  - "+.ntp.org.cn"
+  - "+.time.edu.cn"
+  - time.apple.com
+  - time.*.apple.com
+  - time1.cloud.tencent.com
+  - ntp.aliyun.com
+  - time.*.*
+  - ntp.*.*
+  - time.*.*.*
+  - ntp.*.*.*
+  - time1.google.com
+  - time2.google.com
+  - time3.google.com
+  - time4.google.com
+  - time1.apple.com
+  - time2.apple.com
+  - time3.apple.com
+  - time4.apple.com
+  - time5.apple.com
+  - time6.apple.com
+  - time7.apple.com
+  - "+.stun.*.*"
+  - "+.stun.*.*.*"
+  - "+.stuns.*.*"
+  - "+.turn.*.*"
+  - "+.turns.*.*"
+  - "+.stun.*.*.*.*"
+  - stun1.l.google.com
+  - stun2.l.google.com
+  - stun3.l.google.com
+  - stun4.l.google.com
+  - stun.l.google.com
+  - stun.cloudflare.com
+  - "+.srv.nintendo.net"
+  - "+.stun.playstation.net"
+
+# 地区、业务与原生智能策略组。首项为初始选择，Stash 可能沿用已保存的选择。
 proxy-groups: #!replace
 - name: Proxy
   type: select
@@ -145,7 +226,6 @@ proxy-groups: #!replace
   - AllServer
   - DIRECT
   interval: -1
-# 地区和全部节点。在 5.1 中，显式成员保留在前，订阅节点经过筛选后追加。
 - name: HongKong
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hong_Kong.png
@@ -157,7 +237,6 @@ proxy-groups: #!replace
   filter: '(?i)香港|港|🇭🇰|Hong\s*Kong|(?<![A-Z])(?:HK|HKG)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: TaiWan
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Taiwan.png
@@ -169,7 +248,6 @@ proxy-groups: #!replace
   filter: '(?i)台|台湾|台灣|臺灣|湾|灣|🇹🇼|Taiwan|Taipei|Hinet|CHT|(?<![A-Z])(?:TW|TWN)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Japan
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Japan.png
@@ -181,7 +259,6 @@ proxy-groups: #!replace
   filter: '(?i)日本|东京|東京|大阪|🇯🇵|Japan|Tokyo|Osaka|(?<![A-Z])(?:JP|JPN|TYO|NRT|KIX)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Singapore
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Singapore.png
@@ -193,7 +270,6 @@ proxy-groups: #!replace
   filter: '(?i)新加坡|坡|狮城|獅城|🇸🇬|Singapore|Singa|(?<![A-Z])(?:SG|SGP)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: America
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_States.png
@@ -205,7 +281,6 @@ proxy-groups: #!replace
   filter: '(?i)美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|旧金山|舊金山|纽约|紐約|西雅图|西雅圖|🇺🇸|🇺🇲|United\s*States|Los\s*Angeles|San\s*Jose|San\s*Francisco|New\s*York|Seattle|(?<![A-Z])(?:US|USA|LAX|SJC|SFO|NYC|SEA|IAD)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Korea
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Korea.png
@@ -216,7 +291,6 @@ proxy-groups: #!replace
   filter: '(?i)韩国|韓國|首尔|首爾|🇰🇷|Korea|Seoul|(?<![A-Z])(?:KR|KOR|ICN)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Southeast.Asia
   type: select
   icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/region-asean.png
@@ -227,7 +301,6 @@ proxy-groups: #!replace
   filter: '(?i)东南亚|東南亞|东南亞|東南亚|新马泰|新馬泰|马来|馬來|马来西亚|馬來西亞|吉隆坡|泰国|泰國|曼谷|越南|胡志明|河内|河內|印尼|印度尼西亚|印度尼西亞|雅加达|雅加達|菲律宾|菲律賓|马尼拉|馬尼拉|柬埔寨|金边|金邊|老挝|老撾|寮国|寮國|缅甸|緬甸|仰光|文莱|汶萊|新加坡|狮城|獅城|🇸🇬|🇲🇾|🇹🇭|🇻🇳|🇮🇩|🇵🇭|🇰🇭|🇱🇦|🇲🇲|🇧🇳|Singapore|Malaysia|Kuala\s*Lumpur|Thailand|Bangkok|Vietnam|Ho\s*Chi\s*Minh|Hanoi|Indonesia|Jakarta|Philippines|Manila|Cambodia|Phnom\s*Penh|Laos|Myanmar|Burma|Yangon|Brunei|Southeast\s*Asia|South\s*East\s*Asia|SE\s*Asia|(?<![A-Z])(?:SG|SGP|MY|MYS|TH|THA|VN|VNM|ID|IDN|PH|PHL|KH|KHM|LAO|MM|MMR|BN|BRN)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: UnitedKingdom
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/United_Kingdom.png
@@ -238,7 +311,6 @@ proxy-groups: #!replace
   filter: '(?i)英国|英國|🇬🇧|United\s*Kingdom|Britain|London|(?<![A-Z])(?:UK|GB|GBR|LHR)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Canada
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Canada.png
@@ -249,7 +321,6 @@ proxy-groups: #!replace
   filter: '(?i)加拿大|🇨🇦|Canada|Toronto|Vancouver|(?<![A-Z])(?:CA|CAN|YYZ|YVR)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Australia
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Australia.png
@@ -260,7 +331,6 @@ proxy-groups: #!replace
   filter: '(?i)澳洲|澳大利亚|澳大利亞|澳州|🇦🇺|Australia|Sydney|Melbourne|(?<![A-Z])(?:AU|AUS|SYD|MEL)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Germany
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Germany.png
@@ -271,7 +341,6 @@ proxy-groups: #!replace
   filter: '(?i)德国|德國|🇩🇪|Germany|Frankfurt|Berlin|(?<![A-Z])(?:DE|DEU|FRA)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: France
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/France.png
@@ -282,7 +351,6 @@ proxy-groups: #!replace
   filter: '(?i)法国|法國|🇫🇷|France|Paris|(?<![A-Z])(?:FR|CDG)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Netherlands
   type: select
   icon: https://flagcdn.com/w80/nl.png
@@ -293,7 +361,6 @@ proxy-groups: #!replace
   filter: '(?i)荷兰|荷蘭|尼德兰|尼德蘭|🇳🇱|Netherlands|Holland|Amsterdam|(?<![A-Z])(?:NL|NLD|AMS)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Europe
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Europe_Map.png
@@ -304,7 +371,6 @@ proxy-groups: #!replace
   filter: '(?i)欧洲|歐洲|欧盟|歐盟|🇪🇺|🇬🇧|🇩🇪|🇳🇱|🇫🇷|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇮🇸|🇮🇪|🇪🇸|🇵🇹|🇮🇹|🇦🇹|🇧🇪|🇱🇺|🇨🇿|🇵🇱|🇭🇺|🇷🇴|🇧🇬|🇬🇷|Europe|European|英国|英國|德国|德國|法国|法國|荷兰|荷蘭|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|冰岛|冰島|爱尔兰|愛爾蘭|西班牙|葡萄牙|意大利|奥地利|奧地利|比利时|比利時|卢森堡|盧森堡|捷克|波兰|波蘭|匈牙利|罗马尼亚|羅馬尼亞|保加利亚|保加利亞|希腊|希臘|United\s*Kingdom|Britain|Germany|Netherlands|Holland|France|Switzerland|Sweden|Norway|Finland|Denmark|Iceland|Ireland|Spain|Portugal|Italy|Austria|Belgium|Luxembourg|Czech|Poland|Hungary|Romania|Bulgaria|Greece|London|Frankfurt|Berlin|Amsterdam|Paris|Zurich|Stockholm|Oslo|Helsinki|Copenhagen|Dublin|Madrid|Milan|Vienna|Brussels|Warsaw|Prague|(?<![A-Z])(?:EU|EUR|UK|GB|GBR|DE|DEU|NL|NLD|FR|FRA|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|IS|ISL|IE|IRL|ES|ESP|PT|PRT|IT|ITA|AT|AUT|BE|BEL|LU|LUX|CZ|CZE|PL|POL|HU|HUN|RO|ROU|BG|BGR|GR|GRC|LHR|AMS|CDG|ZRH)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Oceania
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Oceania_Map.png
@@ -315,7 +381,6 @@ proxy-groups: #!replace
   filter: '(?i)大洋洲|澳洲|澳大利亚|澳大利亞|澳州|新西兰|新西蘭|纽西兰|紐西蘭|🇦🇺|🇳🇿|Oceania|Australia|New\s*Zealand|Sydney|Melbourne|Auckland|Wellington|(?<![A-Z])(?:AU|AUS|NZ|NZL|SYD|MEL|AKL|WLG)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: West.Asia
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Asia_Map.png
@@ -326,7 +391,6 @@ proxy-groups: #!replace
   filter: '(?i)(^|[\s\[\]()|/_-])西[亚亞]([\s\[\]()|/_-]|$)|中东|中東|中亚|中亞|阿联酋|阿聯酋|迪拜|土耳其|伊斯坦布尔|伊斯坦堡|以色列|特拉维夫|特拉維夫|沙特|沙特阿拉伯|卡塔尔|卡塔爾|科威特|巴林|阿曼|约旦|約旦|黎巴嫩|伊朗|伊拉克|叙利亚|敘利亞|格鲁吉亚|格魯吉亞|亚美尼亚|亞美尼亞|阿塞拜疆|🇦🇪|🇹🇷|🇮🇱|🇸🇦|🇶🇦|🇰🇼|🇧🇭|🇴🇲|🇯🇴|🇱🇧|West\s*Asia|Middle\s*East|Dubai|Istanbul|Tel\s*Aviv|Riyadh|Doha|(?<![A-Z])(?:AE|UAE|TR|TUR|IL|ISR|SAU|QA|QAT|KW|KWT|BH|BHR|OM|OMN|JO|JOR|LB|LBN|IR|IRN|IQ|IRQ|GE|GEO|AM|ARM|AZ|AZE)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: South.America
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/LA_Map.png
@@ -337,7 +401,6 @@ proxy-groups: #!replace
   filter: '(?i)南美|南美洲|拉美|拉丁美洲|巴西|阿根廷|智利|哥伦比亚|哥倫比亞|秘鲁|秘魯|乌拉圭|烏拉圭|巴拉圭|玻利维亚|玻利維亞|厄瓜多尔|厄瓜多爾|委内瑞拉|委內瑞拉|🇧🇷|🇦🇷|🇨🇱|🇨🇴|🇵🇪|South\s*America|Latin\s*America|Brazil|Argentina|Chile|Colombia|Peru|Sao\s*Paulo|São\s*Paulo|Rio|Buenos\s*Aires|Santiago|Bogota|Lima|(?<![A-Z])(?:BR|BRA|AR|ARG|CL|CHL|CO|COL|PE|PER|UY|URY|PY|PRY|BO|BOL|EC|ECU|VE|VEN)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: Africa
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Africa_Map.png
@@ -348,7 +411,6 @@ proxy-groups: #!replace
   filter: '(?i)非洲|南非|埃及|尼日利亚|尼日利亞|肯尼亚|肯尼亞|摩洛哥|阿尔及利亚|阿爾及利亞|突尼斯|加纳|加納|埃塞俄比亚|埃塞俄比亞|安哥拉|乌干达|烏干達|喀麦隆|喀麥隆|塞内加尔|塞內加爾|🇿🇦|🇪🇬|🇳🇬|🇰🇪|🇲🇦|Africa|South\s*Africa|Egypt|Nigeria|Kenya|Morocco|Johannesburg|Cape\s*Town|Cairo|Lagos|Nairobi|Casablanca|(?<![A-Z])(?:ZA|ZAF|EG|EGY|NG|NGA|KE|KEN|MA|MAR|DZ|DZA|TN|TUN|GH|GHA|ET|ETH|AO|AGO|UG|UGA|CM|CMR|SN|SEN)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
 - name: AllServer
   type: select
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Airport.png
@@ -358,12 +420,10 @@ proxy-groups: #!replace
   include-all: true
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   interval: -1
-
-# 隐藏的自动测速及故障转移组
 - name: HK-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)香港|港|🇭🇰|Hong\s*Kong|(?<![A-Z])(?:HK|HKG)[0-9]*(?![A-Z])'
@@ -371,8 +431,8 @@ proxy-groups: #!replace
   hidden: true
 - name: TW-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)台|台湾|台灣|臺灣|湾|灣|🇹🇼|Taiwan|Taipei|Hinet|CHT|(?<![A-Z])(?:TW|TWN)[0-9]*(?![A-Z])'
@@ -380,8 +440,8 @@ proxy-groups: #!replace
   hidden: true
 - name: JP-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)日本|东京|東京|大阪|🇯🇵|Japan|Tokyo|Osaka|(?<![A-Z])(?:JP|JPN|TYO|NRT|KIX)[0-9]*(?![A-Z])'
@@ -389,8 +449,8 @@ proxy-groups: #!replace
   hidden: true
 - name: SG-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)新加坡|坡|狮城|獅城|🇸🇬|Singapore|Singa|(?<![A-Z])(?:SG|SGP)[0-9]*(?![A-Z])'
@@ -398,8 +458,8 @@ proxy-groups: #!replace
   hidden: true
 - name: SEA-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)东南亚|東南亞|东南亞|東南亚|新马泰|新馬泰|马来|馬來|马来西亚|馬來西亞|吉隆坡|泰国|泰國|曼谷|越南|胡志明|河内|河內|印尼|印度尼西亚|印度尼西亞|雅加达|雅加達|菲律宾|菲律賓|马尼拉|馬尼拉|柬埔寨|金边|金邊|老挝|老撾|寮国|寮國|缅甸|緬甸|仰光|文莱|汶萊|新加坡|狮城|獅城|🇸🇬|🇲🇾|🇹🇭|🇻🇳|🇮🇩|🇵🇭|🇰🇭|🇱🇦|🇲🇲|🇧🇳|Singapore|Malaysia|Kuala\s*Lumpur|Thailand|Bangkok|Vietnam|Ho\s*Chi\s*Minh|Hanoi|Indonesia|Jakarta|Philippines|Manila|Cambodia|Phnom\s*Penh|Laos|Myanmar|Burma|Yangon|Brunei|Southeast\s*Asia|South\s*East\s*Asia|SE\s*Asia|(?<![A-Z])(?:SG|SGP|MY|MYS|TH|THA|VN|VNM|ID|IDN|PH|PHL|KH|KHM|LAO|MM|MMR|BN|BRN)[0-9]*(?![A-Z])'
@@ -407,8 +467,8 @@ proxy-groups: #!replace
   hidden: true
 - name: US-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|旧金山|舊金山|纽约|紐約|西雅图|西雅圖|🇺🇸|🇺🇲|United\s*States|Los\s*Angeles|San\s*Jose|San\s*Francisco|New\s*York|Seattle|(?<![A-Z])(?:US|USA|LAX|SJC|SFO|NYC|SEA|IAD)[0-9]*(?![A-Z])'
@@ -416,8 +476,8 @@ proxy-groups: #!replace
   hidden: true
 - name: CA-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)加拿大|🇨🇦|Canada|Toronto|Vancouver|(?<![A-Z])(?:CA|CAN|YYZ|YVR)[0-9]*(?![A-Z])'
@@ -425,8 +485,8 @@ proxy-groups: #!replace
   hidden: true
 - name: UK-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)英国|英國|🇬🇧|United\s*Kingdom|Britain|London|(?<![A-Z])(?:UK|GB|GBR|LHR)[0-9]*(?![A-Z])'
@@ -434,8 +494,8 @@ proxy-groups: #!replace
   hidden: true
 - name: AU-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)澳洲|澳大利亚|澳大利亞|澳州|🇦🇺|Australia|Sydney|Melbourne|(?<![A-Z])(?:AU|AUS|SYD|MEL)[0-9]*(?![A-Z])'
@@ -443,8 +503,8 @@ proxy-groups: #!replace
   hidden: true
 - name: DE-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)德国|德國|🇩🇪|Germany|Frankfurt|Berlin|(?<![A-Z])(?:DE|DEU|FRA)[0-9]*(?![A-Z])'
@@ -452,8 +512,8 @@ proxy-groups: #!replace
   hidden: true
 - name: NL-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)荷兰|荷蘭|尼德兰|尼德蘭|🇳🇱|Netherlands|Holland|Amsterdam|(?<![A-Z])(?:NL|NLD|AMS)[0-9]*(?![A-Z])'
@@ -461,8 +521,8 @@ proxy-groups: #!replace
   hidden: true
 - name: FR-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)法国|法國|🇫🇷|France|Paris|(?<![A-Z])(?:FR|CDG)[0-9]*(?![A-Z])'
@@ -470,8 +530,8 @@ proxy-groups: #!replace
   hidden: true
 - name: KR-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)韩国|韓國|首尔|首爾|🇰🇷|Korea|Seoul|(?<![A-Z])(?:KR|KOR|ICN)[0-9]*(?![A-Z])'
@@ -479,8 +539,8 @@ proxy-groups: #!replace
   hidden: true
 - name: EU-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)欧洲|歐洲|欧盟|歐盟|🇪🇺|🇬🇧|🇩🇪|🇳🇱|🇫🇷|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇮🇸|🇮🇪|🇪🇸|🇵🇹|🇮🇹|🇦🇹|🇧🇪|🇱🇺|🇨🇿|🇵🇱|🇭🇺|🇷🇴|🇧🇬|🇬🇷|Europe|European|英国|英國|德国|德國|法国|法國|荷兰|荷蘭|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|冰岛|冰島|爱尔兰|愛爾蘭|西班牙|葡萄牙|意大利|奥地利|奧地利|比利时|比利時|卢森堡|盧森堡|捷克|波兰|波蘭|匈牙利|罗马尼亚|羅馬尼亞|保加利亚|保加利亞|希腊|希臘|United\s*Kingdom|Britain|Germany|Netherlands|Holland|France|Switzerland|Sweden|Norway|Finland|Denmark|Iceland|Ireland|Spain|Portugal|Italy|Austria|Belgium|Luxembourg|Czech|Poland|Hungary|Romania|Bulgaria|Greece|London|Frankfurt|Berlin|Amsterdam|Paris|Zurich|Stockholm|Oslo|Helsinki|Copenhagen|Dublin|Madrid|Milan|Vienna|Brussels|Warsaw|Prague|(?<![A-Z])(?:EU|EUR|UK|GB|GBR|DE|DEU|NL|NLD|FR|FRA|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|IS|ISL|IE|IRL|ES|ESP|PT|PRT|IT|ITA|AT|AUT|BE|BEL|LU|LUX|CZ|CZE|PL|POL|HU|HUN|RO|ROU|BG|BGR|GR|GRC|LHR|AMS|CDG|ZRH)[0-9]*(?![A-Z])'
@@ -488,8 +548,8 @@ proxy-groups: #!replace
   hidden: true
 - name: OC-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)大洋洲|澳洲|澳大利亚|澳大利亞|澳州|新西兰|新西蘭|纽西兰|紐西蘭|🇦🇺|🇳🇿|Oceania|Australia|New\s*Zealand|Sydney|Melbourne|Auckland|Wellington|(?<![A-Z])(?:AU|AUS|NZ|NZL|SYD|MEL|AKL|WLG)[0-9]*(?![A-Z])'
@@ -497,8 +557,8 @@ proxy-groups: #!replace
   hidden: true
 - name: WA-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)(^|[\s\[\]()|/_-])西[亚亞]([\s\[\]()|/_-]|$)|中东|中東|中亚|中亞|阿联酋|阿聯酋|迪拜|土耳其|伊斯坦布尔|伊斯坦堡|以色列|特拉维夫|特拉維夫|沙特|沙特阿拉伯|卡塔尔|卡塔爾|科威特|巴林|阿曼|约旦|約旦|黎巴嫩|伊朗|伊拉克|叙利亚|敘利亞|格鲁吉亚|格魯吉亞|亚美尼亚|亞美尼亞|阿塞拜疆|🇦🇪|🇹🇷|🇮🇱|🇸🇦|🇶🇦|🇰🇼|🇧🇭|🇴🇲|🇯🇴|🇱🇧|West\s*Asia|Middle\s*East|Dubai|Istanbul|Tel\s*Aviv|Riyadh|Doha|(?<![A-Z])(?:AE|UAE|TR|TUR|IL|ISR|SAU|QA|QAT|KW|KWT|BH|BHR|OM|OMN|JO|JOR|LB|LBN|IR|IRN|IQ|IRQ|GE|GEO|AM|ARM|AZ|AZE)[0-9]*(?![A-Z])'
@@ -506,8 +566,8 @@ proxy-groups: #!replace
   hidden: true
 - name: AF-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)非洲|南非|埃及|尼日利亚|尼日利亞|肯尼亚|肯尼亞|摩洛哥|阿尔及利亚|阿爾及利亞|突尼斯|加纳|加納|埃塞俄比亚|埃塞俄比亞|安哥拉|乌干达|烏干達|喀麦隆|喀麥隆|塞内加尔|塞內加爾|🇿🇦|🇪🇬|🇳🇬|🇰🇪|🇲🇦|Africa|South\s*Africa|Egypt|Nigeria|Kenya|Morocco|Johannesburg|Cape\s*Town|Cairo|Lagos|Nairobi|Casablanca|(?<![A-Z])(?:ZA|ZAF|EG|EGY|NG|NGA|KE|KEN|MA|MAR|DZ|DZA|TN|TUN|GH|GHA|ET|ETH|AO|AGO|UG|UGA|CM|CMR|SN|SEN)[0-9]*(?![A-Z])'
@@ -515,8 +575,8 @@ proxy-groups: #!replace
   hidden: true
 - name: SAM-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)南美|南美洲|拉美|拉丁美洲|巴西|阿根廷|智利|哥伦比亚|哥倫比亞|秘鲁|秘魯|乌拉圭|烏拉圭|巴拉圭|玻利维亚|玻利維亞|厄瓜多尔|厄瓜多爾|委内瑞拉|委內瑞拉|🇧🇷|🇦🇷|🇨🇱|🇨🇴|🇵🇪|South\s*America|Latin\s*America|Brazil|Argentina|Chile|Colombia|Peru|Sao\s*Paulo|São\s*Paulo|Rio|Buenos\s*Aires|Santiago|Bogota|Lima|(?<![A-Z])(?:BR|BRA|AR|ARG|CL|CHL|CO|COL|PE|PER|UY|URY|PY|PRY|BO|BOL|EC|ECU|VE|VEN)[0-9]*(?![A-Z])'
@@ -524,15 +584,15 @@ proxy-groups: #!replace
   hidden: true
 - name: All-Auto
   type: url-test
-  tolerance: '${args.test_tolerance}'
-  interval: '${args.test_interval}'
+  tolerance: "${args.test_tolerance}"
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   hidden: true
 - name: HK-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)香港|港|🇭🇰|Hong\s*Kong|(?<![A-Z])(?:HK|HKG)[0-9]*(?![A-Z])'
@@ -540,7 +600,7 @@ proxy-groups: #!replace
   hidden: true
 - name: TW-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)台|台湾|台灣|臺灣|湾|灣|🇹🇼|Taiwan|Taipei|Hinet|CHT|(?<![A-Z])(?:TW|TWN)[0-9]*(?![A-Z])'
@@ -548,7 +608,7 @@ proxy-groups: #!replace
   hidden: true
 - name: JP-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)日本|东京|東京|大阪|🇯🇵|Japan|Tokyo|Osaka|(?<![A-Z])(?:JP|JPN|TYO|NRT|KIX)[0-9]*(?![A-Z])'
@@ -556,7 +616,7 @@ proxy-groups: #!replace
   hidden: true
 - name: SG-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)新加坡|坡|狮城|獅城|🇸🇬|Singapore|Singa|(?<![A-Z])(?:SG|SGP)[0-9]*(?![A-Z])'
@@ -564,7 +624,7 @@ proxy-groups: #!replace
   hidden: true
 - name: SEA-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)东南亚|東南亞|东南亞|東南亚|新马泰|新馬泰|马来|馬來|马来西亚|馬來西亞|吉隆坡|泰国|泰國|曼谷|越南|胡志明|河内|河內|印尼|印度尼西亚|印度尼西亞|雅加达|雅加達|菲律宾|菲律賓|马尼拉|馬尼拉|柬埔寨|金边|金邊|老挝|老撾|寮国|寮國|缅甸|緬甸|仰光|文莱|汶萊|新加坡|狮城|獅城|🇸🇬|🇲🇾|🇹🇭|🇻🇳|🇮🇩|🇵🇭|🇰🇭|🇱🇦|🇲🇲|🇧🇳|Singapore|Malaysia|Kuala\s*Lumpur|Thailand|Bangkok|Vietnam|Ho\s*Chi\s*Minh|Hanoi|Indonesia|Jakarta|Philippines|Manila|Cambodia|Phnom\s*Penh|Laos|Myanmar|Burma|Yangon|Brunei|Southeast\s*Asia|South\s*East\s*Asia|SE\s*Asia|(?<![A-Z])(?:SG|SGP|MY|MYS|TH|THA|VN|VNM|ID|IDN|PH|PHL|KH|KHM|LAO|MM|MMR|BN|BRN)[0-9]*(?![A-Z])'
@@ -572,7 +632,7 @@ proxy-groups: #!replace
   hidden: true
 - name: US-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|旧金山|舊金山|纽约|紐約|西雅图|西雅圖|🇺🇸|🇺🇲|United\s*States|Los\s*Angeles|San\s*Jose|San\s*Francisco|New\s*York|Seattle|(?<![A-Z])(?:US|USA|LAX|SJC|SFO|NYC|SEA|IAD)[0-9]*(?![A-Z])'
@@ -580,7 +640,7 @@ proxy-groups: #!replace
   hidden: true
 - name: CA-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)加拿大|🇨🇦|Canada|Toronto|Vancouver|(?<![A-Z])(?:CA|CAN|YYZ|YVR)[0-9]*(?![A-Z])'
@@ -588,7 +648,7 @@ proxy-groups: #!replace
   hidden: true
 - name: UK-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)英国|英國|🇬🇧|United\s*Kingdom|Britain|London|(?<![A-Z])(?:UK|GB|GBR|LHR)[0-9]*(?![A-Z])'
@@ -596,7 +656,7 @@ proxy-groups: #!replace
   hidden: true
 - name: AU-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)澳洲|澳大利亚|澳大利亞|澳州|🇦🇺|Australia|Sydney|Melbourne|(?<![A-Z])(?:AU|AUS|SYD|MEL)[0-9]*(?![A-Z])'
@@ -604,7 +664,7 @@ proxy-groups: #!replace
   hidden: true
 - name: DE-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)德国|德國|🇩🇪|Germany|Frankfurt|Berlin|(?<![A-Z])(?:DE|DEU|FRA)[0-9]*(?![A-Z])'
@@ -612,7 +672,7 @@ proxy-groups: #!replace
   hidden: true
 - name: NL-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)荷兰|荷蘭|尼德兰|尼德蘭|🇳🇱|Netherlands|Holland|Amsterdam|(?<![A-Z])(?:NL|NLD|AMS)[0-9]*(?![A-Z])'
@@ -620,7 +680,7 @@ proxy-groups: #!replace
   hidden: true
 - name: FR-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)法国|法國|🇫🇷|France|Paris|(?<![A-Z])(?:FR|CDG)[0-9]*(?![A-Z])'
@@ -628,7 +688,7 @@ proxy-groups: #!replace
   hidden: true
 - name: KR-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)韩国|韓國|首尔|首爾|🇰🇷|Korea|Seoul|(?<![A-Z])(?:KR|KOR|ICN)[0-9]*(?![A-Z])'
@@ -636,7 +696,7 @@ proxy-groups: #!replace
   hidden: true
 - name: EU-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)欧洲|歐洲|欧盟|歐盟|🇪🇺|🇬🇧|🇩🇪|🇳🇱|🇫🇷|🇨🇭|🇸🇪|🇳🇴|🇫🇮|🇩🇰|🇮🇸|🇮🇪|🇪🇸|🇵🇹|🇮🇹|🇦🇹|🇧🇪|🇱🇺|🇨🇿|🇵🇱|🇭🇺|🇷🇴|🇧🇬|🇬🇷|Europe|European|英国|英國|德国|德國|法国|法國|荷兰|荷蘭|瑞士|瑞典|挪威|芬兰|芬蘭|丹麦|丹麥|冰岛|冰島|爱尔兰|愛爾蘭|西班牙|葡萄牙|意大利|奥地利|奧地利|比利时|比利時|卢森堡|盧森堡|捷克|波兰|波蘭|匈牙利|罗马尼亚|羅馬尼亞|保加利亚|保加利亞|希腊|希臘|United\s*Kingdom|Britain|Germany|Netherlands|Holland|France|Switzerland|Sweden|Norway|Finland|Denmark|Iceland|Ireland|Spain|Portugal|Italy|Austria|Belgium|Luxembourg|Czech|Poland|Hungary|Romania|Bulgaria|Greece|London|Frankfurt|Berlin|Amsterdam|Paris|Zurich|Stockholm|Oslo|Helsinki|Copenhagen|Dublin|Madrid|Milan|Vienna|Brussels|Warsaw|Prague|(?<![A-Z])(?:EU|EUR|UK|GB|GBR|DE|DEU|NL|NLD|FR|FRA|CH|CHE|SE|SWE|NO|NOR|FI|FIN|DK|DNK|IS|ISL|IE|IRL|ES|ESP|PT|PRT|IT|ITA|AT|AUT|BE|BEL|LU|LUX|CZ|CZE|PL|POL|HU|HUN|RO|ROU|BG|BGR|GR|GRC|LHR|AMS|CDG|ZRH)[0-9]*(?![A-Z])'
@@ -644,7 +704,7 @@ proxy-groups: #!replace
   hidden: true
 - name: OC-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)大洋洲|澳洲|澳大利亚|澳大利亞|澳州|新西兰|新西蘭|纽西兰|紐西蘭|🇦🇺|🇳🇿|Oceania|Australia|New\s*Zealand|Sydney|Melbourne|Auckland|Wellington|(?<![A-Z])(?:AU|AUS|NZ|NZL|SYD|MEL|AKL|WLG)[0-9]*(?![A-Z])'
@@ -652,7 +712,7 @@ proxy-groups: #!replace
   hidden: true
 - name: WA-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)(^|[\s\[\]()|/_-])西[亚亞]([\s\[\]()|/_-]|$)|中东|中東|中亚|中亞|阿联酋|阿聯酋|迪拜|土耳其|伊斯坦布尔|伊斯坦堡|以色列|特拉维夫|特拉維夫|沙特|沙特阿拉伯|卡塔尔|卡塔爾|科威特|巴林|阿曼|约旦|約旦|黎巴嫩|伊朗|伊拉克|叙利亚|敘利亞|格鲁吉亚|格魯吉亞|亚美尼亚|亞美尼亞|阿塞拜疆|🇦🇪|🇹🇷|🇮🇱|🇸🇦|🇶🇦|🇰🇼|🇧🇭|🇴🇲|🇯🇴|🇱🇧|West\s*Asia|Middle\s*East|Dubai|Istanbul|Tel\s*Aviv|Riyadh|Doha|(?<![A-Z])(?:AE|UAE|TR|TUR|IL|ISR|SAU|QA|QAT|KW|KWT|BH|BHR|OM|OMN|JO|JOR|LB|LBN|IR|IRN|IQ|IRQ|GE|GEO|AM|ARM|AZ|AZE)[0-9]*(?![A-Z])'
@@ -660,7 +720,7 @@ proxy-groups: #!replace
   hidden: true
 - name: AF-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)非洲|南非|埃及|尼日利亚|尼日利亞|肯尼亚|肯尼亞|摩洛哥|阿尔及利亚|阿爾及利亞|突尼斯|加纳|加納|埃塞俄比亚|埃塞俄比亞|安哥拉|乌干达|烏干達|喀麦隆|喀麥隆|塞内加尔|塞內加爾|🇿🇦|🇪🇬|🇳🇬|🇰🇪|🇲🇦|Africa|South\s*Africa|Egypt|Nigeria|Kenya|Morocco|Johannesburg|Cape\s*Town|Cairo|Lagos|Nairobi|Casablanca|(?<![A-Z])(?:ZA|ZAF|EG|EGY|NG|NGA|KE|KEN|MA|MAR|DZ|DZA|TN|TUN|GH|GHA|ET|ETH|AO|AGO|UG|UGA|CM|CMR|SN|SEN)[0-9]*(?![A-Z])'
@@ -668,7 +728,7 @@ proxy-groups: #!replace
   hidden: true
 - name: SAM-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   filter: '(?i)南美|南美洲|拉美|拉丁美洲|巴西|阿根廷|智利|哥伦比亚|哥倫比亞|秘鲁|秘魯|乌拉圭|烏拉圭|巴拉圭|玻利维亚|玻利維亞|厄瓜多尔|厄瓜多爾|委内瑞拉|委內瑞拉|🇧🇷|🇦🇷|🇨🇱|🇨🇴|🇵🇪|South\s*America|Latin\s*America|Brazil|Argentina|Chile|Colombia|Peru|Sao\s*Paulo|São\s*Paulo|Rio|Buenos\s*Aires|Santiago|Bogota|Lima|(?<![A-Z])(?:BR|BRA|AR|ARG|CL|CHL|CO|COL|PE|PER|UY|URY|PY|PRY|BO|BOL|EC|ECU|VE|VEN)[0-9]*(?![A-Z])'
@@ -676,13 +736,11 @@ proxy-groups: #!replace
   hidden: true
 - name: All-FallBack
   type: fallback
-  interval: '${args.test_interval}'
+  interval: "${args.test_interval}"
   lazy: true
   include-all: true
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   hidden: true
-
-# Smart 组只接收真实节点。5.1 按实际流量工作，无需测速间隔、懒加载或容差参数。
 - name: HK-Smart
   type: smart
   include-all: true
@@ -713,8 +771,6 @@ proxy-groups: #!replace
   filter: '(?i)美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|旧金山|舊金山|纽约|紐約|西雅图|西雅圖|🇺🇸|🇺🇲|United\s*States|Los\s*Angeles|San\s*Jose|San\s*Francisco|New\s*York|Seattle|(?<![A-Z])(?:US|USA|LAX|SJC|SFO|NYC|SEA|IAD)[0-9]*(?![A-Z])'
   exclude-filter: '(?i)流量|剩余|剩餘|到期|过期|過期|官网|官網|更新客户端|更新客戶端|订阅地址|訂閱地址|\b(?:Traffic|Expir(?:e[ds]?|y|ation)|Remaining|Reset)\b'
   hidden: true
-
-# 业务策略组
 - name: Video-AppleTV
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple_TV.png
   type: select
@@ -731,206 +787,6 @@ proxy-groups: #!replace
   - SG-Smart
   - America
   - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  interval: -1
-- name: Network-LAN
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/WiFi.png
-  type: select
-  proxies:
-  - DIRECT
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  interval: -1
-- name: Protection-HTTPDNS
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hijacking.png
-  type: select
-  proxies:
-  - REJECT-DROP
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - DIRECT
-  interval: -1
-- name: Protection-Hijacking
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Hijacking.png
-  type: select
-  proxies:
-  - REJECT-DROP
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - DIRECT
-  interval: -1
-- name: DNS-China
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/China.png
-  type: select
-  proxies:
-  - DIRECT
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  interval: -1
-- name: DNS-Global
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/World_Map.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - DIRECT
-  interval: -1
-- name: NTP-Global
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/World_Map.png
-  type: select
-  proxies:
-  - DIRECT
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  interval: -1
-- name: NTP-China
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/China.png
-  type: select
-  proxies:
-  - DIRECT
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
   - Korea
   - Southeast.Asia
   - UnitedKingdom
@@ -1033,6 +889,40 @@ proxy-groups: #!replace
   - REJECT
   - REJECT-DROP
   interval: -1
+- name: Download
+  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Download.png
+  type: select
+  proxies:
+  - Final
+  - Proxy
+  - HongKong
+  - HK-Smart
+  - TaiWan
+  - TW-Smart
+  - Japan
+  - JP-Smart
+  - Singapore
+  - SG-Smart
+  - America
+  - US-Smart
+  - Korea
+  - Southeast.Asia
+  - UnitedKingdom
+  - Canada
+  - Australia
+  - Germany
+  - France
+  - Netherlands
+  - Europe
+  - Oceania
+  - West.Asia
+  - South.America
+  - Africa
+  - AllServer
+  - REJECT
+  - REJECT-DROP
+  - DIRECT
+  interval: -1
 - name: NAS-Synology
   icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/app-synology.png
   type: select
@@ -1127,108 +1017,6 @@ proxy-groups: #!replace
   interval: -1
 - name: Drive-Dropbox
   icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-dropbox.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Drive-MEGA
-  icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-mega.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Drive-Imgur
-  icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-imgur.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Drive-InternetArchive
-  icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/drive-internet-archive.png
   type: select
   proxies:
   - Proxy
@@ -1377,95 +1165,8 @@ proxy-groups: #!replace
   - REJECT-DROP
   - DIRECT
   interval: -1
-- name: Finance-Monzo
-  icon: https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/53/e9/17/53e9176c-a48d-f03e-0bc9-097f225a28d4/AppIconProd-0-0-1x_U007ephone-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Finance-Revolut
-  icon: https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/e3/5a/dbe35a64-c880-15fe-46ce-81f70e920e8d/AppIcon-Production-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
 - name: Shopping-eBay
   icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/shopping-ebay.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Shopping-Patreon
-  icon: https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/bd/40/c6/bd40c6aa-793c-ca87-14fb-34313e30f01a/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
   type: select
   proxies:
   - Proxy
@@ -1799,74 +1500,6 @@ proxy-groups: #!replace
   - REJECT-DROP
   - DIRECT
   interval: -1
-- name: ShortVideo-TikTok
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/TikTok.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: ShortVideo-Instagram
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Instagram.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
 - name: Live-Twitch
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Twitch.png
   type: select
@@ -2138,64 +1771,6 @@ proxy-groups: #!replace
   - REJECT-DROP
   - DIRECT
   interval: -1
-- name: Social-Clubhouse
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Clubhouse.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Social-Signal
-  icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/social-signal.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - TaiWan
-  - Japan
-  - Singapore
-  - America
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
 - name: News-Wikipedia
   icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/news-wikipedia.png
   type: select
@@ -2225,10 +1800,37 @@ proxy-groups: #!replace
   - REJECT-DROP
   - DIRECT
   interval: -1
+- name: News-Apple
+  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple_2.png
+  type: select
+  proxies:
+  - America
+  - Proxy
+  - HongKong
+  - TaiWan
+  - Japan
+  - Singapore
+  - Korea
+  - Southeast.Asia
+  - UnitedKingdom
+  - Canada
+  - Australia
+  - Germany
+  - France
+  - Netherlands
+  - Europe
+  - Oceania
+  - West.Asia
+  - South.America
+  - Africa
+  - AllServer
+  - DIRECT
+  interval: -1
 - name: AI-AppleAI
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Apple_2.png
   type: select
   proxies:
+  - America
   - DIRECT
   - Proxy
   - HongKong
@@ -2239,7 +1841,6 @@ proxy-groups: #!replace
   - JP-Smart
   - Singapore
   - SG-Smart
-  - America
   - US-Smart
   - Korea
   - Southeast.Asia
@@ -2589,76 +2190,8 @@ proxy-groups: #!replace
   - REJECT
   - REJECT-DROP
   interval: -1
-- name: Drive-GoogleDrive
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/Google_Drive.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
 - name: Video-YouTube
   icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube.png
-  type: select
-  proxies:
-  - Proxy
-  - HongKong
-  - HK-Smart
-  - TaiWan
-  - TW-Smart
-  - Japan
-  - JP-Smart
-  - Singapore
-  - SG-Smart
-  - America
-  - US-Smart
-  - Korea
-  - Southeast.Asia
-  - UnitedKingdom
-  - Canada
-  - Australia
-  - Germany
-  - France
-  - Netherlands
-  - Europe
-  - Oceania
-  - West.Asia
-  - South.America
-  - Africa
-  - AllServer
-  - Final
-  - REJECT
-  - REJECT-DROP
-  - DIRECT
-  interval: -1
-- name: Audio-YouTubeMusic
-  icon: https://cdn.jsdelivr.net/gh/Koolson/Qure@master/IconSet/Color/YouTube_Music.png
   type: select
   proxies:
   - Proxy
@@ -2807,847 +2340,1696 @@ proxy-groups: #!replace
   - REJECT
   - REJECT-DROP
   interval: -1
+
+# 每个远程文件占用独立的缓存路径。少量固定补充条目使用内联规则集。
 rule-providers: #!replace
-  001-Network-LAN-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/001-Network-LAN-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/001-Network-LAN-domain.mrs
-    interval: 604800
-  001-Network-LAN-ip0:
+  LocalNetworks:
+    type: inline
+    behavior: ipcidr
+    payload:
+    - 127.0.0.0/8
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 169.254.0.0/16
+    - fc00::/7
+    - fe80::/10
+    - "::1/128"
+    - 100.64.0.0/10
+  GeoIPMRS-private:
     behavior: ipcidr
     format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/001-Network-LAN-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/001-Network-LAN-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-category-httpdns-cn:
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo-lite/geoip/private.mrs
+    path: "./ruleset/stash-c/GeoIPMRS-private.mrs"
+    interval: "${args.rule_interval}"
+  Lan_Supplement:
+    type: inline
     behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-httpdns-cn.mrs
-    path: ./ruleset/geosite/category-httpdns-cn.mrs
-    interval: 86400
-  002-Protection-HTTPDNS-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/002-Protection-HTTPDNS-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/002-Protection-HTTPDNS-ip0.mrs
-    interval: 604800
-  003-Protection-Hijacking-domain:
+    payload:
+    - "+.acl4.ssr"
+    - p.to
+    - "+.routerlogin.com"
+    - "+.routerlogin.net"
+    - "+.tplogin.cn"
+    - "+.wifi.cmcc"
+    - "+.home"
+  Tracker_Domain:
+    type: inline
     behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/003-Protection-Hijacking-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/003-Protection-Hijacking-domain.mrs
-    interval: 604800
-  003-Protection-Hijacking-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/003-Protection-Hijacking-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/003-Protection-Hijacking-ip0.mrs
-    interval: 604800
-  004-REJECT-DROP-domain:
+    payload:
+    - "+.app-analytics-services.com"
+    - "+.app-analytics-services-att.com"
+    - "+.google-analytics.com"
+    - "+.hm.baidu.com"
+    - "+.fclog.baidu.com"
+    - "+.tcbox.baidu.com"
+  ChinaDNS_Domain:
+    type: inline
     behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/004-REJECT-DROP-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/004-REJECT-DROP-domain.mrs
-    interval: 604800
+    payload:
+    - dns.alidns.com
+    - dns.pub
+    - doh.pub
+    - sm2.doh.pub
+    - dot.pub
+    - dns.baidu.com
+    - dns.360.cn
+    - doh.360.cn
+    - dot.360.cn
+    - dns.360.net
+    - doh.360.net
+    - dot.360.net
+    - doh.onedns.net
+    - doh-pure.onedns.net
+    - dot.onedns.net
+    - dot-pure.onedns.net
+  GlobalDNS_Domain:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.dns.google"
+    - "+.cloudflare-dns.com"
+    - "+.dns.nextdns.io"
+    - "+.dns.controld.com"
+    - "+.freedns.controld.com"
+    - "+.dns.adguard-dns.com"
+    - "+.family.adguard-dns.com"
+    - "+.unfiltered.adguard-dns.com"
+    - 8888.google
+    - dns.google.com
+    - dns.cloudflare.com
+    - one.one.one.one
+    - dns.quad9.net
+    - dns10.quad9.net
+    - dns11.quad9.net
+    - dns9.quad9.net
+    - dns.umbrella.com
+    - doh.familyshield.opendns.com
+    - doh.opendns.com
+    - dns-family.adguard.com
+    - dns-unfiltered.adguard.com
+    - dns.adguard.com
+    - doh.cleanbrowsing.org
+    - security-filter-dns.cleanbrowsing.org
+    - dns.sb
+    - doh.dns.sb
+    - doh.sb
+    - dot.sb
+    - dns.watch
+    - uncensoreddns.org
+    - family.canadianshield.cira.ca
+    - private.canadianshield.cira.ca
+    - protected.canadianshield.cira.ca
+    - doh.xfinity.com
+    - dns.twnic.tw
+    - dns.hinet.net
+    - doh.hinet.net
+    - dns.telekom.de
+    - doh-01.spectrum.com
+    - doh-02.spectrum.com
+    - ordns.he.net
+    - doh.powerdns.org
+    - doh.dnsfilter.com
+    - doh.safedns.com
+    - child-noads.joindns4.eu
+    - child.joindns4.eu
+    - noads.joindns4.eu
+    - protective.joindns4.eu
+    - unfiltered.joindns4.eu
+    - doh.libredns.gr
+    - libredns.gr
+    - adblock.doh.mullvad.net
+    - dns.mullvad.net
+    - doh.mullvad.net
+    - dns.surfshark.com
+    - basic.rethinkdns.com
+    - doh.42l.fr
+    - dns-nyc.aaflalo.me
+    - dns.aaflalo.me
+    - dns.aa.net.uk
+    - doh.alternate-dns.com
+    - doh.applied-privacy.net
+    - doh.armadillodns.net
+    - doh-de.blahdns.com
+    - doh-fi.blahdns.com
+    - doh-jp.blahdns.com
+    - doh.blahdns.com
+    - dns.blokada.org
+    - dns.circl.lu
+    - dns.cmrg.net
+    - dns.containerpi.com
+    - dohdot.coxlab.net
+    - doh.dnswarden.com
+    - dns.dns-over-https.com
+    - dns.dnsoverhttps.net
+    - adblock.dns.dnswarden.com
+    - dns1.dnscrypt.ca
+    - dnscrypt.ca
+    - doh.crypto.sx
+    - doh.li
+    - rdns.faelix.net
+    - doh.ffmuc.net
+    - dns.flatuslifir.is
+    - query.hdns.io
+    - dns.hostux.net
+    - ibuki.cgnat.net
+    - public.dns.iij.jp
+    - dns1.in-berlin.de
+    - dns2.in-berlin.de
+    - jcdns.fun
+    - dns.keweon.center
+    - us1.dns.lavate.ch
+    - eu1.dns.lavate.ch
+    - adblock.mydns.network
+    - freedom.mydns.network
+    - odvr.nic.cz
+    - doh.centraleu.pi-dns.com
+    - doh.eastus.pi-dns.com
+    - doh.northeu.pi-dns.com
+    - doh.westus.pi-dns.com
+    - doh.seby.io
+    - doh.securedns.eu
+    - dns.switch.ch
+    - dns.t53.de
+    - doh.tiar.app
+    - doh.tiarap.org
+    - jp.tiar.app
+    - jp.tiarap.org
+    - dns.tin-fan.com
+    - adfree.usableprivacy.net
+    - wikimedia-dns.org
+    - yeti-dns.org
+    - max.rethinkdns.com
+    - sky.rethinkdns.com
+    - dns.decloudus.com
+    - doh.nl.ahadns.net
+    - doh.la.ahadns.net
+    - dns.dnswarden.com
+    - jp01.dns4me.net
+    - sg01.dns4me.net
+    - sin03.dnscry.pt
+    - tyo02.dnscry.pt
+    - dns12.quad9.net
+    - familyshield.opendns.com
+    - family-filter-dns.cleanbrowsing.org
+    - adult-filter-dns.cleanbrowsing.org
+    - "+.dns1.nextdns.io"
+    - "+.dns2.nextdns.io"
+    - dns.opendns.com
+    - sandbox.opendns.com
+    - adblock.dns.mullvad.net
+    - base.dns.mullvad.net
+    - extended.dns.mullvad.net
+    - family.dns.mullvad.net
+    - all.dns.mullvad.net
+    - dnsforge.de
+    - clean.dnsforge.de
+    - hard.dnsforge.de
+    - blank.dnsforge.de
+    - dns.levonet.sk
+    - doh.cox.net
+    - doh.quickline.ch
+    - dot.cox.net
+    - dot.quickline.ch
+    - dot.xfinity.com
   GeoSiteMRS-apple-tvplus:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-tvplus.mrs
-    path: ./ruleset/geosite/apple-tvplus.mrs
-    interval: 86400
-  006-DNS-China-domain:
+    path: "./ruleset/geosite/apple-tvplus.mrs"
+    interval: "${args.rule_interval}"
+  AppleTV_Supplement:
+    type: inline
     behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/006-DNS-China-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/006-DNS-China-domain.mrs
-    interval: 604800
-  007-DNS-Global-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/007-DNS-Global-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/007-DNS-Global-domain.mrs
-    interval: 604800
-  008-DNS-China-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/008-DNS-China-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/008-DNS-China-ip0.mrs
-    interval: 604800
-  009-DNS-Global-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/009-DNS-Global-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/009-DNS-Global-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-zoom:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/zoom.mrs
-    path: ./ruleset/geosite/zoom.mrs
-    interval: 86400
-  ZoomMeetings-IPv4:
-    behavior: ipcidr
-    format: text
-    url: https://assets.zoom.us/docs/ipranges/ZoomMeetings.txt
-    path: ./ruleset/ZoomMeetings.txt
-    interval: 86400
-  ZoomMeetings-IPv6:
-    behavior: ipcidr
-    format: text
-    url: https://assets.zoom.us/docs/ipranges/ZoomMeetings-IPv6.txt
-    path: ./ruleset/ZoomMeetings-IPv6.txt
-    interval: 86400
-  GeoSiteMRS-category-speedtest:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-speedtest.mrs
-    path: ./ruleset/geosite/category-speedtest.mrs
-    interval: 86400
-  GeositeCN_Domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/GeositeCN_Domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/GeositeCN_Domain.mrs
-    interval: 604800
-  GeoSiteMRS-cloudflare-cn:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cloudflare-cn.mrs
-    path: ./ruleset/geosite/cloudflare-cn.mrs
-    interval: 86400
-  GeoSiteMRS-amazon@cn:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/amazon@cn.mrs
-    path: ./ruleset/geosite/amazon@cn.mrs
-    interval: 86400
-  GeoSiteMRS-synology:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/synology.mrs
-    path: ./ruleset/geosite/synology.mrs
-    interval: 86400
-  014-NAS-Synology-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/014-NAS-Synology-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/014-NAS-Synology-domain.mrs
-    interval: 604800
-  015-Home-Aqara-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/015-Home-Aqara-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/015-Home-Aqara-domain.mrs
-    interval: 604800
-  015-Home-Aqara-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/015-Home-Aqara-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/015-Home-Aqara-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-onedrive:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs
-    path: ./ruleset/geosite/onedrive.mrs
-    interval: 86400
-  GeoSiteMRS-dropbox:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/dropbox.mrs
-    path: ./ruleset/geosite/dropbox.mrs
-    interval: 86400
-  GeoSiteMRS-mega:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/mega.mrs
-    path: ./ruleset/geosite/mega.mrs
-    interval: 86400
-  018-Drive-MEGA-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/018-Drive-MEGA-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/018-Drive-MEGA-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-imgur:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/imgur.mrs
-    path: ./ruleset/geosite/imgur.mrs
-    interval: 86400
-  GeoSiteMRS-internet-archive:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/internet-archive.mrs
-    path: ./ruleset/geosite/internet-archive.mrs
-    interval: 86400
-  020-Drive-InternetArchive-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/020-Drive-InternetArchive-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/020-Drive-InternetArchive-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-paypal:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs
-    path: ./ruleset/geosite/paypal.mrs
-    interval: 86400
-  GeoSiteMRS-wise:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/wise.mrs
-    path: ./ruleset/geosite/wise.mrs
-    interval: 86400
-  GeoSiteMRS-binance:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/binance.mrs
-    path: ./ruleset/geosite/binance.mrs
-    interval: 86400
-  025-Crypto-Binance-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/025-Crypto-Binance-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/025-Crypto-Binance-domain.mrs
-    interval: 604800
-  GeoSiteMRS-okx:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/okx.mrs
-    path: ./ruleset/geosite/okx.mrs
-    interval: 86400
-  GeoSiteMRS-ebay:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ebay.mrs
-    path: ./ruleset/geosite/ebay.mrs
-    interval: 86400
-  030-Shopping-eBay-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/030-Shopping-eBay-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/030-Shopping-eBay-domain.mrs
-    interval: 604800
-  GeoSiteMRS-patreon:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/patreon.mrs
-    path: ./ruleset/geosite/patreon.mrs
-    interval: 86400
-  GeoSiteMRS-playstation:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/playstation.mrs
-    path: ./ruleset/geosite/playstation.mrs
-    interval: 86400
-  GeoSiteMRS-nintendo:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/nintendo.mrs
-    path: ./ruleset/geosite/nintendo.mrs
-    interval: 86400
-  GeoSiteMRS-steam:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
-    path: ./ruleset/geosite/steam.mrs
-    interval: 86400
-  035-Game-Steam-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/035-Game-Steam-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/035-Game-Steam-domain.mrs
-    interval: 604800
-  035-Game-Steam-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/035-Game-Steam-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/035-Game-Steam-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-netflix:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
-    path: ./ruleset/geosite/netflix.mrs
-    interval: 86400
-  GeoSiteMRS-disney:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/disney.mrs
-    path: ./ruleset/geosite/disney.mrs
-    interval: 86400
-  GeoSiteMRS-primevideo:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs
-    path: ./ruleset/geosite/primevideo.mrs
-    interval: 86400
-  GeoSiteMRS-hbo:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs
-    path: ./ruleset/geosite/hbo.mrs
-    interval: 86400
-  GeoSiteMRS-fox:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/fox.mrs
-    path: ./ruleset/geosite/fox.mrs
-    interval: 86400
-  045-Video-FOX-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/045-Video-FOX-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/045-Video-FOX-domain.mrs
-    interval: 604800
-  GeoSiteMRS-pornhub:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pornhub.mrs
-    path: ./ruleset/geosite/pornhub.mrs
-    interval: 86400
-  046-Video-Adult-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/046-Video-Adult-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/046-Video-Adult-domain.mrs
-    interval: 604800
-  GeoSiteMRS-instagram:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs
-    path: ./ruleset/geosite/instagram.mrs
-    interval: 86400
-  GeoSiteMRS-twitch:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.mrs
-    path: ./ruleset/geosite/twitch.mrs
-    interval: 86400
-  049-Live-Twitch-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/049-Live-Twitch-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/049-Live-Twitch-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-spotify:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
-    path: ./ruleset/geosite/spotify.mrs
-    interval: 86400
-  050-Audio-Spotify-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/050-Audio-Spotify-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/050-Audio-Spotify-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-meta-ai:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta-ai.mrs
-    path: ./ruleset/geosite/meta-ai.mrs
-    interval: 86400
-  GeoSiteMRS-whatsapp:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.mrs
-    path: ./ruleset/geosite/whatsapp.mrs
-    interval: 86400
-  GeoSiteMRS-facebook:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs
-    path: ./ruleset/geosite/facebook.mrs
-    interval: 86400
-  GeoSiteMRS-messenger:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/messenger.mrs
-    path: ./ruleset/geosite/messenger.mrs
-    interval: 86400
-  GeoIPMRS-facebook:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.mrs
-    path: ./ruleset/geoip/facebook.mrs
-    interval: 86400
-  GeoSiteMRS-reddit:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.mrs
-    path: ./ruleset/geosite/reddit.mrs
-    interval: 86400
-  GeoSiteMRS-telegram:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
-    path: ./ruleset/geosite/telegram.mrs
-    interval: 86400
-  Telegram-CIDR:
-    behavior: ipcidr
-    format: text
-    url: https://core.telegram.org/resources/cidr.txt
-    path: ./ruleset/telegram-cidr.txt
-    interval: 86400
-  GeoSiteMRS-line:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/line.mrs
-    path: ./ruleset/geosite/line.mrs
-    interval: 86400
-  055-Social-LINE-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/055-Social-LINE-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/055-Social-LINE-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-discord:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs
-    path: ./ruleset/geosite/discord.mrs
-    interval: 86400
-  GeoSiteMRS-linkedin:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/linkedin.mrs
-    path: ./ruleset/geosite/linkedin.mrs
-    interval: 86400
-  GeoSiteMRS-clubhouse:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/clubhouse.mrs
-    path: ./ruleset/geosite/clubhouse.mrs
-    interval: 86400
-  058-Social-Clubhouse-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/058-Social-Clubhouse-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/058-Social-Clubhouse-domain.mrs
-    interval: 604800
-  058-Social-Clubhouse-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/058-Social-Clubhouse-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/058-Social-Clubhouse-ip0.mrs
-    interval: 604800
-  GeoSiteMRS-signal:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/signal.mrs
-    path: ./ruleset/geosite/signal.mrs
-    interval: 86400
-  GeoSiteMRS-wikimedia:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/wikimedia.mrs
-    path: ./ruleset/geosite/wikimedia.mrs
-    interval: 86400
+    payload:
+    - tv.g.apple.com
+    - ocvideo.apple.com
+    - hls-svod.itunes.apple.com
+    - hls-amt-ve.itunes.g.aaplimg.com
+    - hls-svod-ve.itunes.g.aaplimg.com
+    - linear.tv.apple.com.edgesuite.net
+    - uts-api.itunes.apple.com.edgesuite.net
+    - tv-cdn.itunes-apple.com.akadns.net
+    - tv-cdn-row.itunes-apple.com.akadns.net
+    - linear.tv-apple.com.akadns.net
+    - uts-api-cdn.itunes-apple.com.akadns.net
   GeoSiteMRS-apple-intelligence:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-intelligence.mrs
-    path: ./ruleset/geosite/apple-intelligence.mrs
-    interval: 86400
+    path: "./ruleset/geosite/apple-intelligence.mrs"
+    interval: "${args.rule_interval}"
+  # 与 Mac 共用 Apple 智能核心表。手机与平板不加载桌面进程规则。
+  AppleAI_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.smoot.apple.com"
+    - guzzoni.apple.com
+    - api-siri-prod.apple.com
+    - "+.siri.apple.com"
+    - guzzoni-apple-com.v.aaplimg.com
+    - apple-carry-relay.cloudflare.com
+    - apple-relay.akamaized.net
+    - mask-api.icloud.com
+    - mask-api.fe2.apple-dns.net
+    - ropes.apple.com
+    - inference.issuer.apple.com
+    - waitlist.issuer.apple.com
+    - compute.issuer.apple.com
+    - premium-inference.issuer.apple.com
+    - apple-relay.apple.com
+    - apple-relay.cloudflare.com
+    - apple-relay.fastly-edge.com
+    - apple-relay.mask.apple-dns.net
+    - cp4.cloudflare.com
+  AppleIntelligence-Extra:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/AppleIntelligence/AppleIntelligence_Domain.txt
+    path: "./ruleset/stash-c/AppleIntelligence-Extra.txt"
+    interval: "${args.rule_interval}"
+  AppleIntelligence-Extra-CDN:
+    behavior: domain
+    format: yaml
+    url: https://cdn.jsdelivr.net/gh/SynlenceLab/SynlenceRule@main/Rules/Clash/AppleIntelligence/AppleIntelligence_Domain.yaml
+    path: "./ruleset/stash-c/AppleIntelligence-Extra-CDN.yaml"
+    interval: "${args.rule_interval}"
+  # News 专用域名按后缀匹配。共享网关只匹配下列两个完整主机名。
+  AppleNews_Domain:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.news-edge.apple.com"
+    - "+.news-todayconfig-edge.apple.com"
+    - "+.news-client.apple.com"
+    - "+.news-client-search.apple.com"
+    - "+.news-events.apple.com"
+    - "+.news-sports-events.apple.com"
+    - "+.news-assets.apple.com"
+    - "+.news.apple.com"
+    - "+.apple.news"
+    - gateway.icloud.com
+    - gateway.fe2.apple-dns.net
+  GeoSiteMRS-zoom:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/zoom.mrs
+    path: "./ruleset/geosite/zoom.mrs"
+    interval: "${args.rule_interval}"
+  Zoom_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.zoomapp.cloud"
+    - "+.zoomstatus.com"
+    - "+.zoomconnector.com"
+  Zoom-Extra:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/mrs/Zoom_domain.mrs
+    path: "./ruleset/stash-c/Zoom-Extra.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-category-speedtest:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-speedtest.mrs
+    path: "./ruleset/geosite/category-speedtest.mrs"
+    interval: "${args.rule_interval}"
+  Sukka-Speedtest:
+    behavior: domain
+    format: text
+    url: https://ruleset.skk.moe/Clash/domainset/speedtest.txt
+    path: "./ruleset/stash-c/Sukka-Speedtest.txt"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-synology:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/synology.mrs
+    path: "./ruleset/geosite/synology.mrs"
+    interval: "${args.rule_interval}"
+  Aqara_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.aqara.com"
+    - "+.aqara.cn"
+    - aiot-rpc.ankasa.cn
+  Microsoft_Shared:
+    type: inline
+    behavior: domain
+    payload:
+    - login.live.com
+    - logincdn.msauth.net
+    - login.microsoftonline.com
+    - "+.events.data.microsoft.com"
+    - "+.ecs.office.com"
+  GeoSiteMRS-onedrive:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/onedrive.mrs
+    path: "./ruleset/geosite/onedrive.mrs"
+    interval: "${args.rule_interval}"
+  OneDrive_Supplement:
+    behavior: domain
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/Beginner-tl/Mihomo-rules@main/mihomo/domain/OneDrive.mrs
+    path: "./ruleset/stash-c/OneDrive_Supplement.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-dropbox:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/dropbox.mrs
+    path: "./ruleset/geosite/dropbox.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-paypal:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs
+    path: "./ruleset/geosite/paypal.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-wise:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/wise.mrs
+    path: "./ruleset/geosite/wise.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-binance:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/binance.mrs
+    path: "./ruleset/geosite/binance.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-okx:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/okx.mrs
+    path: "./ruleset/geosite/okx.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-ebay:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/ebay.mrs
+    path: "./ruleset/geosite/ebay.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-playstation:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/playstation.mrs
+    path: "./ruleset/geosite/playstation.mrs"
+    interval: "${args.rule_interval}"
+  PlayStation_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.gaikai.com"
+    - "+.scea.com"
+  GeoSiteMRS-nintendo:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/nintendo.mrs
+    path: "./ruleset/geosite/nintendo.mrs"
+    interval: "${args.rule_interval}"
+  Nintendo_Supplement:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/mrs/Nintendo_domain.mrs
+    path: "./ruleset/stash-c/Nintendo_Supplement.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-steam:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/steam.mrs
+    path: "./ruleset/geosite/steam.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-netflix:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs
+    path: "./ruleset/geosite/netflix.mrs"
+    interval: "${args.rule_interval}"
+  Netflix_Supplement:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Netflix/Netflix_Domain.txt
+    path: "./ruleset/stash-c/Netflix_Supplement.txt"
+    interval: "${args.rule_interval}"
+  Netflix_Supplement-CDN:
+    behavior: domain
+    format: yaml
+    url: https://cdn.jsdelivr.net/gh/SynlenceLab/SynlenceRule@main/Rules/Clash/Netflix/Netflix_Domain.yaml
+    path: "./ruleset/stash-c/Netflix_Supplement-CDN.yaml"
+    interval: "${args.rule_interval}"
+  Disney_Streaming:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.disneyplus.com"
+    - "+.disney-plus.net"
+    - "+.disneyplus.bn5x.net"
+    - "+.disneystreaming.com"
+    - "+.streamingdisney.net"
+    - "+.disneysubscription.com"
+    - "+.disneyaccount.com"
+    - "+.my.disney.com"
+    - "+.registerdisney.go.com"
+    - "+.dssott.com"
+    - "+.dssedge.com"
+    - "+.dlp-media.com"
+    - "+.bamgrid.com"
+    - "+.bamtech.net"
+    - "+.dilcdn.com"
+    - "+.huluim.com"
+    - "+.hulustream.com"
+    - "+.huluplus.com"
+    - "+.huluapp.com"
+    - "+.hulunetwork.com"
+    - "+.hulusports.com"
+    - "+.registerhulu.com"
+    - "+.payhulu.com"
+    - "+.myhulu.com"
+    - "+.watchespn.com"
+    - "+.espncdn.com"
+    - disneyplus.com.ssl.sc.omtrdc.net
+    - cws-hulu.conviva.com
+  GeoSiteMRS-starplus:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/starplus.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-starplus.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-hulu:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hulu.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-hulu.mrs"
+    interval: "${args.rule_interval}"
+  Hotstar-Media:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hotstar.mrs
+    path: "./ruleset/stash-c/Hotstar-Media.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-primevideo:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs
+    path: "./ruleset/geosite/primevideo.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-hbo:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs
+    path: "./ruleset/geosite/hbo.mrs"
+    interval: "${args.rule_interval}"
+  HBO_Supplement:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/mrs/HBO_GO_HKG_domain.mrs
+    path: "./ruleset/stash-c/HBO_Supplement.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-fox:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/fox.mrs
+    path: "./ruleset/geosite/fox.mrs"
+    interval: "${args.rule_interval}"
+  FOX_Nonmedia:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.foxbet.com"
+    - "+.foxcareers.com"
+    - "+.foxcincy.jobs"
+    - "+.foxaffiliateportal.com"
+    - "+.fox-corporation.com"
+    - "+.foxcorporation.com"
+    - "+.foxnewsaffiliates.com"
+    - "+.foxnewsb2b.com"
+  FOX_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.foxone.com"
+  FOX-Media:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/FOXPlus/FOXPlus_Domain.txt
+    path: "./ruleset/stash-c/FOX-Media.txt"
+    interval: "${args.rule_interval}"
+  FOX-Media-CDN:
+    behavior: domain
+    format: yaml
+    url: https://cdn.jsdelivr.net/gh/SynlenceLab/SynlenceRule@main/Rules/Clash/FOXPlus/FOXPlus_Domain.yaml
+    path: "./ruleset/stash-c/FOX-Media-CDN.yaml"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-pornhub:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/pornhub.mrs
+    path: "./ruleset/geosite/pornhub.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-missav:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/missav.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-missav.mrs"
+    interval: "${args.rule_interval}"
+  Adult_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.hanime.tv"
+    - "+.hanime1.me"
+    - "+.hanime1.com"
+    - "+.hanimeone.me"
+    - "+.hembed.com"
+    - "+.kbnmnl.com"
+    - "+.surrit.com"
+  GeoSiteMRS-twitch:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitch.mrs
+    path: "./ruleset/geosite/twitch.mrs"
+    interval: "${args.rule_interval}"
+  Twitch_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.twitch-shadow.net"
+    - "+.twitchcdn-shadow.net"
+    - ingest.global-contribute.live-video.net
+    - apn10.contribute.live-video.net
+    - apn20.contribute.live-video.net
+    - aps10.contribute.live-video.net
+    - aps20.contribute.live-video.net
+    - aps30.contribute.live-video.net
+    - euc10.contribute.live-video.net
+    - eun10.contribute.live-video.net
+    - euw10.contribute.live-video.net
+    - euw30.contribute.live-video.net
+    - sae10.contribute.live-video.net
+    - use10.contribute.live-video.net
+    - use20.contribute.live-video.net
+    - usw20.contribute.live-video.net
+  GeoSiteMRS-spotify:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs
+    path: "./ruleset/geosite/spotify.mrs"
+    interval: "${args.rule_interval}"
+  Spotify_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - spotify.app.link
+    - "+.spotify.dev"
+  Spotify-Extra:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/Spotify/Spotify_Domain.txt
+    path: "./ruleset/stash-c/Spotify-Extra.txt"
+    interval: "${args.rule_interval}"
+  Spotify-Extra-CDN:
+    behavior: domain
+    format: yaml
+    url: https://cdn.jsdelivr.net/gh/SynlenceLab/SynlenceRule@main/Rules/Clash/Spotify/Spotify_Domain.yaml
+    path: "./ruleset/stash-c/Spotify-Extra-CDN.yaml"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-meta-ai:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/meta-ai.mrs
+    path: "./ruleset/geosite/meta-ai.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-whatsapp:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/whatsapp.mrs
+    path: "./ruleset/geosite/whatsapp.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-facebook:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/facebook.mrs
+    path: "./ruleset/geosite/facebook.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-instagram:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/instagram.mrs
+    path: "./ruleset/geosite/instagram.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-messenger:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/messenger.mrs
+    path: "./ruleset/geosite/messenger.mrs"
+    interval: "${args.rule_interval}"
+  Meta_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.meta.com"
+    - "+.fbpigeon.com"
+  Instagram-Extra:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/mrs/Instagram_domain.mrs
+    path: "./ruleset/stash-c/Instagram-Extra.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-reddit:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/reddit.mrs
+    path: "./ruleset/geosite/reddit.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-telegram:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/telegram.mrs
+    path: "./ruleset/geosite/telegram.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-line:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/line.mrs
+    path: "./ruleset/geosite/line.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-discord:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/discord.mrs
+    path: "./ruleset/geosite/discord.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-linkedin:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/linkedin.mrs
+    path: "./ruleset/geosite/linkedin.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-wikimedia:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/wikimedia.mrs
+    path: "./ruleset/geosite/wikimedia.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-openai:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/openai.mrs
-    path: ./ruleset/geosite/openai.mrs
-    interval: 86400
+    path: "./ruleset/geosite/openai.mrs"
+    interval: "${args.rule_interval}"
+  OpenAI_Shared:
+    type: inline
+    behavior: domain
+    payload:
+    - js.stripe.com
+    - challenges.cloudflare.com
+    - cdn.workos.com
+    - forwarder.workos.com
+    - frontend-apps-multi-region.workos.com
+    - images.workoscdn.com
+    - setup.workos.com
+    - workos.imgix.net
+    - humb.apple.com
+    - "+.ct.sendgrid.net"
+    - "+.intercom.io"
+    - "+.intercomcdn.com"
+    - rum.browser-intake-datadoghq.com
+    - browser-intake-datadoghq.com
+    - "+.host.livekit.cloud"
+    - "+.turn.livekit.cloud"
   GeoSiteMRS-xai:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/xai.mrs
-    path: ./ruleset/geosite/xai.mrs
-    interval: 86400
+    path: "./ruleset/geosite/xai.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-twitter:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/twitter.mrs
-    path: ./ruleset/geosite/twitter.mrs
-    interval: 86400
-  064-Social-Twitter-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/064-Social-Twitter-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/064-Social-Twitter-ip0.mrs
-    interval: 604800
+    path: "./ruleset/geosite/twitter.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-anthropic:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/anthropic.mrs
-    path: ./ruleset/geosite/anthropic.mrs
-    interval: 86400
+    path: "./ruleset/geosite/anthropic.mrs"
+    interval: "${args.rule_interval}"
+  Claude_Shared:
+    type: inline
+    behavior: domain
+    payload:
+    - challenges.cloudflare.com
+    - "+.hcaptcha.com"
+    - http-intake.logs.us5.datadoghq.com
+    - browser-intake-us5-datadoghq.com
   GeoSiteMRS-google-deepmind:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google-deepmind.mrs
-    path: ./ruleset/geosite/google-deepmind.mrs
-    interval: 86400
+    path: "./ruleset/geosite/google-deepmind.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-github-copilot:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github-copilot.mrs
-    path: ./ruleset/geosite/github-copilot.mrs
-    interval: 86400
-  GeoSiteMRS-bing:
+    path: "./ruleset/geosite/github-copilot.mrs"
+    interval: "${args.rule_interval}"
+  GitHubCopilot_Supplement:
+    type: inline
     behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.mrs
-    path: ./ruleset/geosite/bing.mrs
-    interval: 86400
+    payload:
+    - copilot.github.com
+  GitHubCopilot-Extra:
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/PuthsenTaylor/Mihomo-RuleSets/main/Github/Copilot_Domain.yaml
+    path: "./ruleset/stash-c/GitHubCopilot-Extra.yaml"
+    interval: "${args.rule_interval}"
+  GitHubCopilot-Extra-CDN:
+    behavior: classical
+    format: yaml
+    url: https://cdn.jsdelivr.net/gh/PuthsenTaylor/Mihomo-RuleSets@main/Github/Copilot_Domain.yaml
+    path: "./ruleset/stash-c/GitHubCopilot-Extra-CDN.yaml"
+    interval: "${args.rule_interval}"
+  Copilot_Domain:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.copilot.microsoft.com"
+    - "+.copilot.cloud.microsoft"
+    - "+.copilot.com"
+    - "+.copilot-stg.com"
+    - sydney.bing.com
+    - "+.designer.microsoft.com"
+    - "+.designerapp.osi.office.net"
+    - "+.designerapp.officeapps.live.com"
+    - "+.m365copilotapp.svc.cloud.microsoft"
+  GlobalAI_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - lovable.app
+    - installs.lovable.app
+    - lovableproject.com
+    - cloud.zed.dev
   GeoSiteMRS-category-ai-!cn:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs
-    path: ./ruleset/geosite/category-ai-!cn.mrs
-    interval: 86400
-  047-ShortVideo-TikTok-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/047-ShortVideo-TikTok-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/047-ShortVideo-TikTok-domain.mrs
-    interval: 604800
+    path: "./ruleset/geosite/category-ai-!cn.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-github:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/github.mrs
-    path: ./ruleset/geosite/github.mrs
-    interval: 86400
+    path: "./ruleset/geosite/github.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-bing:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bing.mrs
+    path: "./ruleset/geosite/bing.mrs"
+    interval: "${args.rule_interval}"
+  Edge_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.edge.microsoft.com"
+    - config.edge.skype.com
+    - edgepasskeysenclave.microsoft.com
+    - "+.bingviz.com"
+    - msedge.b.dl.delivery.mp.microsoft.com
+    - msedge.b.tlu.dl.delivery.mp.microsoft.com
+    - msedge.f.dl.delivery.mp.microsoft.com
+    - msedge.f.tlu.dl.delivery.mp.microsoft.com
+    - msedge.sb.dl.delivery.mp.microsoft.com
+    - msedge.sb.tlu.dl.delivery.mp.microsoft.com
+    - msedge.sf.dl.delivery.mp.microsoft.com
+    - msedge.sf.tlu.dl.delivery.mp.microsoft.com
+    - msedgeextensions.b.dl.delivery.mp.microsoft.com
+    - msedgeextensions.b.tlu.dl.delivery.mp.microsoft.com
+    - msedgeextensions.f.dl.delivery.mp.microsoft.com
+    - msedgeextensions.f.tlu.dl.delivery.mp.microsoft.com
+    - msedgeextensions.sb.dl.delivery.mp.microsoft.com
+    - msedgeextensions.sb.tlu.dl.delivery.mp.microsoft.com
+    - msedgeextensions.sf.dl.delivery.mp.microsoft.com
+    - msedgeextensions.sf.tlu.dl.delivery.mp.microsoft.com
+  Edge-Extra:
+    behavior: domain
+    format: text
+    url: https://raw.githubusercontent.com/SynlenceLab/SynlenceRule/main/Rules/Clash/MicrosoftEdge/MicrosoftEdge_Domain.txt
+    path: "./ruleset/stash-c/Edge-Extra.txt"
+    interval: "${args.rule_interval}"
+  Edge-Extra-CDN:
+    behavior: domain
+    format: yaml
+    url: https://cdn.jsdelivr.net/gh/SynlenceLab/SynlenceRule@main/Rules/Clash/MicrosoftEdge/MicrosoftEdge_Domain.yaml
+    path: "./ruleset/stash-c/Edge-Extra-CDN.yaml"
+    interval: "${args.rule_interval}"
+  GoogleDrive_Domain:
+    type: inline
+    behavior: domain
+    payload:
+    - drive.googleapis.com
+    - drive.usercontent.google.com
+    - drive.googleusercontent.com
+    - drive-thirdparty.googleusercontent.com
+    - drive-data-export.usercontent.google.com
+    - sheets.google.com
+    - slides.google.com
+    - "+.docs.google.com"
+    - "+.drive.google.com"
+    - "+.googledrive.com"
   GeoSiteMRS-youtube:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/youtube.mrs
-    path: ./ruleset/geosite/youtube.mrs
-    interval: 86400
-  077-Video-YouTube-ip0:
-    behavior: ipcidr
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v2/077-Video-YouTube-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/077-Video-YouTube-ip0.mrs
-    interval: 604800
+    path: "./ruleset/geosite/youtube.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-google:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs
-    path: ./ruleset/geosite/google.mrs
-    interval: 86400
-  079-Apps-Google-domain:
+    path: "./ruleset/geosite/google.mrs"
+    interval: "${args.rule_interval}"
+  Google_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.abc.xyz"
+    - "+.androidtv.com"
+    - "+.capitalg.com"
+    - "+.chromeexperiments.com"
+    - "+.crbug.com"
+    - "+.creativelab5.com"
+    - "+.crrev.com"
+    - "+.deja.com"
+    - "+.digisfera.com"
+    - "+.digitalattackmap.com"
+    - "+.googlemashups.com"
+    - "+.googlescholar.com"
+    - "+.gv.com"
+    - "+.neverware.com"
+    - "+.redhotlabs.com"
+    - "+.teachparentstech.org"
+    - "+.verily.com"
+    - "+.waymo.com"
+    - "+.zynamics.com"
+    - "+.googlegroups.com"
+  Google-Regional:
     behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/079-Apps-Google-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/079-Apps-Google-domain.mrs
-    interval: 604800
-  079-Apps-Google-ip0:
-    behavior: ipcidr
+    url: https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/google-cn.mrs
+    path: "./ruleset/stash-c/Google-Regional.mrs"
+    interval: "${args.rule_interval}"
+  Apple_Domain:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.apple"
+    - "+.apple.com"
+    - "+.icloud.com"
+    - "+.me.com"
+    - "+.mac.com"
+    - "+.icloud-content.com"
+    - "+.apple-cloudkit.com"
+    - "+.apple-dns.net"
+    - "+.apple-livephotoskit.com"
+    - "+.apple-mapkit.com"
+    - "+.itunes.com"
+    - "+.aaplimg.com"
+    - "+.cdn-apple.com"
+    - "+.mzstatic.com"
+    - "+.appstore.com"
+    - "+.appsto.re"
+    - "+.apple.news"
+    - "+.apzones.com"
+    - "+.organicfruitapps.com"
+    - "+.appleschoolcontent.com"
+    - "+.axm-usercontent-apple.com"
+    - "+.shazam.com"
+    - "+.applepay.com"
+    - "+.apple.com.akadns.net"
+    - "+.push-apple.com.akadns.net"
+    - "+.origin-apple.com.akadns.net"
+    - "+.itunes-apple.com.akadns.net"
+    - "+.apple-support.akadns.net"
+    - "+.ls-apple.com.akadns.net"
+    - "+.apple.com.edgekey.net"
+    - "+.apple.com.edgekey.net.globalredir.akadns.net"
+    - "+.apple.com.edgesuite.net"
+    - "+.cdn-apple.com.akadns.net"
+    - p-events-delivery.akamaized.net
+    - notary-submissions-prod.s3-accelerate.amazonaws.com
+    - notary-submissions-prod.s3.us-west-2.amazonaws.com
+    - "+.icloud.com.akadns.net"
+    - "+.icloud.com.edgekey.net"
+    - "+.courier-push-apple.com.akadns.net"
+  GeoSiteMRS-apple-podcasts:
+    behavior: domain
     format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/079-Apps-Google-ip0.mrs
-    path: ./ruleset/stash-native-slim-20261114/079-Apps-Google-ip0.mrs
-    interval: 604800
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-podcasts.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-apple-podcasts.mrs"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-apple-music:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-music.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-apple-music.mrs"
+    interval: "${args.rule_interval}"
+  Apple-Regional:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs
+    path: "./ruleset/stash-c/Apple-Regional.mrs"
+    interval: "${args.rule_interval}"
+  Sukka-Download:
+    behavior: domain
+    format: text
+    url: https://ruleset.skk.moe/Clash/domainset/download.txt
+    path: "./ruleset/stash-c/Sukka-Download.txt"
+    interval: "${args.rule_interval}"
+  GeoSiteMRS-tld-cn:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tld-cn.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-tld-cn.mrs"
+    interval: "${args.rule_interval}"
+  China_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.2345.com"
+    - "+.4paradigm.com"
+    - "+.53kf.com"
+    - "+.admin5.com"
+    - "+.aliapp.org"
+    - "+.alimama.com"
+    - "+.alipaylog.com"
+    - "+.anquan.org"
+    - "+.baidustatic.com"
+    - "+.baifendian.com"
+    - "+.bambulab.com"
+    - "+.bytedapm.com"
+    - "+.byteglb.com"
+    - "+.bytevcloudapi.com"
+    - "+.bytexopen.com"
+    - "+.cnzz.com"
+    - "+.cuniq.com"
+    - "+.dewu-inc.com"
+    - "+.dewu-inner.com"
+    - "+.dewu-inner.net"
+    - "+.dewu.co"
+    - "+.dewuhd.com"
+    - "+.dewuhui.com"
+    - "+.dewuyouhui.com"
+    - "+.duapp.com"
+    - "+.duapps.com"
+    - "+.duomai.com"
+    - "+.duote.com"
+    - "+.getfeishu.com"
+    - "+.jpush.io"
+    - "+.jpushoa.com"
+    - "+.lufax.com"
+    - "+.manhuatai.com"
+    - "+.meiqia.com"
+    - "+.miaozhen.com"
+    - "+.mmstat.com"
+    - "+.mob.com"
+    - "+.moegirl.org"
+    - "+.ntalker.com"
+    - "+.oppocoloros.com"
+    - "+.pangolin-dsp-toutiao-b.com"
+    - "+.pangolin-dsp-toutiao.com"
+    - "+.panplayable-toutiao-b.com"
+    - "+.panplayable-toutiao.com"
+    - "+.poizon-inner.com"
+    - "+.poizon-inner.net"
+    - "+.poizon-support.com"
+    - "+.snssdk.com"
+    - "+.talkingdata.com"
+    - "+.talkinggame.com"
+    - "+.tanx.com"
+    - "+.tapimg.net"
+    - "+.tendcloud.com"
+    - "+.tingyun.com"
+    - "+.toutiaopage.com"
+    - "+.ttwebview.com"
+    - "+.umtrack.com"
+    - "+.volcenginapi.com"
+    - "+.volctrack.com"
+    - "+.weixing.com"
+    - "+.whalecloud.com"
+    - "+.zhanzhang.net"
+    - "+.365dmp.com"
+    - "+.51zmt.top"
+    - "+.9xu.com"
+    - "+.adxvip.com"
+    - "+.biddingx.com"
+    - "+.bobo.com"
+    - "+.dopa.com"
+    - "+.dw2.co"
+    - "+.fugetech.com"
+    - "+.gtags.net"
+    - "+.hao222.com"
+    - "+.hiido.com"
+    - "+.imacos.top"
+    - "+.jmlk.co"
+    - "+.laomaotao.net"
+    - "+.linkvans.com"
+    - "+.oadz.com"
+    - "+.oneapm.com"
+    - "+.poizon.net"
+    - "+.pushcfg.com"
+    - "+.rtbasia.com"
+    - "+.rumt-zh.com"
+    - "+.shizhuang-inc.net"
+    - "+.trustutn.org"
+    - "+.uc123.com"
+    - "+.uyunad.com"
+    - "+.videojj.com"
+    - "+.webterren.com"
+    - "+.wrating.com"
+    - "+.wumii.com"
+    - "+.yiqifa.com"
+    - "+.yunshipei.com"
+    - "+.zhiziyun.com"
+    - "+.172.com"
+    - "+.2345.cc"
+    - "+.88cha.com"
+    - "+.ai-indeed.com"
+    - "+.airchinalimited.com"
+    - "+.alihive.com"
+    - "+.appmiaoda.com"
+    - "+.arknights.com"
+    - "+.baozoumanhua.com"
+    - "+.bayescom.com"
+    - "+.csjplatform.com"
+    - "+.develenv.com"
+    - "+.du8.ltd"
+    - "+.dui88.com"
+    - "+.easyliao.com"
+    - "+.easytomessage.com"
+    - "+.echooai.com"
+    - "+.eufycn.com"
+    - "+.favonis.cloud"
+    - "+.favonis.com"
+    - "+.favonis.space"
+    - "+.fazhipro.com"
+    - "+.gdpass.com"
+    - "+.gmanhua.com"
+    - "+.hnol.net"
+    - "+.httpdns.pro"
+    - "+.jingxiaoling.com"
+    - "+.letsign.com"
+    - "+.luyong.com"
+    - "+.mappcloud.com"
+    - "+.nia-teams.com"
+    - "+.octavedge.com"
+    - "+.openinstall.io"
+    - "+.qifu.com"
+    - "+.qifu.tech"
+    - "+.ro.com"
+    - "+.saasfz.com"
+    - "+.senseavatar.com"
+    - "+.shenzhenmc.com"
+    - "+.shuwen.com"
+    - "+.stzy.com"
+    - "+.tabbit.com"
+    - "+.tacool.com"
+    - "+.tencentmiying.com"
+    - "+.tenpayglobal.com"
+    - "+.tidesight.com"
+    - "+.to8to.com"
+    - "+.upsort.com"
+    - "+.vemarsweb.com"
+    - "+.xhsrcdn.com"
+    - "+.ydshengxue.com"
+    - "+.youkuhonor.com"
+    - "+.yqbmall.com"
+    - "+.yundouxueyuan.com"
+    - end-api.shallow.ink
+    - end.shallow.ink
+  GeoSiteMRS-amazon@cn:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/amazon@cn.mrs
+    path: "./ruleset/geosite/amazon@cn.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-amazon:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/amazon.mrs
-    path: ./ruleset/geosite/amazon.mrs
-    interval: 86400
-  081-Apps-Apple-domain:
-    behavior: domain
-    format: mrs
-    url: https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/8aa695e8d3834873b4a62a3e53c932b430bf2c7e/rules-v3/081-Apps-Apple-domain.mrs
-    path: ./ruleset/stash-native-slim-20261114/081-Apps-Apple-domain.mrs
-    interval: 604800
+    path: "./ruleset/geosite/amazon.mrs"
+    interval: "${args.rule_interval}"
   GeoSiteMRS-microsoft:
     behavior: domain
     format: mrs
     url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs
-    path: ./ruleset/geosite/microsoft.mrs
-    interval: 86400
+    path: "./ruleset/geosite/microsoft.mrs"
+    interval: "${args.rule_interval}"
+  Microsoft_Supplement:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.lync.com"
+    - "+.microsoftonline-p.net"
+    - "+.onmicrosoft.com"
+    - "+.microsoftusercontent.com"
+    - "+.msauthimages.net"
+    - "+.phonefactor.net"
+    - "+.msftidentity.com"
+    - "+.azurerms.com"
+    - "+.acompli.net"
+    - "+.outlookmobile.com"
+    - login.windows-ppe.net
+    - partnerservices.getmicrosoftkey.com
+    - "+.yammerusercontent.com"
+    - "+.assets-yammer.com"
+    - eus-www.sway-extensions.com
+    - wus-www.sway-extensions.com
+    - "+.azure-apim.net"
+    - "+.powerapps.com"
+    - "+.cortana.ai"
+    - "+.microsoft.com.edgesuite.net"
+  GeoSiteMRS-cn:
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs
+    path: "./ruleset/stash-c/GeoSiteMRS-cn.mrs"
+    interval: "${args.rule_interval}"
+  CN_Service_Extras:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.amap.net"
+    - "+.bootcdn.net"
+    - "+.bootcss.com"
+    - "+.busyming.com"
+    - "+.cfc108.com"
+    - "+.cmpassport.com"
+    - "+.coocaatv.com"
+    - "+.fengkongcloud.com"
+    - "+.gdtimg.com"
+    - "+.gepush.com"
+    - "+.getui.com"
+    - "+.getui.net"
+    - "+.gio.ren"
+    - "+.giocdn.com"
+    - "+.growingio.com"
+    - "+.igehuo.com"
+    - "+.igetui.com"
+    - "+.igexin.com"
+    - "+.jtexpress.top"
+    - "+.juejin.im"
+    - "+.koowo.com"
+    - "+.ku6.com"
+    - "+.kuaikanmanhua.com"
+    - "+.lgstatic.com"
+    - "+.maoer.com"
+    - "+.mediav.com"
+    - "+.meitustat.com"
+    - "+.meizgd.com"
+    - "+.mvad.com"
+    - "+.qhupdate.com"
+    - "+.qpmcn.com"
+    - "+.staticfile.net"
+    - "+.staticfile.org"
+    - "+.szbdyd.com"
+    - "+.ugdtimg.com"
+    - "+.xycdn.com"
+    - "+.yto.top"
+    - "+.zhaoliangjipc.com"
+    - "+.ztna-dingtalk.com"
+    - "+.zymls.com"
+  CN_ExcludeTLD:
+    type: inline
+    behavior: domain
+    payload:
+    - "+.ms"
+    - "+.wang"
+    - "+.full"
+  ChinaDNS_IP:
+    type: inline
+    behavior: ipcidr
+    payload:
+    - 114.114.114.114/32
+    - 114.114.115.115/32
+    - 1.2.4.8/32
+    - 210.2.4.8/32
+    - 240c::6666/128
+    - 240c::6644/128
+    - 2001:dc7:1000::1/128
+    - 223.5.5.5/32
+    - 223.6.6.6/32
+    - 2400:3200::1/128
+    - 2400:3200:baba::1/128
+    - 119.29.29.29/32
+    - 2402:4e00::/128
+    - 1.12.12.12/32
+    - 120.53.53.53/32
+    - 180.76.76.76/32
+    - 2400:da00::6666/128
+    - 101.198.198.198/32
+    - 101.198.199.200/32
+    - 101.226.4.6/32
+    - 218.30.118.6/32
+    - 123.125.81.6/32
+    - 140.207.198.6/32
+    - 117.50.11.11/32
+    - 117.50.22.22/32
+    - 117.50.10.10/32
+    - 117.50.20.20/32
+    - 52.80.52.52/32
+    - 52.80.66.66/32
+    - 2400:7fc0:849e:200::8/128
+    - 2404:c2c0:85d8:901::8/128
+    - 2400:7fc0:849e:200::4/128
+    - 2404:c2c0:85d8:901::4/128
+    - 101.6.6.6/32
+    - 2001:da8::666/128
+    - 2402:4e00:1::/128
+  GlobalDNS_IP:
+    type: inline
+    behavior: ipcidr
+    payload:
+    - 8.8.4.4/32
+    - 8.8.8.8/32
+    - 2001:4860:4860::8844/128
+    - 2001:4860:4860::8888/128
+    - 1.0.0.1/32
+    - 1.0.0.2/32
+    - 1.0.0.3/32
+    - 1.1.1.1/32
+    - 1.1.1.2/32
+    - 1.1.1.3/32
+    - 2606:4700:4700::1001/128
+    - 2606:4700:4700::1111/128
+    - 2606:4700:4700::1112/128
+    - 149.112.112.10/32
+    - 149.112.112.11/32
+    - 149.112.112.112/32
+    - 149.112.112.12/32
+    - 149.112.112.9/32
+    - 9.9.9.10/32
+    - 9.9.9.11/32
+    - 9.9.9.12/32
+    - 9.9.9.9/32
+    - 2620:fe::10/128
+    - 2620:fe::11/128
+    - 2620:fe::9/128
+    - 2620:fe::fe/128
+    - 2620:fe::fe:10/128
+    - 2620:fe::fe:11/128
+    - 2620:fe::fe:9/128
+    - 146.112.41.2/32
+    - 208.67.220.220/32
+    - 208.67.222.222/32
+    - 2620:119:fc::2/128
+    - 94.140.14.14/32
+    - 94.140.14.140/32
+    - 94.140.14.141/32
+    - 94.140.14.15/32
+    - 94.140.15.15/32
+    - 94.140.15.16/32
+    - 2a10:50c0::1:ff/128
+    - 2a10:50c0::2:ff/128
+    - 2a10:50c0::ad1:ff/128
+    - 2a10:50c0::ad2:ff/128
+    - 2a10:50c0::bad1:ff/128
+    - 2a10:50c0::bad2:ff/128
+    - 45.90.28.0/32
+    - 45.90.30.0/32
+    - 2a07:a8c0::/128
+    - 2a07:a8c1::/128
+    - 185.228.168.10/32
+    - 185.228.168.168/32
+    - 185.228.168.199/32
+    - 185.228.168.9/32
+    - 185.228.169.11/32
+    - 185.228.169.168/32
+    - 185.228.169.9/32
+    - 2a0d:2a00:1::/128
+    - 2a0d:2a00:1::1/128
+    - 2a0d:2a00:1::2/128
+    - 2a0d:2a00:2::/128
+    - 2a0d:2a00:2::1/128
+    - 2a0d:2a00:2::2/128
+    - 4.2.2.1/32
+    - 4.2.2.2/32
+    - 4.2.2.3/32
+    - 4.2.2.4/32
+    - 4.2.2.5/32
+    - 4.2.2.6/32
+    - 185.222.222.222/32
+    - 45.11.45.11/32
+    - 2a09::/128
+    - 84.200.69.80/32
+    - 84.200.70.40/32
+    - 89.233.43.71/32
+    - 2a01:3a0:53:53::/128
+    - 101.101.101.101/32
+    - 101.102.103.104/32
+    - 2001:de4::101/128
+    - 2001:de4::102/128
+    - 74.82.42.42/32
+    - 116.202.176.26/32
+    - 78.46.244.143/32
+    - 8.20.247.20/32
+    - 8.26.56.26/32
+    - 128.127.104.108/32
+    - 185.107.80.84/32
+    - 198.7.58.227/32
+    - 209.58.147.36/32
+    - 64.120.5.251/32
+    - 217.169.20.22/32
+    - 217.169.20.23/32
+    - 185.95.218.42/32
+    - 185.95.218.43/32
+    - 2a05:fc84::42/128
+    - 2a05:fc84::43/128
+    - 130.59.31.248/32
+    - 130.59.31.251/32
+    - 2001:620:0:ff::2/128
+    - 2001:620:0:ff::3/128
+    - 86.54.11.1/32
+    - 2a13:1001::86:54:11:1/128
+    - 86.54.11.100/32
+    - 2a13:1001::86:54:11:100/128
+    - 176.9.1.117/32
+    - 176.9.93.198/32
+    - 2a01:4f8:141:316d::117/128
+    - 2a01:4f8:151:34aa::198/128
+    - 185.150.99.255/32
+    - 5.1.66.255/32
+    - 2001:678:e68:f000::/128
+    - 2001:678:ed0:f000::/128
+    - 174.138.29.175/32
+    - 158.64.1.29/32
+    - 2001:a18:1::29/128
+    - 46.226.108.173/32
+    - 46.226.109.82/32
+    - 185.43.135.1/32
+    - 193.17.47.1/32
+    - 2001:148f:fffe::1/128
+    - 2001:148f:ffff::1/128
+    - 103.2.57.5/32
+    - 163.172.180.125/32
+    - 157.20.105.115/32
+    - 2606:fc40:4003:f::a/128
+    - 103.179.45.6/32
+    - 2001:4860:4860::64/128
+    - 2001:4860:4860::6464/128
+    - 2606:4700:4700::64/128
+    - 2606:4700:4700::6400/128
+    - 2606:4700:4700::1002/128
+    - 2606:4700:4700::1113/128
+    - 2606:4700:4700::1003/128
+    - 2620:119:35::35/128
+    - 2620:119:53::53/128
+    - 208.67.222.123/32
+    - 208.67.220.123/32
+    - 2620:fe::12/128
+    - 2620:fe::fe:12/128
+    - 76.76.2.0/24
+    - 76.76.10.0/24
+    - 2606:1a40::/48
+    - 2606:1a40:1::/48
+    - 86.54.11.201/32
+    - 2a13:1001::86:54:11:201/128
+    - 86.54.11.12/32
+    - 2a13:1001::86:54:11:12/128
+    - 86.54.11.212/32
+    - 2a13:1001::86:54:11:212/128
+    - 86.54.11.11/32
+    - 2a13:1001::86:54:11:11/128
+    - 86.54.11.211/32
+    - 2a13:1001::86:54:11:211/128
+    - 86.54.11.13/32
+    - 2a13:1001::86:54:11:13/128
+    - 86.54.11.213/32
+    - 2a13:1001::86:54:11:213/128
+    - 86.54.11.200/32
+    - 2a13:1001::86:54:11:200/128
+    - 2620:119:35::123/128
+    - 2620:119:53::123/128
+    - 208.67.222.2/32
+    - 208.67.220.2/32
+    - 2620:0:ccc::2/128
+    - 2620:0:ccd::2/128
+    - 2a11::/128
+    - 194.242.2.2/32
+    - 2a07:e340::2/128
+    - 194.242.2.3/32
+    - 2a07:e340::3/128
+    - 194.242.2.4/32
+    - 2a07:e340::4/128
+    - 194.242.2.5/32
+    - 2a07:e340::5/128
+    - 194.242.2.6/32
+    - 2a07:e340::6/128
+    - 194.242.2.9/32
+    - 2a07:e340::9/128
+    - 149.112.121.10/32
+    - 149.112.122.10/32
+    - 2620:10a:80bb::10/128
+    - 2620:10a:80bc::10/128
+    - 149.112.121.20/32
+    - 149.112.122.20/32
+    - 2620:10a:80bb::20/128
+    - 2620:10a:80bc::20/128
+    - 149.112.121.30/32
+    - 149.112.122.30/32
+    - 2620:10a:80bb::30/128
+    - 2620:10a:80bc::30/128
+    - 103.247.36.36/32
+    - 103.247.37.37/32
+    - 103.247.36.9/32
+    - 103.247.37.9/32
+    - 2402:5c40:5c40::3636/128
+    - 2402:5c40:5c41::3737/128
+    - 49.12.67.122/32
+    - 91.99.154.175/32
+    - 2a01:4f8:c013:29d::122/128
+    - 2a01:4f8:c010:8c35::175/128
+    - 49.12.223.2/32
+    - 49.12.43.208/32
+    - 2a01:4f8:c17:4fbc::2/128
+    - 2a01:4f8:c012:ed89::208/128
+    - 49.12.222.213/32
+    - 88.198.122.154/32
+    - 2a01:4f8:c17:2c61::213/128
+    - 2a01:4f8:c013:5ec0::154/128
+    - 138.199.149.249/32
+    - 78.47.71.194/32
+    - 2a01:4f8:c17:7aa5::249/128
+    - 2a01:4f8:c013:aae9::194/128
+    - 168.95.192.1/32
+    - 168.95.1.1/32
+    - 2001:b000:168::1/128
+    - 2001:b000:168::2/128
+    - 195.46.39.39/32
+    - 195.46.39.40/32
+    - 103.247.36.150/32
+    - 103.247.37.150/32
+  OpenAI_Voice_IP:
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/KevinChen222/rule-/main/chatgpt-voice/ChatGPTVoice.list
+    path: "./ruleset/stash-c/OpenAI_Voice_IP.txt"
+    interval: "${args.rule_interval}"
+  ZoomMeetings-IPv4:
+    behavior: ipcidr
+    format: text
+    url: https://assets.zoom.us/docs/ipranges/ZoomMeetings.txt
+    path: "./ruleset/ZoomMeetings.txt"
+    interval: "${args.rule_interval}"
+  ZoomMeetings-IPv6:
+    behavior: ipcidr
+    format: text
+    url: https://assets.zoom.us/docs/ipranges/ZoomMeetings-IPv6.txt
+    path: "./ruleset/ZoomMeetings-IPv6.txt"
+    interval: "${args.rule_interval}"
+  Telegram-CIDR:
+    behavior: ipcidr
+    format: text
+    url: https://core.telegram.org/resources/cidr.txt
+    path: "./ruleset/telegram-cidr.txt"
+    interval: "${args.rule_interval}"
+  GeoIPMRS-facebook:
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/facebook.mrs
+    path: "./ruleset/geoip/facebook.mrs"
+    interval: "${args.rule_interval}"
+  GeoIPMRS-twitter:
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geoip/twitter.mrs
+    path: "./ruleset/stash-c/GeoIPMRS-twitter.mrs"
+    interval: "${args.rule_interval}"
+  Google_IP:
+    behavior: ipcidr
+    format: mrs
+    url: https://cdn.jsdelivr.net/gh/hutufeng/rule.Clash@mrs/Google-ip.mrs
+    path: "./ruleset/stash-c/Google_IP.mrs"
+    interval: "${args.rule_interval}"
+  Apple_IP:
+    type: inline
+    behavior: ipcidr
+    payload:
+    - 17.0.0.0/8
+    - 2620:149:a44::/48
+    - 2403:300:a42::/48
+    - 2403:300:a51::/48
+    - 2a01:b740:a42::/48
+
+# 只有六个专用追踪后缀使用预匹配，所有其他规则按顺序处理。
 rules: #!replace
-- GEOIP,LAN,DIRECT,no-resolve
-- RULE-SET,001-Network-LAN-domain,Network-LAN
-- DOMAIN-REGEX,^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$,Network-LAN
-- RULE-SET,001-Network-LAN-ip0,Network-LAN,no-resolve
-- RULE-SET,GeoSiteMRS-category-httpdns-cn,Protection-HTTPDNS
-- DOMAIN,httpdns.calorietech.com,Protection-HTTPDNS
-- RULE-SET,002-Protection-HTTPDNS-ip0,Protection-HTTPDNS,no-resolve
-- RULE-SET,003-Protection-Hijacking-domain,Protection-Hijacking
-- DOMAIN-KEYWORD,gjfzpt,Protection-Hijacking,no-resolve
-- DOMAIN-KEYWORD,chanct,Protection-Hijacking,no-resolve
-- DOMAIN-KEYWORD,ifcert.cn,Protection-Hijacking,no-resolve
-- DOMAIN-KEYWORD,fzlm,Protection-Hijacking,no-resolve
-- DOMAIN-KEYWORD,fqzpt,Protection-Hijacking,no-resolve
-- RULE-SET,003-Protection-Hijacking-ip0,Protection-Hijacking,no-resolve
-- RULE-SET,004-REJECT-DROP-domain,REJECT-DROP,pre-matching
-- DOMAIN-KEYWORD,app-analytics,REJECT-DROP
-- DOMAIN-KEYWORD,analytics.,REJECT-DROP
-- DOMAIN-KEYWORD,pclog.,REJECT-DROP
-- DOMAIN-KEYWORD,applog.,REJECT-DROP
-- DOMAIN-KEYWORD,ioslog.,REJECT-DROP
-- DOMAIN-KEYWORD,pc-log.,REJECT-DROP
-- DOMAIN-KEYWORD,app-log.,REJECT-DROP
-- DOMAIN-KEYWORD,ios-log.,REJECT-DROP
-- DOMAIN-KEYWORD,guide-acs.taobao.com,REJECT-DROP
-- DOMAIN-KEYWORD,amdc.m.taobao.com,REJECT-DROP
+- RULE-SET,LocalNetworks,DIRECT,no-resolve
+- RULE-SET,GeoIPMRS-private,DIRECT,no-resolve
+- GEOSITE,private,DIRECT
+- RULE-SET,Lan_Supplement,DIRECT
+- AND,((NETWORK,udp),(DST-PORT,123)),DIRECT
+- DOMAIN,captive.apple.com,DIRECT
+- RULE-SET,Tracker_Domain,REJECT-DROP,pre-matching
+- RULE-SET,ChinaDNS_Domain,DIRECT
+- RULE-SET,GlobalDNS_Domain,Proxy
+
+# 应用分类取自 C 版桌面规则。手机的 Apple TV 流量由视频策略组处理。
 - RULE-SET,GeoSiteMRS-apple-tvplus,Video-AppleTV
-- DOMAIN,tv.g.apple.com,Video-AppleTV
-- DOMAIN,linear.tv.apple.com,Video-AppleTV
-- DOMAIN,ocvideo.apple.com,Video-AppleTV
-- DOMAIN,hls-svod.itunes.apple.com,Video-AppleTV
-- DOMAIN-SUFFIX,itunes.g.aaplimg.com,Video-AppleTV
-- RULE-SET,006-DNS-China-domain,DNS-China
-- RULE-SET,007-DNS-Global-domain,DNS-Global
-- RULE-SET,008-DNS-China-ip0,DNS-China,no-resolve
-- RULE-SET,009-DNS-Global-ip0,DNS-Global,no-resolve
-- AND,((NETWORK,udp),(DST-PORT,123),(NOT,((GEOIP,CN)))),NTP-Global
-- AND,((NETWORK,udp),(DST-PORT,123),(GEOIP,CN)),NTP-China
-# 会议和测速优先匹配，避免国内通用规则或 Netflix 接管测速。
+- RULE-SET,AppleTV_Supplement,Video-AppleTV
+- DOMAIN,gspe1-ssl.ls.apple.com,AI-AppleAI
+- RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI
+- OR,((RULE-SET,AppleAI_Supplement),(AND,((OR,((AND,((RULE-SET,AppleIntelligence-Extra),(RULE-SET,AppleIntelligence-Extra-CDN))),(AND,((RULE-SET,AppleIntelligence-Extra),(DOMAIN,cp4.cloudflare.com))),(AND,((RULE-SET,AppleIntelligence-Extra-CDN),(DOMAIN,cp4.cloudflare.com))))),(DOMAIN-REGEX,^(cp[0-9]+\.cloudflare\.com|apple-relay\.[a-z0-9.-]+)$)))),AI-AppleAI
+- DOMAIN,api.smoot.apple.cn,AI-AppleAI
+- RULE-SET,AppleNews_Domain,News-Apple
 - RULE-SET,GeoSiteMRS-zoom,Meeting-Zoom
-- RULE-SET,ZoomMeetings-IPv4,Meeting-Zoom,no-resolve
-- RULE-SET,ZoomMeetings-IPv6,Meeting-Zoom,no-resolve
-- RULE-SET,GeoSiteMRS-category-speedtest,Speedtest
-- DOMAIN-REGEX,^speed\.(coe|open)\.ad\.[a-z]{2,6}\.prod\.hosts\.ooklaserver\.net$,Speedtest
-- DOMAIN-SUFFIX,oca.nflxvideo.net,Speedtest
-# GitHub 头像的专用域名先于国内云服务通用规则。
-- DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub
-# 国内服务与设备
-- RULE-SET,GeositeCN_Domain,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*awsdns\-cn\-[^.][^.]\.biz$,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*awsdns\-cn\-[^.][^.]\.com$,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*awsdns\-cn\-[^.][^.]\.net$,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*awsdns\-cn\-[^.][^.]\.top$,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*[^.]*\-aweme\-[^.]*\.[^.]*\.[^.]*$,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*[^.]*\-aweme\-[^.]*\.[^.]*\.[^.]*\.[^.]*$,Country-China
-- DOMAIN-REGEX,^(?:[^.]+\.)*[^.]*\-aweme\-[^.]*\.[^.]*\.[^.]*\.[^.]*\.[^.]*$,Country-China
-- RULE-SET,GeoSiteMRS-cloudflare-cn,Country-China
-- RULE-SET,GeoSiteMRS-amazon@cn,Country-China
-- DOMAIN-REGEX,.+\.awsdns-cn-[0-9][0-9]\.(biz|com|net|top)$,Country-China
-- DOMAIN-REGEX,.+\.awsdns-cn-[0-9][a-e0-9]\.cn$,Country-China
+- OR,((RULE-SET,Zoom_Supplement),(RULE-SET,Zoom-Extra)),Meeting-Zoom
+- OR,((AND,((OR,((RULE-SET,GeoSiteMRS-category-speedtest),(DOMAIN-REGEX,^speed\.(coe|open)\.ad\.[a-z][a-z][a-z]?[a-z]?[a-z]?[a-z]?\.prod\.hosts\.ooklaserver\.net$))),(NOT,((OR,((OR,((DOMAIN,de-lg.h2.nexus),(DOMAIN,pl-lg.h2.nexus))),(OR,((DOMAIN,hoyalclub.synology.me),(DOMAIN,wrlcc.synology.me))))))))),(DOMAIN,mensura.cdn-apple.com),(AND,((OR,((OR,((DOMAIN,de-lg.h2.nexus),(DOMAIN,pl-lg.h2.nexus))),(AND,((OR,((DOMAIN,hoyalclub.synology.me),(DOMAIN,wrlcc.synology.me))),(NETWORK,tcp),(DST-PORT,8080))))),(RULE-SET,Sukka-Speedtest)))),Speedtest
 - RULE-SET,GeoSiteMRS-synology,NAS-Synology
-- RULE-SET,014-NAS-Synology-domain,NAS-Synology
-- DOMAIN-KEYWORD,synology,NAS-Synology
-- RULE-SET,015-Home-Aqara-domain,Home-Aqara
-- DOMAIN-KEYWORD,aqara-camera-usa.,Home-Aqara
-- DOMAIN-KEYWORD,aqara-camera-ru.,Home-Aqara
-- DOMAIN-KEYWORD,aqara-camera-kr.,Home-Aqara
-- DOMAIN-KEYWORD,aqara-camera-ger.,Home-Aqara
-- DOMAIN-KEYWORD,aqara-camera-au.,Home-Aqara
-- DOMAIN-KEYWORD,aqara-camera-sg.,Home-Aqara
-- RULE-SET,015-Home-Aqara-ip0,Home-Aqara
-# 微软共享登录、遥测和配置在 OneDrive 之前匹配。
-- DOMAIN,login.live.com,Apps-Microsoft
-- DOMAIN,logincdn.msauth.net,Apps-Microsoft
-- DOMAIN,login.microsoftonline.com,Apps-Microsoft
-- DOMAIN-SUFFIX,events.data.microsoft.com,Apps-Microsoft
-- DOMAIN-SUFFIX,ecs.office.com,Apps-Microsoft
+- RULE-SET,Aqara_Supplement,Home-Aqara
+- DOMAIN-REGEX,^aqara-camera-(usa|ru|kr|ger|au|sg|cn)\.s3([.-][a-z0-9-]+)?\.amazonaws\.com$,Home-Aqara
+- RULE-SET,Microsoft_Shared,Apps-Microsoft
 - RULE-SET,GeoSiteMRS-onedrive,Drive-OneDrive
-- DOMAIN-KEYWORD,1drv,Drive-OneDrive
-- DOMAIN-KEYWORD,onedrive,Drive-OneDrive
-- DOMAIN-KEYWORD,skydrive,Drive-OneDrive
-# Reddit 规则集中的上传子域位于 dropbox.com 下，普通 Dropbox 服务仍走网盘组。
-- DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,Social-Reddit
+- RULE-SET,OneDrive_Supplement,Drive-OneDrive
 - RULE-SET,GeoSiteMRS-dropbox,Drive-Dropbox
-- DOMAIN-SUFFIX,dropbox.zendesk.com,Drive-Dropbox
-- DOMAIN-SUFFIX,paper-attachments.s3.amazonaws.com,Drive-Dropbox
-- RULE-SET,GeoSiteMRS-mega,Drive-MEGA
-- RULE-SET,018-Drive-MEGA-ip0,Drive-MEGA
-- RULE-SET,GeoSiteMRS-imgur,Drive-Imgur
-- RULE-SET,GeoSiteMRS-internet-archive,Drive-InternetArchive
-- RULE-SET,020-Drive-InternetArchive-ip0,Drive-InternetArchive,no-resolve
+- DOMAIN,dropbox-api.arkoselabs.com,Drive-Dropbox
 - RULE-SET,GeoSiteMRS-paypal,Finance-PayPal
-- DOMAIN-KEYWORD,paypal,Finance-PayPal
+- DOMAIN-SUFFIX,paypal-mktg.com,Finance-PayPal
+- OR,((DOMAIN,paypal.cn),(DOMAIN,www.paypal.cn),(DOMAIN,objects.paypal.cn)),Finance-PayPal
 - RULE-SET,GeoSiteMRS-wise,Finance-Wise
-- DOMAIN-KEYWORD,transferwise,Finance-Wise
 - RULE-SET,GeoSiteMRS-binance,Crypto-Binance
-- RULE-SET,025-Crypto-Binance-domain,Crypto-Binance
 - RULE-SET,GeoSiteMRS-okx,Crypto-OKX
-- DOMAIN-SUFFIX,ws-eu.pusher.com,Finance-Monzo
-- DOMAIN-KEYWORD,monzo,Finance-Monzo
-- DOMAIN-KEYWORD,revolut,Finance-Revolut
 - RULE-SET,GeoSiteMRS-ebay,Shopping-eBay
-- RULE-SET,030-Shopping-eBay-domain,Shopping-eBay
-- RULE-SET,GeoSiteMRS-patreon,Shopping-Patreon
-# 移动端保留三个游戏平台。
+- DOMAIN-SUFFIX,ebaydesc.com,Shopping-eBay
+- DOMAIN-SUFFIX,ebayadservices.com,Shopping-eBay
 - RULE-SET,GeoSiteMRS-playstation,Game-PlayStation
+- RULE-SET,PlayStation_Supplement,Game-PlayStation
 - RULE-SET,GeoSiteMRS-nintendo,Game-Nintendo
-- DOMAIN-SUFFIX,nintendo.com.au,Game-Nintendo
-- DOMAIN-SUFFIX,nintendo.jp,Game-Nintendo
-- DOMAIN-SUFFIX,nintendowifi.net,Game-Nintendo
-- IP-CIDR,35.192.0.0/12,Game-Nintendo
+- RULE-SET,Nintendo_Supplement,Game-Nintendo
 - RULE-SET,GeoSiteMRS-steam,Game-Steam
-- RULE-SET,035-Game-Steam-domain,Game-Steam
-- DOMAIN-KEYWORD,steambroadcast,Game-Steam
-- DOMAIN-KEYWORD,steamstore,Game-Steam
-- DOMAIN-KEYWORD,steamuserimages,Game-Steam
-- RULE-SET,035-Game-Steam-ip0,Game-Steam
-- DOMAIN-SUFFIX,steamserver.net,Game-Steam
-# 视频、短视频与音频。MRS 未包含的域名正则单独保留。
-- RULE-SET,GeoSiteMRS-netflix,Video-Netflix
-- DOMAIN-REGEX,(^|\.)apiproxy-device-prod-nlb-.+\.amazonaws\.com$,Video-Netflix
-- DOMAIN-REGEX,(^|\.)apiproxy-website-nlb-prod-.+\.amazonaws\.com$,Video-Netflix
-- DOMAIN-REGEX,(^|\.)dualstack\.apiproxy-.+\.amazonaws\.com$,Video-Netflix
-- DOMAIN-REGEX,(^|\.)dualstack\.ichnaea-web-.+\.amazonaws\.com$,Video-Netflix
-- DOMAIN,e13252.dscg.akamaiedge.net,Video-Netflix
-- DOMAIN,h-netflix.online-metrix.net,Video-Netflix
-- DOMAIN-SUFFIX,netflix.com.au,Video-Netflix
-- DOMAIN-SUFFIX,netflixstudios.com,Video-Netflix
-- RULE-SET,GeoSiteMRS-disney,Video-DisneyPlus
+- OR,((RULE-SET,GeoSiteMRS-netflix),(DOMAIN-REGEX,(^|\.)apiproxy-device-prod-nlb-.+\.amazonaws\.com$),(DOMAIN-REGEX,(^|\.)apiproxy-website-nlb-prod-.+\.amazonaws\.com$),(DOMAIN-REGEX,(^|\.)dualstack\.apiproxy-.+\.amazonaws\.com$),(DOMAIN-REGEX,(^|\.)dualstack\.ichnaea-web-.+\.amazonaws\.com$)),Video-Netflix
+- AND,((OR,((AND,((RULE-SET,Netflix_Supplement),(RULE-SET,Netflix_Supplement-CDN))),(AND,((RULE-SET,Netflix_Supplement),(OR,((DOMAIN,h-netflix.online-metrix.net),(DOMAIN-SUFFIX,netflix.com.au),(DOMAIN-SUFFIX,netflixstudios.com))))),(AND,((RULE-SET,Netflix_Supplement-CDN),(OR,((DOMAIN,h-netflix.online-metrix.net),(DOMAIN-SUFFIX,netflix.com.au),(DOMAIN-SUFFIX,netflixstudios.com))))))),(DOMAIN-REGEX,(^|\.)[a-z0-9-]*(netflix|nflx)[a-z0-9-]*\.(com\.au|com|net|org|[a-z][a-z]|online-metrix\.net)$)),Video-Netflix
+- OR,((RULE-SET,Disney_Streaming),(RULE-SET,GeoSiteMRS-starplus),(AND,((RULE-SET,GeoSiteMRS-hulu),(DOMAIN-REGEX,(^|\.)hulu\.[a-z][a-z][a-z]?$))),(AND,((RULE-SET,Hotstar-Media),(NOT,((DOMAIN-REGEX,^.+\.hsprepack\.akamaized\.net$)))))),Video-DisneyPlus
 - DOMAIN-REGEX,^hses[1-7]?\.akamaized\.net$,Video-DisneyPlus
-- DOMAIN-SUFFIX,dlp-media.com,Video-DisneyPlus
-- DOMAIN-SUFFIX,dssedge.com,Video-DisneyPlus
-- DOMAIN,disney.my.sentry.io,Video-DisneyPlus
-# 商城和通用图片先交给 Amazon，Prime Video 只接管视频服务。
 - DOMAIN,www.amazon.com,Apps-Amazon
 - DOMAIN-SUFFIX,media-amazon.com,Apps-Amazon
 - DOMAIN-SUFFIX,ssl-images-amazon.com,Apps-Amazon
 - RULE-SET,GeoSiteMRS-primevideo,Video-PrimeVideo
-- DOMAIN,atv-ps.amazon.com,Video-PrimeVideo
+- OR,((DOMAIN,atv-ps.amazon.com),(DOMAIN,atv-ps-eu.amazon.com),(DOMAIN,atv-ps-eu.amazon.co.uk),(DOMAIN,atv-ps-eu.amazon.de),(DOMAIN,atv-ps-fe.amazon.com),(DOMAIN,atv-ps-fe.amazon.co.jp)),Video-PrimeVideo
 - DOMAIN,avodmp4s3ww-a.akamaihd.net,Video-PrimeVideo
 - DOMAIN-SUFFIX,aiv-delivery.net,Video-PrimeVideo
 - RULE-SET,GeoSiteMRS-hbo,Video-HBO
-- DOMAIN,bcbolthboa-a.akamaihd.net,Video-HBO
-- DOMAIN,hboasialive.akamaized.net,Video-HBO
-- DOMAIN,hbogoprod-vod.akamaized.net,Video-HBO
-- DOMAIN,hbogeo.cust.footprint.net,Video-HBO
-- DOMAIN,hbolb.onwardsmg.com,Video-HBO
-- DOMAIN,hbounify-prod.evergent.com,Video-HBO
-- DOMAIN-WILDCARD,hboasia*-i.akamaihd.net,Video-HBO
-- RULE-SET,GeoSiteMRS-fox,Video-FOX
-- RULE-SET,045-Video-FOX-domain,Video-FOX
+- AND,((RULE-SET,HBO_Supplement),(DOMAIN-REGEX,^[a-z0-9-]*hbo[a-z0-9-]*\.(akamaihd|akamaized)\.net$)),Video-HBO
+- DOMAIN-REGEX,^hboasia[a-z0-9-]*-i\.akamaihd\.net$,Video-HBO
+- AND,((RULE-SET,GeoSiteMRS-fox),(NOT,((RULE-SET,FOX_Nonmedia)))),Video-FOX
+- OR,((RULE-SET,FOX_Supplement),(AND,((OR,((AND,((RULE-SET,FOX-Media),(RULE-SET,FOX-Media-CDN))),(AND,((RULE-SET,FOX-Media),(OR,((DOMAIN,cdn-fox-networks-group-green.akamaized.net),(DOMAIN,foxsports01-i.akamaihd.net),(DOMAIN,foxsports02-i.akamaihd.net),(DOMAIN,foxsports03-i.akamaihd.net),(DOMAIN,staticasiafox.akamaized.net))))),(AND,((RULE-SET,FOX-Media-CDN),(OR,((DOMAIN,cdn-fox-networks-group-green.akamaized.net),(DOMAIN,foxsports01-i.akamaihd.net),(DOMAIN,foxsports02-i.akamaihd.net),(DOMAIN,foxsports03-i.akamaihd.net),(DOMAIN,staticasiafox.akamaized.net))))))),(DOMAIN-REGEX,^[a-z0-9-]*fox[a-z0-9-]*\.(akamaihd|akamaized)\.net$)))),Video-FOX
 - RULE-SET,GeoSiteMRS-pornhub,Video-Adult
-- RULE-SET,046-Video-Adult-domain,Video-Adult
-- DOMAIN-REGEX,^(?:[^.]+\.)*[^.]*\-missav\.recombee\.com$,Video-Adult
-- DOMAIN-REGEX,^(?:[^.]+\.)*[^.]*hls\.saawsedge\.com$,Video-Adult
-- RULE-SET,GeoSiteMRS-instagram,ShortVideo-Instagram
-- DOMAIN-SUFFIX,instagr.am,ShortVideo-Instagram
-- DOMAIN-KEYWORD,instagram,ShortVideo-Instagram
-- RULE-SET,GeoSiteMRS-twitch,Live-Twitch
-- DOMAIN-SUFFIX,twitch-ext.rootonline.de,Live-Twitch
-- DOMAIN-KEYWORD,ttvnw,Live-Twitch
-- RULE-SET,049-Live-Twitch-ip0,Live-Twitch
+- RULE-SET,GeoSiteMRS-missav,Video-Adult
+- DOMAIN-SUFFIX,e-hentai.org,Video-Adult
+- RULE-SET,Adult_Supplement,Video-Adult
+- AND,((RULE-SET,GeoSiteMRS-twitch),(NOT,((DOMAIN-SUFFIX,live-video.net)))),Live-Twitch
+- RULE-SET,Twitch_Supplement,Live-Twitch
 - RULE-SET,GeoSiteMRS-spotify,Audio-Spotify
-- DOMAIN-SUFFIX,spotilocal.com,Audio-Spotify
-- DOMAIN-KEYWORD,spotify,Audio-Spotify
-- RULE-SET,050-Audio-Spotify-ip0,Audio-Spotify
-# Instagram 独立分流。Meta AI 和 WhatsApp 优先于 Facebook 共享网段。
+- OR,((RULE-SET,Spotify_Supplement),(AND,((OR,((AND,((RULE-SET,Spotify-Extra),(RULE-SET,Spotify-Extra-CDN))),(AND,((RULE-SET,Spotify-Extra),(OR,((DOMAIN-SUFFIX,spotifynewsroom.jp),(DOMAIN-SUFFIX,spotilocal.com))))),(AND,((RULE-SET,Spotify-Extra-CDN),(OR,((DOMAIN-SUFFIX,spotifynewsroom.jp),(DOMAIN-SUFFIX,spotilocal.com))))))),(DOMAIN-REGEX,(^|\.)spoti[a-z0-9-]+\.(com|net|org|[a-z][a-z])$)))),Audio-Spotify
 - RULE-SET,GeoSiteMRS-meta-ai,AI-GlobalAI
 - RULE-SET,GeoSiteMRS-whatsapp,Social-WhatsApp
 - DOMAIN-SUFFIX,whatsapp.biz,Social-WhatsApp
+- DOMAIN-SUFFIX,wl.co,Social-WhatsApp
 - RULE-SET,GeoSiteMRS-facebook,Social-Facebook
+- RULE-SET,GeoSiteMRS-instagram,Social-Facebook
 - RULE-SET,GeoSiteMRS-messenger,Social-Facebook
-- DOMAIN-SUFFIX,meta.com,Social-Facebook
-- RULE-SET,GeoIPMRS-facebook,Social-Facebook,no-resolve
+- OR,((RULE-SET,Meta_Supplement),(AND,((RULE-SET,Instagram-Extra),(DOMAIN-REGEX,(^|\.)(instagr|[a-z0-9-]*instagram[a-z0-9-]*)\.(com|net|org|[a-z][a-z])$)))),Social-Facebook
 - RULE-SET,GeoSiteMRS-reddit,Social-Reddit
 - DOMAIN-SUFFIX,reddituploads.com,Social-Reddit
-- DOMAIN-SUFFIX,reddituploads.com.cdn-cf.behance.net,Social-Reddit
 - RULE-SET,GeoSiteMRS-telegram,Social-Telegram
-- RULE-SET,Telegram-CIDR,Social-Telegram,no-resolve
-- DOMAIN-SUFFIX,telegramdownload.com,Social-Telegram
 - DOMAIN-SUFFIX,legra.ph,Social-Telegram
 - DOMAIN-SUFFIX,stel.com,Social-Telegram
 - DOMAIN,api.swiftgram.app,Social-Telegram
 - RULE-SET,GeoSiteMRS-line,Social-LINE
-- DOMAIN-SUFFIX,naver.jp,Social-LINE
-- RULE-SET,055-Social-LINE-ip0,Social-LINE
 - RULE-SET,GeoSiteMRS-discord,Social-Discord
-- DOMAIN-SUFFIX,discord-attachments-uploads-prd.storage.googleapis.com,Social-Discord
-- DOMAIN-SUFFIX,discordapp.page.link,Social-Discord
-- DOMAIN-SUFFIX,hammerandchisel.ssl.zendesk.com,Social-Discord
 - RULE-SET,GeoSiteMRS-linkedin,Social-LinkedIn
-- RULE-SET,GeoSiteMRS-clubhouse,Social-Clubhouse
-- RULE-SET,058-Social-Clubhouse-domain,Social-Clubhouse
-- RULE-SET,058-Social-Clubhouse-ip0,Social-Clubhouse
-- RULE-SET,GeoSiteMRS-signal,Social-Signal
+- DOMAIN-SUFFIX,linkedinmobileapp.com,Social-LinkedIn
 - RULE-SET,GeoSiteMRS-wikimedia,News-Wikipedia
-# AI 专属域名优先。iOS 不按进程分流，共用支付、验证和客服域名保持通用分流。
-- RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI
-- DOMAIN-SUFFIX,smoot.apple.com,AI-AppleAI
-- DOMAIN,cp4.cloudflare.com,AI-AppleAI
-- DOMAIN,guzzoni.apple.com,AI-AppleAI
-- RULE-SET,GeoSiteMRS-openai,AI-OpenAI
-- DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$,AI-OpenAI
-- DOMAIN,chat.openai.com.cdn.cloudflare.net,AI-OpenAI
+- DOMAIN-SUFFIX,wikipedia.com,News-Wikipedia
+- AND,((OR,((RULE-SET,GeoSiteMRS-openai),(DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$))),(NOT,((RULE-SET,OpenAI_Shared)))),AI-OpenAI
 - DOMAIN,openai-api.arkoselabs.com,AI-OpenAI
 - RULE-SET,GeoSiteMRS-xai,AI-Grok
-- DOMAIN-SUFFIX,xai.chronosphere.io,AI-Grok
 - RULE-SET,GeoSiteMRS-twitter,Social-Twitter
-- DOMAIN-SUFFIX,twimg.co,Social-Twitter
-- DOMAIN-SUFFIX,twimg.org,Social-Twitter
-- DOMAIN-KEYWORD,twitter,Social-Twitter
-- RULE-SET,064-Social-Twitter-ip0,Social-Twitter
-- RULE-SET,GeoSiteMRS-anthropic,AI-Claude
+- AND,((RULE-SET,GeoSiteMRS-anthropic),(NOT,((RULE-SET,Claude_Shared)))),AI-Claude
 - RULE-SET,GeoSiteMRS-google-deepmind,AI-Gemini
-# 先区分两种 Copilot，再匹配通用 AI、GitHub 和 Bing 服务。
 - RULE-SET,GeoSiteMRS-github-copilot,AI-GitHubCopilot
-- DOMAIN,origin-tracker.githubusercontent.com,AI-GitHubCopilot
-- DOMAIN,copilot-reports.github.com,AI-GitHubCopilot
-- DOMAIN-WILDCARD,copilot-reports-*.b01.azurefd.net,AI-GitHubCopilot
-- DOMAIN,production-copilot-host.webpubsub.azure.com,AI-GitHubCopilot
-- DOMAIN-WILDCARD,production-copilot-host-*.webpubsub.azure.com,AI-GitHubCopilot
-# 微软 Copilot 取 Bing 和海外 AI 域名的交集，另补 Sydney 和 Designer。
-- AND,((RULE-SET,GeoSiteMRS-bing),(RULE-SET,GeoSiteMRS-category-ai-!cn)),AI-Copilot
-- DOMAIN,sydney.bing.com,AI-Copilot
-- DOMAIN-SUFFIX,designer.microsoft.com,AI-Copilot
-- DOMAIN-SUFFIX,designerapp.osi.office.net,AI-Copilot
-- DOMAIN-SUFFIX,designerapp.officeapps.live.com,AI-Copilot
-- RULE-SET,GeoSiteMRS-category-ai-!cn,AI-GlobalAI
-# TikTok 的补充规则包含 Trae 和 MarsCode，因此排在 AI 分类之后。
-- RULE-SET,047-ShortVideo-TikTok-domain,ShortVideo-TikTok
-- DOMAIN-KEYWORD,musical.ly,ShortVideo-TikTok
-- DOMAIN-KEYWORD,tiktok,ShortVideo-TikTok
+- OR,((RULE-SET,GitHubCopilot_Supplement),(AND,((DOMAIN-REGEX,^([a-z0-9-]*copilot[a-z0-9-]*|origin-tracker)\.(github\.com|githubusercontent\.com|webpubsub\.azure\.com)$),(OR,((AND,((RULE-SET,GitHubCopilot-Extra),(RULE-SET,GitHubCopilot-Extra-CDN))),(AND,((RULE-SET,GitHubCopilot-Extra),(OR,((DOMAIN,origin-tracker.githubusercontent.com),(DOMAIN,copilot-reports.github.com),(DOMAIN,production-copilot-host.webpubsub.azure.com))))),(AND,((RULE-SET,GitHubCopilot-Extra-CDN),(OR,((DOMAIN,origin-tracker.githubusercontent.com),(DOMAIN,copilot-reports.github.com),(DOMAIN,production-copilot-host.webpubsub.azure.com)))))))))),AI-GitHubCopilot
+- DOMAIN-REGEX,^copilot-reports-[a-z0-9-]+\.b01\.azurefd\.net$,AI-GitHubCopilot
+- DOMAIN-REGEX,^production-copilot-host-[a-z0-9-]+\.webpubsub\.azure\.com$,AI-GitHubCopilot
+- DOMAIN-REGEX,^copilot-proxy\.[a-z0-9-]+\.ghe\.com$,AI-GitHubCopilot
+- RULE-SET,Copilot_Domain,AI-Copilot
+- RULE-SET,GlobalAI_Supplement,AI-GlobalAI
+- AND,((OR,((RULE-SET,GeoSiteMRS-category-ai-!cn),(DOMAIN-REGEX,^chatgpt-async-webps-prod-\S+-\d+\.webpubsub\.azure\.com$))),(NOT,((OR,((RULE-SET,OpenAI_Shared),(RULE-SET,Claude_Shared),(DOMAIN-SUFFIX,lovable.app),(DOMAIN-SUFFIX,lovableproject.com)))))),AI-GlobalAI
+- DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub
 - RULE-SET,GeoSiteMRS-github,Tool-GitHub
-- DOMAIN,github-atom-io-herokuapp-com.freetls.fastly.net,Tool-GitHub
-- DOMAIN,github-cloud.s3.amazonaws.com,Tool-GitHub
 - RULE-SET,GeoSiteMRS-bing,Tool-BingEdge
-- DOMAIN,edge.activity.windows.com,Tool-BingEdge
-- DOMAIN,edge.microsoft.com,Tool-BingEdge
-- DOMAIN,iecvlist.microsoft.com,Tool-BingEdge
-- DOMAIN,msedge.api.cdp.microsoft.com,Tool-BingEdge
-# 网盘和影音专属域名在通用 Google 服务之前匹配。
-- DOMAIN-SUFFIX,docs.google.com,Drive-GoogleDrive
-- DOMAIN-SUFFIX,drive.google.com,Drive-GoogleDrive
-- DOMAIN-SUFFIX,googledrive.com,Drive-GoogleDrive
-- DOMAIN,drive.googleapis.com,Drive-GoogleDrive
-- DOMAIN,drive.usercontent.google.com,Drive-GoogleDrive
-- DOMAIN,drive.googleusercontent.com,Drive-GoogleDrive
-- DOMAIN,drive-thirdparty.googleusercontent.com,Drive-GoogleDrive
-- DOMAIN,music.youtube.com,Audio-YouTubeMusic
-- RULE-SET,GeoSiteMRS-youtube,Video-YouTube
-- DOMAIN-SUFFIX,gvt1.com,Video-YouTube
-- DOMAIN-SUFFIX,gvt2.com,Video-YouTube
-- DOMAIN-SUFFIX,video.google.com,Video-YouTube
-- DOMAIN-KEYWORD,youtube,Video-YouTube
-- RULE-SET,077-Video-YouTube-ip0,Video-YouTube
-- RULE-SET,GeoSiteMRS-google,Apps-Google
-- RULE-SET,079-Apps-Google-domain,Apps-Google
-- DOMAIN-REGEX,^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.xn--ngstr-lra8j\.com$,Apps-Google
-- DOMAIN-REGEX,^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.googlevideo\.com$,Apps-Google
-- DOMAIN-KEYWORD,appspot,Apps-Google
-- DOMAIN-KEYWORD,blogspot,Apps-Google
-- DOMAIN-KEYWORD,gmail,Apps-Google
-- DOMAIN-KEYWORD,google,Apps-Google
-- DOMAIN-KEYWORD,recaptcha,Apps-Google
-- RULE-SET,079-Apps-Google-ip0,Apps-Google
-- RULE-SET,GeoSiteMRS-amazon,Apps-Amazon
-- DOMAIN-REGEX,.+\.awsdns-[0-9][0-9]\.(co\.uk|com|net|org)$,Apps-Amazon
-- DOMAIN-SUFFIX,awscloud.com,Apps-Amazon
-# 先匹配微软专属 CDN，避免命中 Apple 补充规则中的 edgesuite.net。
-- DOMAIN-SUFFIX,microsoft.com.edgesuite.net,Apps-Microsoft
-- RULE-SET,081-Apps-Apple-domain,Apps-Apple
-- IP-CIDR,17.0.0.0/8,Apps-Apple
-- RULE-SET,GeoSiteMRS-microsoft,Apps-Microsoft
-- DOMAIN-SUFFIX,cloud.microsoft,Apps-Microsoft
-- DOMAIN-SUFFIX,lync.com,Apps-Microsoft
-- DOMAIN-SUFFIX,microsoftonline-p.net,Apps-Microsoft
-- DOMAIN-SUFFIX,onmicrosoft.com,Apps-Microsoft
-- DOMAIN-SUFFIX,microsoftusercontent.com,Apps-Microsoft
-- DOMAIN-SUFFIX,msauthimages.net,Apps-Microsoft
-- DOMAIN-SUFFIX,phonefactor.net,Apps-Microsoft
-- DOMAIN-SUFFIX,msftidentity.com,Apps-Microsoft
-- DOMAIN-SUFFIX,microsoft-com.akamaized.net,Apps-Microsoft
-- DOMAIN-SUFFIX,msn-com.akamaized.net,Apps-Microsoft
+- OR,((RULE-SET,Edge_Supplement),(AND,((OR,((AND,((RULE-SET,Edge-Extra),(RULE-SET,Edge-Extra-CDN))),(AND,((RULE-SET,Edge-Extra),(OR,((DOMAIN,edge.activity.windows.com),(DOMAIN,iecvlist.microsoft.com),(DOMAIN,msedge.api.cdp.microsoft.com))))),(AND,((RULE-SET,Edge-Extra-CDN),(OR,((DOMAIN,edge.activity.windows.com),(DOMAIN,iecvlist.microsoft.com),(DOMAIN,msedge.api.cdp.microsoft.com))))))),(DOMAIN-REGEX,^(edge|edge[a-z0-9-]+|iecvlist|msedge[a-z0-9-]*)(\.[a-z0-9-]+)*\.(microsoft|windows)\.com$)))),Tool-BingEdge
+- RULE-SET,GoogleDrive_Domain,Apps-Google
+- DOMAIN-REGEX,^yt[0-9]+\.ggpht\.(com|cn)$,Video-YouTube
+- AND,((RULE-SET,GeoSiteMRS-youtube),(NOT,((OR,((DOMAIN-SUFFIX,ggpht.com),(DOMAIN-SUFFIX,ggpht.cn)))))),Video-YouTube
+- DOMAIN,video.google.com,Video-YouTube
+- OR,((DOMAIN,apple.com.cn),(DOMAIN,www.apple.com.cn),(DOMAIN,apple.cn),(DOMAIN,www.apple.cn),(DOMAIN,store.apple.com.cn)),Apps-Apple
+- DOMAIN-SUFFIX,icloud.com.cn,Apps-Apple
+- AND,((DOMAIN-SUFFIX,icloud-content.com.cn),(NOT,((DOMAIN,icloud-content.com.cn)))),Apps-Apple
+- AND,((DOMAIN-SUFFIX,auth.microsoft.cn),(NOT,((DOMAIN,auth.microsoft.cn)))),Apps-Microsoft
+- AND,((DOMAIN-SUFFIX,partner.microsoftonline-m-i.net.cn),(NOT,((DOMAIN,partner.microsoftonline-m-i.net.cn)))),Apps-Microsoft
+- AND,((DOMAIN-SUFFIX,partner.microsoftonline-m.net.cn),(NOT,((DOMAIN,partner.microsoftonline-m.net.cn)))),Apps-Microsoft
+- OR,((OR,((RULE-SET,GeoSiteMRS-google),(DOMAIN-REGEX,^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.xn--ngstr-lra8j\.com$),(DOMAIN-REGEX,^r+[0-9]+(---|\.)sn-(2x3|ni5|j5o)\w{5}\.googlevideo\.com$))),(OR,((RULE-SET,Google_Supplement),(AND,((RULE-SET,Google-Regional),(NOT,((OR,((DOMAIN-SUFFIX,gtm.oasisfeng.com),(DOMAIN-SUFFIX,www.destinationurl.com),(DOMAIN-SUFFIX,www.pxcc.com)))))))))),Apps-Google
+- AND,((OR,((RULE-SET,Apple_Domain),(RULE-SET,GeoSiteMRS-apple-podcasts),(AND,((RULE-SET,GeoSiteMRS-apple-music),(DOMAIN-REGEX,(^|\.)(applemusic[a-z0-9-]*|musickit)\.(com|net)$))),(AND,((RULE-SET,Apple-Regional),(DOMAIN-REGEX,(^|\.)(apple|icloud|itunes|applemusic)\.((co|com|net)\.)?[a-z][a-z]$),(NOT,((OR,((DOMAIN-SUFFIX,cn),(DOMAIN-SUFFIX,apple.tw),(DOMAIN-SUFFIX,applemusic.co))))))))),(NOT,((AND,((NOT,((AND,((OR,((RULE-SET,Sukka-Speedtest),(RULE-SET,Sukka-Download))),(NOT,((OR,((RULE-SET,OpenAI_Shared),(RULE-SET,Claude_Shared),(RULE-SET,FOX_Nonmedia),(DOMAIN-SUFFIX,lovable.app),(DOMAIN-SUFFIX,lovableproject.com))))))))),(OR,((RULE-SET,GeoSiteMRS-tld-cn),(RULE-SET,China_Supplement),(OR,((RULE-SET,GeoSiteMRS-amazon@cn),(DOMAIN-REGEX,.+\.awsdns-cn-[0-9][0-9]\.(biz|com|net|top)$),(DOMAIN-REGEX,.+\.awsdns-cn-[0-9][a-e0-9]\.cn$)))))))))),Apps-Apple
+- OR,((OR,((RULE-SET,GeoSiteMRS-amazon),(DOMAIN-REGEX,.+\.awsdns-[0-9][0-9]\.(co\.uk|com|net|org)$),(DOMAIN-REGEX,.+\.awsdns-cn-[0-9][0-9]\.(biz|com|net|top)$),(DOMAIN-REGEX,.+\.awsdns-cn-[0-9][a-e0-9]\.cn$))),(OR,((DOMAIN-SUFFIX,awscloud.com),(DOMAIN-SUFFIX,live-video.net)))),Apps-Amazon
+- OR,((RULE-SET,GeoSiteMRS-microsoft),(RULE-SET,Microsoft_Supplement)),Apps-Microsoft
+- AND,((NOT,((AND,((OR,((RULE-SET,Sukka-Speedtest),(RULE-SET,Sukka-Download))),(NOT,((OR,((RULE-SET,OpenAI_Shared),(RULE-SET,Claude_Shared),(RULE-SET,FOX_Nonmedia),(DOMAIN-SUFFIX,lovable.app),(DOMAIN-SUFFIX,lovableproject.com))))))))),(OR,((OR,((RULE-SET,GeoSiteMRS-tld-cn),(RULE-SET,China_Supplement),(OR,((RULE-SET,GeoSiteMRS-amazon@cn),(DOMAIN-REGEX,.+\.awsdns-cn-[0-9][0-9]\.(biz|com|net|top)$),(DOMAIN-REGEX,.+\.awsdns-cn-[0-9][a-e0-9]\.cn$))))),(AND,((OR,((RULE-SET,GeoSiteMRS-cn),(RULE-SET,CN_Service_Extras))),(NOT,((RULE-SET,CN_ExcludeTLD)))))))),Country-China
+
+# 未分类流量再检查目的地址、语音端口、测速、下载、平台网段和地区。
+- RULE-SET,LocalNetworks,DIRECT
+- RULE-SET,GeoIPMRS-private,DIRECT
+- RULE-SET,ChinaDNS_IP,DIRECT
+- RULE-SET,GlobalDNS_IP,Proxy
+- AND,((NETWORK,udp),(DST-PORT,3478),(RULE-SET,OpenAI_Voice_IP)),AI-OpenAI
+- AND,((RULE-SET,Sukka-Speedtest),(NOT,((OR,((RULE-SET,OpenAI_Shared),(RULE-SET,Claude_Shared),(RULE-SET,FOX_Nonmedia),(DOMAIN-SUFFIX,lovable.app),(DOMAIN-SUFFIX,lovableproject.com)))))),Speedtest
+- AND,((RULE-SET,Sukka-Download),(NOT,((OR,((RULE-SET,OpenAI_Shared),(RULE-SET,Claude_Shared),(RULE-SET,FOX_Nonmedia),(DOMAIN-SUFFIX,lovable.app),(DOMAIN-SUFFIX,lovableproject.com)))))),Download
+- RULE-SET,ZoomMeetings-IPv4,Meeting-Zoom
+- RULE-SET,ZoomMeetings-IPv6,Meeting-Zoom
+- IP-CIDR6,2407:c280::/32,Meeting-Zoom
+- RULE-SET,Telegram-CIDR,Social-Telegram
+- RULE-SET,GeoIPMRS-facebook,Social-Facebook
+- RULE-SET,GeoIPMRS-twitter,Social-Twitter
+- IP-ASN,32590,Game-Steam
+- IP-ASN,38631,Social-LINE
+- IP-ASN,2906,Video-Netflix
+- RULE-SET,Google_IP,Apps-Google
+- RULE-SET,Apple_IP,Apps-Apple
+- IP-ASN,714,Apps-Apple
 - GEOIP,CN,Country-China
 - MATCH,Final
