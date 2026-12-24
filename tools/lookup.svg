@@ -1,36 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1068" height="272" viewBox="0 0 1068 272">
-<title>Office 下载域名在两端均先命中微软专属规则</title>
+<title>Mac 与 Stash 的新闻网关先命中 News-Apple</title>
 <style>text{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif}.code{font-family:ui-monospace,Menlo,Consolas,monospace}</style>
 <rect width="1068" height="272" rx="17" fill="#f2f6fa"/>
 <g font-size="16" fill="#142942">
 <rect x="26" y="22" width="1016" height="50" rx="10" fill="#fff" stroke="#d8e3ef"/>
 <circle cx="53" cy="45" r="8" fill="none" stroke="#395575" stroke-width="2"/><path d="m59 51 7 7" stroke="#395575" stroke-width="2"/>
-<text x="82" y="54" font-size="19" class="code">officecdn.microsoft.com.edgesuite.net</text>
-<text x="1018" y="53" font-size="15" text-anchor="end" fill="#5b6f83">2026-12-15 · TCP / 443</text>
+<text x="82" y="54" font-size="19" class="code">gateway.icloud.com</text>
+<text x="1018" y="53" font-size="15" text-anchor="end" fill="#5b6f83">2026-12-24 · TCP / 443</text>
 <g transform="translate(26,88)">
 <rect width="500" height="158" fill="white" stroke="#d8e3ef" rx="13"/>
-<text x="22" y="32" font-size="19" font-weight="700">Clash Verge Rev</text>
-<text x="478" y="32" text-anchor="end" fill="#5c6d80" font-size="15">222 条规则</text>
+<text x="22" y="32" font-size="19" font-weight="700">macOS</text>
+<text x="478" y="32" text-anchor="end" fill="#5c6d80" font-size="15">175 条规则</text>
 <rect x="16" y="47" width="468" height="52" rx="8" fill="#e4f6f0"/>
 <circle cx="36" cy="73" r="5" fill="#007568"/><path d="M36 81V119" stroke="#b1c6d8" stroke-width="2"/>
 <circle cx="36" cy="126" r="5" fill="#fff" stroke="#99adbd" stroke-width="2"/>
 <g fill="#006b5c" font-weight="600"><text x="51" y="79">首条命中</text>
-<text x="147" y="79" class="code">#207  Apps-Microsoft</text>
-<text x="469" y="79" text-anchor="end" class="code">→ DIRECT</text></g>
+<text x="147" y="79" class="code">#21  News-Apple</text>
+<text x="469" y="79" text-anchor="end" class="code">→ America</text></g>
 <g fill="#536a7b"><text x="51" y="132">后续匹配</text>
-<text x="147" y="132" class="code">#208  Apps-Apple</text>
-<text x="469" y="132" text-anchor="end">Accademia</text></g></g>
+<text x="147" y="132" class="code">#150  Apps-Apple</text>
+<text x="469" y="132" text-anchor="end">本仓库</text></g></g>
 <g transform="translate(542,88)">
 <rect width="500" height="158" fill="white" stroke="#d8e3ef" rx="13"/>
 <text x="22" y="32" font-size="19" font-weight="700">Stash</text>
-<text x="478" y="32" text-anchor="end" fill="#5c6d80" font-size="15">269 条规则</text>
+<text x="478" y="32" text-anchor="end" fill="#5c6d80" font-size="15">139 条规则</text>
 <rect x="16" y="47" width="468" height="52" rx="8" fill="#e4f6f0"/>
 <circle cx="36" cy="73" r="5" fill="#007568"/><path d="M36 81V119" stroke="#b1c6d8" stroke-width="2"/>
 <circle cx="36" cy="126" r="5" fill="#fff" stroke="#99adbd" stroke-width="2"/>
 <g fill="#006b5c" font-weight="600"><text x="51" y="79">首条命中</text>
-<text x="147" y="79" class="code">#254  Apps-Microsoft</text>
-<text x="469" y="79" text-anchor="end" class="code">→ DIRECT</text></g>
+<text x="147" y="79" class="code">#16  News-Apple</text>
+<text x="469" y="79" text-anchor="end" class="code">→ America</text></g>
 <g fill="#536a7b"><text x="51" y="132">后续匹配</text>
-<text x="147" y="132" class="code">#255  Apps-Apple</text>
-<text x="469" y="132" text-anchor="end">sixvable</text></g></g>
+<text x="147" y="132" class="code">#115  Apps-Apple</text>
+<text x="469" y="132" text-anchor="end">本仓库</text></g></g>
 </g></svg>

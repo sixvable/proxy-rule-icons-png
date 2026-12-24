@@ -52,12 +52,12 @@ main{padding:24px 0 0}
 .suggest button:hover,.suggest button.on{color:var(--blue);border-color:var(--blue);background:var(--blu)}
 #advanced{font-size:13px;color:var(--blue);padding:5px}
 #args,.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-#args{margin-top:15px;padding:15px 0 0;border-top:1px solid var(--line)}
+#args{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:15px;padding:15px 0 0;border-top:1px solid var(--line)}
 #args label{color:var(--muted);font-size:12px}
 #args input,#args select{display:block;width:100%;margin-top:5px;color:var(--ink);font-size:14px;height:40px}
 .title{margin:23px 0 12px;flex-wrap:wrap;gap:5px 12px}
 .title .mono{font-size:13px;color:var(--muted)}
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.duo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
 article{padding:20px 22px;min-width:0}
 article .top .flex{gap:8px;font-size:16px}
 .badge{color:var(--green);background:var(--grn);font-weight:550}
@@ -103,6 +103,7 @@ footer{font-size:12px;border-top:1px solid var(--line);margin:24px 0;padding:14p
 @media(prefers-color-scheme:dark){
 :root{--ink:#e4eef9;--muted:#a9b8cb;--line:#304359;--bg:#111d2c;--panel:#182638;--soft:#203045;--blue:#90baff;--blu:#20395e;--green:#7adbc5;--grn:#133c39;color-scheme:dark}
 .field{border-color:#4c627b}.error{color:#ff9e90}}
+@media(max-width:1010px){.duo{grid-template-columns:1fr}}
 @media(max-width:790px){.duo{grid-template-columns:minmax(0,1fr)}.filters,#args{grid-template-columns:repeat(2,minmax(0,1fr))}.panel,article{padding:16px}.header{padding:14px 0}.subhead{display:none}.route b{font-size:17px}.submit{padding:9px 14px}.title{margin-top:17px}.tabs{gap:20px}.field input{font-size:14px}.stamp .online{display:none}.wrap{width:94%}.tabs svg{display:none}main{padding-top:14px}}
 @media(max-width:490px){.submit svg,.field>svg{display:none}.field{padding-left:5px}.item{padding:12px}.route{gap:7px;padding:12px}.route b{font-size:15px}.tabs{justify-content:space-around;gap:8px}.title .mono{font-size:12px}.logo{width:32px;height:32px}h1{font-size:19px}.filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#filter{grid-column:1/-1}#owner{grid-column:1/-1}.top{gap:6px}}
 </style>
@@ -123,26 +124,27 @@ footer{font-size:12px;border-top:1px solid var(--line);margin:24px 0;padding:14p
 <form class="panel" id="form" autocomplete="off">
 <div class="top"><h2><label for="query">这条连接走哪一组？</label></h2><button type="button" id="advanced" aria-expanded="false" aria-controls="args">附加条件 ＋</button></div>
 <div class="field"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-<input id="query" type="search" maxlength="4096" required spellcheck="false" autocapitalize="off" placeholder="域名、网址、IPv4 或 IPv6" value="officecdn.microsoft.com.edgesuite.net">
+<input id="query" type="search" maxlength="4096" required spellcheck="false" autocapitalize="off" placeholder="域名、网址、IPv4 或 IPv6" value="gateway.icloud.com">
 <button class="submit">查询 <svg viewBox="0 0 20 20" fill="none" width="17" height="17" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 10h15m-6-6 6 6-6 6"/></svg></button></div>
 <div class="suggest" id="examples"><span>试一试</span></div>
 <div id="args" hidden>
 <label>协议<select id="protocol"><option value="tcp">TCP</option><option value="udp">UDP</option></select></label>
 <label>目标端口<input id="port" type="number" min="1" max="65535" placeholder="按网址或 443"></label>
 <label>已知解析 IP<input id="addr" spellcheck="false" placeholder="可留空"></label>
+<label>已知 ASN<input id="asn" spellcheck="false" placeholder="例如 714"></label>
 <label>桌面进程<input id="process" spellcheck="false" placeholder="例如 ChatGPT"></label>
 </div>
 <p id="error" class="error" role="alert" hidden></p>
 </form>
 <div id="report" aria-live="polite"></div>
-<p class="note">仅在浏览器本地计算，不查询 DNS。已知目标 IP 时可补充网段匹配。未填进程时跳过进程条件。中国大陆 IP 使用 MetaCubeX 快照估算，局域网按常见私有地址判断。客户端缓存、规则更新、自定义规则、订阅节点及手动选择都可能改变实际结果。</p>
+<p class="note">仅在浏览器本地计算，不查询 DNS。网段和 ASN 分别按填入的 IP 和 ASN 匹配。未填进程时跳过进程条件。中国大陆 IP 使用 MetaCubeX 快照估算，局域网按常见私有地址判断。客户端缓存、规则更新、自定义规则、订阅节点及手动选择都可能改变实际结果。</p>
 </section>
 <section id="library" hidden>
 <div class="panel"><div class="top"><h2 id="catalogTitle"></h2><button id="reset" type="button">清除筛选</button></div>
 <p id="catalogNote" class="hint"></p>
 <div class="filters">
 <input id="filter" type="search" autocomplete="off" spellcheck="false" aria-label="搜索目录" placeholder="搜索域名、策略组、规则集或作者">
-<select id="client" aria-label="平台"><option value="">两个平台</option><option value="0">Clash Verge Rev</option><option value="1">Stash</option></select>
+<select id="client" aria-label="平台"><option value="">全部平台</option><option value="0">macOS</option><option value="1">Windows</option><option value="2">Stash</option></select>
 <select id="owner" aria-label="来源"></select><select id="group" aria-label="策略组"></select>
 </div></div>
 <div class="title"><h3 id="count" aria-live="polite"></h3><span class="hint" id="range"></span></div>
@@ -160,7 +162,7 @@ const link=(url,text)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc
 const icon=path=>'<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="'+path+'"/></svg>';
 const symbols=[icon('M4 4h16v12H4z M2 19h20'),icon('M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2 M10 18h4')];
 const arrow=icon('M2 12h20m-6-6 6 6-6 6');
-const samples=[['Office 下载','officecdn.microsoft.com.edgesuite.net'],['GitHub 头像','github-avatars.oss-cn-hongkong.aliyuncs.com'],['Reddit 上传','reddituploads.com.cdn-cf.dropbox.com'],['Copilot','copilot.microsoft.com'],['Trae','trae.ai'],['Instagram','www.instagram.com'],['测速','fast.com'],['Telegram IPv6','2001:b28:f23d::1']];
+const samples=[['Apple News','gateway.icloud.com'],['Siri','api-siri-prod.apple.com'],['Office 下载','officecdn.microsoft.com.edgesuite.net'],['GitHub 头像','github-avatars.oss-cn-hongkong.aliyuncs.com'],['Reddit 上传','reddituploads.com.cdn-cf.dropbox.com'],['Copilot','copilot.microsoft.com'],['Trae','trae.ai'],['Instagram','www.instagram.com'],['测速','fast.com'],['Telegram IPv6','2001:b28:f23d::1']];
 let db,clients,allRules,allSources,tab='test',page=0,queryRows=[];
 const size=16;
 const unique=arr=>[...new Set(arr)];
@@ -186,22 +188,21 @@ function row(hit,i,winner) {
 }
 function card(c,i,t) {
   const hits=c.trace(t),hit=hits[0],r=hit.rule;
-  const ntp=!t.addr && t.network==='udp' && t.port===123 && r.n>c.rules.find(x=>x.group==='NTP-Global').n;
-  const unknown=ntp || (r.kind==='MATCH' && !t.addr);
+  const unknown= (r.kind==='MATCH' && !t.addr);
   const fallback=r.kind==='MATCH';
   const more=hits.slice(1).filter(h=>h.rule.kind!=='MATCH');
-  const body=ntp?'<p class="note">UDP 123 需要目标 IP 来区分 NTP-China 和 NTP-Global。请在附加条件中填写解析 IP。</p>':unknown?'<p class="note">当前域名没有专属匹配。若解析 IP 命中其他网段，结果可能改变。国内 IP 可由 Country-China 处理，其余连接由 Final 兜底。</p>':row(hit,i,true)+more.map(h=>row(h,i,false)).join('');
-  return '<article><div class="top"><strong class="flex">'+symbols[i]+esc(c.name)+'</strong><span class="hint">'+c.rules.length+' 条规则</span></div>'+
-    '<div class="route'+(fallback||ntp?' maybe':'')+'"><div><small>'+(unknown?'需要补充信息':'策略组')+'</small><b>'+esc(unknown?'待解析 IP':r.group)+'</b></div>'+arrow+
-    '<div><small>'+(ntp?'待判断':unknown?'兜底策略':'默认选择')+'</small><b>'+esc(ntp?'NTP':unknown?'Final':r.choice)+'</b></div></div>'+
+  const body=unknown?'<p class="note">当前域名没有专属匹配。若解析 IP 命中其他网段，结果可能改变。国内 IP 可由 Country-China 处理，其余连接由 Final 兜底。</p>':row(hit,i,true)+more.map(h=>row(h,i,false)).join('');
+  return '<article><div class="top"><strong class="flex">'+symbols[c.mobile?1:0]+esc(c.name)+'</strong><span class="hint">'+c.rules.length+' 条规则</span></div>'+
+    '<div class="route'+(fallback?' maybe':'')+'"><div><small>'+(unknown?'需要补充信息':'策略组')+'</small><b>'+esc(unknown?'待解析 IP':r.group)+'</b></div>'+arrow+
+    '<div><small>'+(unknown?'兜底策略':'默认选择')+'</small><b>'+esc(unknown?'Final':r.choice)+'</b></div></div>'+
     '<div class="trace">'+body+'</div></article>';
 }
 function lookup(){
-  const opts={network:$('protocol').value,port:$('port').value,address:$('addr').value,process:$('process').value};
+  const opts={asn:$('asn').value,network:$('protocol').value,port:$('port').value,address:$('addr').value,process:$('process').value};
   try{
     const t=RuleExplorer.target($('query').value,opts);
     $('error').hidden=true;
-    const label=[t.network.toUpperCase(),t.port,t.domain&&t.addr?opts.address:'',t.process?'桌面进程 '+opts.process:''].filter(Boolean).map(esc).join(' · ');
+    const label=[t.network.toUpperCase(),t.port,t.domain&&t.addr?opts.address:'',t.asn?'AS'+t.asn:'',t.process?'桌面进程 '+opts.process:''].filter(Boolean).map(esc).join(' · ');
     $('report').innerHTML='<div class="title"><h2>命中顺序</h2><span class="mono">'+esc(t.host)+' &nbsp; '+label+'</span></div><div class="duo">'+clients.map((c,i)=>card(c,i,t)).join('')+'</div>';
     for(const b of $('examples').querySelectorAll('button'))b.classList.toggle('on',b.dataset.host===t.host);
   }catch(err){
@@ -221,7 +222,7 @@ function ruleItem({r,i}) {
 }
 function sourceItem({s,key,i,uses}){
   const ruleList=uses.map(r=>link(r.href,'#'+r.n+' '+r.group)).join(' · ');
-  const freq=s.interval?'每 '+s.interval/3600+' 小时检查':'仅作离线参考';
+  const freq=s.interval?'每 '+s.interval/3600+' 小时检查':s.format==='内嵌'?'随配置更新':'仅作离线参考';
   return '<div class="item"><div class="cluster"><span class="mini">'+esc(clients[i].name)+'</span><b>'+esc(key)+'</b><span class="badge">'+termsFor(s).length+' 项</span></div>'+
     '<div class="src">'+sourceLink(s)+'<span>'+esc(s.behavior)+' · '+freq+(s.owner==='sixvable'?' · 固定提交':'')+'</span></div><div class="src">引用 '+ruleList+'</div>'+
     '<details data-key="'+esc(key)+'" data-idx="'+i+'"><summary>查看或搜索收录条目</summary><input type="search" aria-label="查找条目" placeholder="在此来源中搜索域名或网段"><div class="terms">'+esc(termPreview(s,''))+'</div></details></div>';
@@ -273,7 +274,7 @@ async function init(){
     s.text=termsFor(s).map(v=>v.slice(1)).join('\n').toLowerCase();
     return {i,key,s,uses,search:[key,s.owner,s.url,s.format,...uses.map(r=>r.group)].join(' ').toLowerCase()};
   }));
-  $('date').textContent=db.date+' 快照';
+  $('date').textContent='v'+db.version+' · '+db.date+' 快照';
   $('foot').textContent=clients.map(c=>c.name+' '+c.rules.length+' 条').join('  ·  ');
   $('group').innerHTML=options('全部策略组',allRules.map(x=>x.r.group));
   $('owner').innerHTML=options('全部来源',allRules.flatMap(x=>x.r.owners));

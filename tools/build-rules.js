@@ -7,7 +7,13 @@ const vm = require('node:vm');
 const crypto = require('node:crypto');
 const {gzipSync} = require('node:zlib');
 const {execFileSync} = require('node:child_process');
-const YAML = require('yaml');
+// Use the same macOS fallback as tests/test_stash.py when npm is unavailable.
+let YAML;
+try { YAML = require('yaml'); } catch (err) {
+  if(err.code!=='MODULE_NOT_FOUND') throw err;
+  YAML={parse:input=>JSON.parse(execFileSync('ruby',['-ryaml','-rjson','-e',
+    'print JSON.generate(YAML.safe_load(STDIN.read))'],{input,maxBuffer:16*1024*1024}))};
+}
 const assert = require('node:assert/strict');
 const base = path.resolve(__dirname, '..');
 const read = name => fs.readFileSync(path.join(base, name), 'utf8');
@@ -15,7 +21,14 @@ const cache = path.resolve(process.argv[2] || require('node:os').tmpdir() + '/pu
 const meta = 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/';
 const repo = 'https://github.com/sixvable/proxy-rule-icons-png';
 const stamp = process.env.SNAPSHOT_DATE || new Date().toISOString().slice(0,10);
-const db = {date:stamp,repo,clients:[],blocks:[]};
+const version=read('VERSION').trim();
+const db = {date:stamp,version,repo,clients:[],blocks:[]};
+const blockIds=new Map();
+function addBlock(rows) {
+  const hash=digest(JSON.stringify(rows));
+  if (!blockIds.has(hash)) blockIds.set(hash,db.blocks.push(rows)-1);
+  return blockIds.get(hash);
+}
 const sources = new Map(), paths = new Map();
 const compact = s => s.replace(/\s*,\s*/g, ',').trim();
 const digest = content => crypto.createHash('sha256').update(content).digest('hex');
@@ -67,7 +80,7 @@ async function loadProvider(p) {
   }
   const rows=terms(raw,p.behavior);
   assert(rows.length>0,'Empty '+p.url);
-  const id=db.blocks.push(rows)-1;
+  const id=addBlock(rows);
   sources.set(p.url,id);
   return id;
 }
@@ -121,40 +134,81 @@ function geoSites(file,names) {
 }
 
 function origin(url) {
-  if(url.includes('/MetaCubeX/'))return 'MetaCubeX';
-  if(url.includes('/blackmatrix7/'))return 'blackmatrix7';
-  if(url.includes('/Accademia/'))return 'Accademia';
-  if(url.includes('assets.zoom.us/'))return 'Zoom';
-  if(url.includes('core.telegram.org/'))return 'Telegram';
-  if(url.includes('/sixvable/'))return 'sixvable';
-  throw Error('Label the new upstream '+url);
+  const {hostname:h,pathname:p}=new URL(url);
+  if(h==='raw.githubusercontent.com') return p.split('/')[1];
+  if(h.endsWith('.jsdelivr.net')) return p.split('/')[2];
+  const author={'assets.zoom.us':'Zoom','core.telegram.org':'Telegram','ruleset.skk.moe':'SukkaW'}[h];
+  assert(author,'Label the new upstream '+url);
+  return author;
 }
-async function buildClient(mobile) {
+
+// Map the desktop arrays, including process rules spliced in by concat.
+// Continuation lines use one extra indentation level.
+function desktopLines(src,mac) {
+  const lines=src.split('\n');
+  const numbers=[], process=[];
+  let phase='';
+  lines.forEach((s,i)=>{
+    if(s.includes('var processRules = [')) phase='process';
+    else if(phase==='process' && /^  \];/.test(s)) phase='';
+    else if(phase==='process' && /^    [^\s/]/.test(s)) process.push(i+1);
+    if(s.includes('"rules":[')) phase='rules';
+    if(phase!=='rules')return;
+    if(/^    \]\),/.test(s)) phase='';
+    else if(s.includes('domesticMatch + ') && s.includes('processRules')) numbers.push(i+1,...process);
+    else if(/^      [^\s/]/.test(s) || s.includes('].concat(appleOnMac')) numbers.push(i+1);
+  });
+  if(!mac) {
+    const skip=n=>/AppleNews_Domain|PROCESS-NAME,searchtoold/.test(lines[n-1]);
+    return numbers.filter(n=>!skip(n));
+  }
+  return numbers;
+}
+async function buildClient(platform) {
+  const mobile=platform==='Stash', mac=platform==='macOS';
   const filename=mobile?'Stash-Universal.stoverride':'Clash_rules_desktop.js';
   const src=read(filename);
-  const cfg=mobile?YAML.parse(src):vm.runInNewContext(src+'\nmain({proxies:[{name:"HK 01",type:"socks5"},{name:"TW 01",type:"socks5"}]})',{}, {timeout:2000});
-  const c={file:filename,hash:digest(src),name:mobile?'Stash':'Clash Verge Rev',mobile,defaults:{},sources:{},rules:[]};
+  const input={proxies:['HK','TW','JP','SG','US'].map(k=>({name:k+' 01',type:'socks5'})),
+    ...(mac?{'external-controller-unix':'/var/folders/example/verge-mihomo.sock'}:
+      {'external-controller-pipe':'example'})};
+  const cfg=mobile?YAML.parse(src):vm.runInNewContext(src+'\nmain(input)',{input},{timeout:2000});
+  assert.equal(mobile?cfg.version:src.match(/@version (\S+)/)[1],version);
+  const c={file:filename,hash:digest(src),name:platform,mobile,defaults:{},sources:{},rules:[]};
   for(const g of cfg['proxy-groups']) {
     const pref=mobile?g.proxies?.[0]:g['default-selected'] || g.proxies?.[0];
     if(pref)c.defaults[g.name]=pref;
   }
-  const lines=src.split('\n').map(v=>compact(v));
-  for(const rule of cfg.rules) {
+  const lines=src.split('\n');
+  const at=mobile?[]:desktopLines(src,mac);
+  if(!mobile)assert.equal(at.length,cfg.rules.length,platform+' rule count');
+  cfg.rules.forEach((rule,i)=>{
     const r=compact(rule);
-    const at=lines.findIndex(line=>mobile?line==='- '+r:line.startsWith('"'+r+'"') ||
-      (line.endsWith('" +') && r.startsWith(line.slice(1,-3))));
-    assert(at>=0,'Missing source line for '+r);
-    c.rules.push([r,at+1]);
-  }
+    const line=mobile?lines.findIndex(v=>compact(v)==='- '+r)+1:at[i];
+    assert(line>0,'Missing source for '+r);
+    if(!mobile){
+      const code=lines[line-1].trim();
+      if(code.startsWith('"') && code.endsWith('",') && !code.includes(' + ')){
+        assert.equal(compact(JSON.parse(code.slice(0,-1))),r,'Wrong line '+line);
+      }
+    }
+    c.rules.push([r,line]);
+  });
   for (const [key,p] of Object.entries(cfg['rule-providers'])) {
-    c.sources[key]={id:await loadProvider(p),url:p.url,owner:origin(p.url),interval:p.interval,format:p.format,behavior:p.behavior};
+    if(p.type==='inline'){
+      const line=lines.findIndex(l=>l.includes('"'+key+'"') || l.trim()===key+':')+1;
+      assert(line>0,key);
+      c.sources[key]={id:addBlock(terms(p.payload,p.behavior)),url:repo+'/blob/main/'+filename+'#L'+line,
+        owner:'本仓库',format:'内嵌',behavior:p.behavior};
+      continue;
+    }
+    const interval=mobile?cfg.arguments.rule_interval.default:p.interval;
+    const folder=mobile?'stash':'desktop';
+    c.sources[key]={id:await loadProvider({...p,path:path.join(folder,p.path)}),url:p.url,owner:origin(p.url),interval,format:p.format,behavior:p.behavior};
   }
-  if(!mobile) {
-    const gs=[...new Set(c.rules.flatMap(([str])=>Array.from(str.matchAll(/GEOSITE,([^,)]+)/g),m=>m[1])))];
-    const url=cfg['geox-url'].geosite;
-    for(const [tag,rows] of Object.entries(geoSites(await file('geosite.dat',url),gs)))
-      c.sources['GEOSITE:'+tag]={id:db.blocks.push(rows)-1,url,owner:'MetaCubeX',format:'GeoSite',behavior:'domain',interval:86400,preview:meta+'geosite/'+tag+'.list'};
-  }
+  const gs=[...new Set(c.rules.flatMap(([str])=>Array.from(str.matchAll(/GEOSITE,([^,)]+)/g),m=>m[1])))];
+  const geo=cfg['geox-url']?.geosite||db.clients[0]?.sources['GEOSITE:private']?.url;
+  for(const [tag,rows] of Object.entries(geoSites(await file('geosite.dat',geo),gs)))
+    c.sources['GEOSITE:'+tag]={id:addBlock(rows),url:geo,owner:'MetaCubeX',format:'GeoSite',behavior:'domain',interval:mobile?undefined:86400};
   const url=meta+'geoip/cn.mrs';
   c.sources['GEOIP:CN']={id:await loadProvider({path:'cn.mrs',url,format:'mrs',behavior:'ipcidr'}),
     url,owner:'MetaCubeX',format:'GeoIP 参考',behavior:'ipcidr',preview:meta+'geoip/cn.list'};
@@ -162,8 +216,7 @@ async function buildClient(mobile) {
   console.log(c.name,c.rules.length,'rules',Object.keys(cfg['rule-providers']).length,'providers');
 }
 async function main() {
-  await buildClient(false);
-  await buildClient(true);
+  for (const platform of ['macOS','Windows','Stash']) await buildClient(platform);
   require('./catalog')(base,db);
   const payload=gzipSync(Buffer.from(JSON.stringify(db)),{level:9}).toString('base64');
   const html=read('tools/viewer.html')

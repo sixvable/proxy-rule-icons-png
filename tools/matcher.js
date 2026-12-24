@@ -41,9 +41,11 @@ const RuleExplorer = (() => {
     } catch { throw Error('请检查域名或 IP 格式。网址仅支持 HTTP 和 HTTPS。'); }
     if(opts.port)port=Number(opts.port);
     if(!Number.isInteger(port)||port<1||port>65535)throw Error('端口范围为 1–65535。');
+    const asn=String(opts.asn||'').trim().replace(/^AS/i,'');
+    if(asn && (!/^\d+$/.test(asn)||+asn<1||+asn>4294967295))throw Error('请输入有效的 ASN 编号。');
     const numeric=ip(host), addr=opts.address?ip(opts.address.trim()):null;
     if(opts.address && !addr)throw Error('请检查解析 IP 的格式。');
-    return {host,domain:numeric?'':host,addr:numeric||addr,port,network:opts.network||'tcp',process:(opts.process||'').trim().toLowerCase()};
+    return {host,asn,domain:numeric?'':host,addr:numeric||addr,port,network:opts.network||'tcp',process:(opts.process||'').trim().toLowerCase()};
   }
 
   // Split only outer commas. The rule value itself can contain regex quantifiers or nested conditions.
@@ -74,7 +76,7 @@ const RuleExplorer = (() => {
     if(kind==='P')return t=>t.process===v;
     if(kind==='K')return t=>!!t.domain && t.domain.includes(v);
     if(kind==='R'||kind==='W'||v.includes('*')){
-      const re=kind==='R'?new RegExp(value,'i'):wild(v,kind!=='W');
+      const re=kind==='R'?new RegExp(value.replace(/^\(\?i\)/,''),'i'):wild(v,kind!=='W');
       return t=>!!t.domain && (re.test(t.domain) || (suffix && t.domain.split('.').some((_,i,arr)=>re.test(arr.slice(i).join('.')))));
     }
     if(kind==='S')return t=>t.domain===v||t.domain.endsWith('.'+v);
@@ -113,6 +115,7 @@ const RuleExplorer = (() => {
       const rules=client.rules.map(([raw,line],i)=>{
         const r={raw,line,n:i+1,...parts(raw),refs:[]};
         function evaluate(body) {
+          body=body.replace(/,no-resolve$/,'');
           const pos=body.indexOf(','),kind=pos<0?body:body.slice(0,pos), val=body.slice(pos+1);
           if(['AND','OR','NOT'].includes(kind)) {
             const tests=children(val).map(evaluate);
@@ -124,6 +127,7 @@ const RuleExplorer = (() => {
               return hits.every(Boolean)?hits.join(' + '):null;
             };
           }
+          if(kind==='IP-ASN')return t=>t.asn===val?'AS'+val:null;
           if(kind==='MATCH') return ()=>'其余连接';
           if(kind==='GEOIP' && val==='LAN')return t=>lan.some(n=>inNet(t.addr,n))?'局域网地址':null;
           if(['RULE-SET','GEOSITE','GEOIP'].includes(kind)) {

@@ -31,10 +31,12 @@ class StashTests(unittest.TestCase):
         games = {name for name in GROUPS if name.startswith("Game-")}
         self.assertEqual(games, {"Game-Steam", "Game-PlayStation", "Game-Nintendo"})
         for first, names in {
-            "DIRECT": games | {"Meeting-Zoom", "AI-AppleAI", "Tool-BingEdge", "Tool-GitHub"},
-            "Proxy": {"Final", "DNS-Global", "AI-Grok", "AI-Gemini", "AI-Copilot", "AI-GitHubCopilot"},
+            "DIRECT": games | {"Meeting-Zoom", "Speedtest", "Tool-BingEdge", "Tool-GitHub"},
+            "Proxy": {"Final", "AI-Grok", "AI-Gemini", "AI-Copilot", "AI-GitHubCopilot"},
             "TaiWan": {"AI-OpenAI", "AI-Claude", "AI-GlobalAI", "Crypto-Binance"},
             "HongKong": {"Proxy"},
+            "America": {"News-Apple", "AI-AppleAI"},
+            "Final": {"Download"},
         }.items():
             for name in names:
                 self.assertEqual(GROUPS[name]["proxies"][0], first, name)
@@ -53,11 +55,16 @@ class StashTests(unittest.TestCase):
                 expected.insert(0, expected.pop(expected.index(choices[0])))
             self.assertEqual(order, expected, name)
             self.assertIn("DIRECT", choices)
-            if choices[0] != "DIRECT":
+            if "DIRECT" not in choices[:2]:
                 self.assertEqual(choices[-1], "DIRECT", name)
             for country, smart in SMART.items():
                 if smart in choices:
-                    self.assertEqual(choices[choices.index(country) + 1], smart, name)
+                    # Apple AI pins the US selector and DIRECT before the region menu.
+                    if name == "AI-AppleAI" and country == "America":
+                        self.assertEqual(choices[:3], ["America", "DIRECT", "Proxy"])
+                        self.assertEqual(choices[choices.index("SG-Smart") + 1], smart)
+                    else:
+                        self.assertEqual(choices[choices.index(country) + 1], smart, name)
 
     def test_no_cycles_or_dangling_references(self):
         self.assertEqual(len(GROUPS), len(CFG["proxy-groups"]))
@@ -85,50 +92,61 @@ class StashTests(unittest.TestCase):
         sets = CFG["rule-providers"]
         refs = set(re.findall(r"RULE-SET,([^,)]+)", "\n".join(RULES)))
         self.assertEqual(refs, sets.keys())
-        self.assertEqual(len(sets), len({p["path"] for p in sets.values()}))
+        remote = [p for p in sets.values() if "url" in p]
+        self.assertEqual(len(remote), 84)
+        self.assertEqual(len(remote), len({p["path"] for p in remote}))
         for name, p in sets.items():
-            self.assertIn((p["format"], p["behavior"]),
-                          {("mrs", "domain"), ("mrs", "ipcidr"), ("text", "ipcidr")})
+            if p.get("type") == "inline":
+                self.assertIn(p["behavior"], ("domain", "ipcidr"))
+                self.assertTrue(p["payload"])
+                self.assertNotIn("url", p)
+                continue
+            self.assertIn(p["format"], ("mrs", "text", "yaml"))
+            self.assertIn(p["behavior"], ("domain", "ipcidr", "classical"))
             self.assertTrue(p["url"].startswith("https://"))
-            if name.startswith(("GeoSiteMRS-", "GeoIPMRS-", "Telegram-", "ZoomMeetings-")):
-                self.assertEqual(p["interval"], 86400)
+            self.assertEqual(p["interval"], "${args.rule_interval}")
         self.assertEqual(sets["Telegram-CIDR"]["url"], "https://core.telegram.org/resources/cidr.txt")
 
     def test_mobile_settings(self):
-        self.assertEqual(set(CFG["arguments"]), {"test_interval", "test_tolerance", "dns_follow_rule"})
+        self.assertEqual(set(CFG["arguments"]), {"test_interval", "test_tolerance", "dns_follow_rule", "rule_interval"})
         self.assertIn("proxy-server-nameserver: #!append", TEXT)
-        self.assertIn("rule-set:GeositeCN_Domain", CFG["dns"]["nameserver-policy"])
+        self.assertIn("rule-set:GeoSiteMRS-cn", CFG["dns"]["nameserver-policy"])
         for section in ("rules", "proxy-groups", "rule-providers"):
             self.assertIn(section + ": #!replace", TEXT)
         self.assertEqual({k for k, g in GROUPS.items() if g["type"] == "smart"}, set(SMART.values()))
         for smart in SMART.values():
             self.assertIn(smart, GROUPS["AI-GitHubCopilot"]["proxies"])
         self.assertEqual([r for r in RULES if r.endswith(",pre-matching")],
-                         ["RULE-SET,004-REJECT-DROP-domain,REJECT-DROP,pre-matching"])
+                         ["RULE-SET,Tracker_Domain,REJECT-DROP,pre-matching"])
 
     def test_precedence(self):
-        def before(a, b):
-            def pos(prefix):
-                return next(i for i, r in enumerate(RULES) if r.startswith(prefix))
-            self.assertLess(pos(a), pos(b), (a, b))
+        def pos(fragment, group):
+            return next(i for i, r in enumerate(RULES)
+                        if fragment in r and r.endswith("," + group))
+        apple = pos("Apple_Domain", "Apps-Apple")
+        self.assertLess(pos("AppleNews_Domain", "News-Apple"), apple)
+        self.assertLess(pos("AppleAI_Supplement", "AI-AppleAI"), apple)
+        general = pos("category-ai-!cn", "AI-GlobalAI")
+        for pattern, group in (("github-copilot", "AI-GitHubCopilot"), ("GeoSiteMRS-openai", "AI-OpenAI"),
+                               ("Copilot_Domain", "AI-Copilot"), ("anthropic", "AI-Claude"),
+                               ("google-deepmind", "AI-Gemini")):
+            self.assertLess(pos(pattern, group), general)
+        china = pos("Sukka-Download", "Country-China")
+        self.assertIn("Sukka-Speedtest", RULES[china])
+        self.assertIn("NOT,", RULES[china])
+        for group in ("Apps-Google", "Apps-Microsoft", "Apps-Amazon", "Finance-PayPal"):
+            self.assertLess(pos("", group), china)
+        self.assertLess(pos("Sukka-Speedtest", "Speedtest"), pos("Sukka-Download", "Download"))
+        self.assertLess(pos("Sukka-Download", "Download"), RULES.index("GEOIP,CN,Country-China"))
+        self.assertIn("RULE-SET,Telegram-CIDR,Social-Telegram", RULES)
 
-        ai = "RULE-SET,GeoSiteMRS-category-ai-!cn"
-        for tag in ("github-copilot", "openai", "anthropic", "xai", "google-deepmind", "meta-ai"):
-            before("RULE-SET,GeoSiteMRS-" + tag + ",", ai)
-        before("AND,((RULE-SET,GeoSiteMRS-bing),(" + ai + ")),AI-Copilot", ai)
-        for later in ("RULE-SET,GeoSiteMRS-github,", "RULE-SET,GeoSiteMRS-bing,", "RULE-SET,047-"):
-            before(ai, later)
-        before("DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,", "RULE-SET,GeoSiteMRS-dropbox,")
-        before("DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,", "RULE-SET,GeositeCN_Domain,")
-        before("DOMAIN-SUFFIX,microsoft.com.edgesuite.net,", "RULE-SET,081-")
-        before("DOMAIN,login.live.com,", "RULE-SET,GeoSiteMRS-onedrive,")
-        before("RULE-SET,GeoSiteMRS-category-speedtest,", "RULE-SET,GeositeCN_Domain,")
-        before("DOMAIN,www.amazon.com,Apps-Amazon", "RULE-SET,GeoSiteMRS-primevideo,")
-        before("DOMAIN,drive.googleapis.com,", "RULE-SET,GeoSiteMRS-google,")
-        for key in ("meta-ai,AI-GlobalAI", "whatsapp,Social-WhatsApp", "instagram,ShortVideo-Instagram"):
-            before("RULE-SET,GeoSiteMRS-" + key, "RULE-SET,GeoIPMRS-facebook,")
-        self.assertIn("RULE-SET,Telegram-CIDR,Social-Telegram,no-resolve", RULES)
-        self.assertNotRegex("\n".join(RULES), r"IP-ASN,|DOMAIN-KEYWORD,(openai|github|speedtest),|,bintray\.com,")
+    def test_version_and_news(self):
+        self.assertEqual(CFG["version"], (ROOT / "VERSION").read_text().strip())
+        news = CFG["rule-providers"]["AppleNews_Domain"]
+        self.assertEqual((news["type"], news["behavior"]), ("inline", "domain"))
+        self.assertEqual(len(news["payload"]), 11)
+        self.assertEqual([v for v in news["payload"] if not v.startswith("+.")],
+                         ["gateway.icloud.com", "gateway.fe2.apple-dns.net"])
 
 
 if __name__ == "__main__":

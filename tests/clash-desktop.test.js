@@ -50,7 +50,7 @@ test('zero matches prune the region, both workers and all menu references and lo
   checkGroups(out);
   const g = groups(out);
   assert.deepEqual(plain(g.Proxy.proxies), ['HongKong','TaiWan','Japan','AllServer','DIRECT']);
-  assert.deepEqual(plain(g['DNS-Global'].proxies), ['Proxy',...g.Proxy.proxies]);
+  assert.ok(!g['DNS-Global'] && !g['DNS-China']);
   for (const name of ['America','US-Auto','US-FallBack','UnitedKingdom','UK-Auto','UK-FallBack',
     'Europe','EU-Auto','EU-FallBack','Korea','KR-Auto','KR-FallBack']) {
     assert.ok(!g[name], name);
@@ -61,11 +61,11 @@ test('zero matches prune the region, both workers and all menu references and lo
   assert.equal(Object.values(g).filter(g=>g.hidden).length,8);
   assert.equal(g.HongKong['default-selected'], 'HK-Auto');
   assert.equal(g.Proxy['default-selected'], 'HongKong');
-  for (const name of ['DNS-Global', 'Final', 'Video-YouTube']) assert.equal(g[name]['default-selected'], 'Proxy');
+  for (const name of ['Final', 'Video-YouTube']) assert.equal(g[name]['default-selected'], 'Proxy');
   for (const name of ['AI-OpenAI', 'AI-Claude', 'AI-GlobalAI', 'Crypto-Binance']) {
     assert.equal(g[name]['default-selected'], 'TaiWan');
   }
-  assert.equal(g['Protection-HTTPDNS']['default-selected'], 'REJECT-DROP');
+  assert.ok(out.rules.includes('RULE-SET,Tracker_Domain,REJECT-DROP'));
   assert.equal(out.profile['store-selected'], true);
 });
 
@@ -83,12 +83,12 @@ function checkMenus(out, expected) {
     const name = group.name;
     if (group.type !== 'select' || group.hidden || name === 'Apple TV 双语字幕' || regions.includes(name)) continue;
     const lead = name === 'Proxy' ? [] : ['Proxy'];
-    const extra = ['Proxy','Final','DNS-Global','Meeting-Zoom'].includes(name)
+    const extra = ['Proxy','Final','Meeting-Zoom'].includes(name)
       ? [] : ['Final','REJECT','REJECT-DROP','PASS'];
     assert.deepEqual(plain(group.proxies), [...lead,...regions,...extra,'DIRECT'], name);
     checked++;
   }
-  assert.equal(checked,76);
+  assert.equal(checked,59);
 }
 
 test('all games use DIRECT and Grok, Gemini and both Copilots follow Proxy regardless of menu position', () => {
@@ -102,11 +102,11 @@ test('all games use DIRECT and Grok, Gemini and both Copilots follow Proxy regar
       assert.equal(g[name]['default-selected'],'DIRECT',name);
       assert.equal(g[name].proxies.at(-1),'DIRECT',name);
     }
-    for (const name of ['AI-Grok','AI-Gemini','AI-Copilot','AI-GitHubCopilot','DNS-Global','Final']) {
+    for (const name of ['AI-Grok','AI-Gemini','AI-Copilot','AI-GitHubCopilot','Final']) {
       assert.equal(g[name]['default-selected'],'Proxy',name);
     }
     assert.equal(g['AI-AppleAI']['default-selected'],'DIRECT');
-    assert.equal(g['Protection-Hijacking']['default-selected'],'REJECT-DROP');
+    assert.equal(g.Download['default-selected'],'Final');
   }
 });
 
@@ -189,7 +189,7 @@ test('a region removed upstream returns automatically with its workers, rules an
     run({proxies:names.map(node), rules:[rule,start,end]}));
   const [first, missing, restored] = stages.map(groups);
   stages.forEach(checkGroups);
-  for (const key of ['Proxy','DNS-Global','AI-OpenAI','Meeting-Zoom']) {
+  for (const key of ['Proxy','AI-OpenAI','Meeting-Zoom']) {
     assert.deepEqual(plain(missing[key].proxies), plain(first[key].proxies).filter(n=>n!=='HongKong'));
     assert.deepEqual(plain(restored[key].proxies), plain(first[key].proxies));
   }
@@ -208,7 +208,7 @@ test('one remaining timed-out node is enough to keep a region and all menu entri
   checkGroups(out);
   const g = groups(out);
   assert.deepEqual(plain(g.Proxy.proxies),['TaiWan','AllServer','DIRECT']);
-  assert.ok(g['DNS-Global'].proxies.includes('TaiWan'));
+  assert.ok(g.Final.proxies.includes('TaiWan'));
   assert.equal(g.Proxy['default-selected'],'TaiWan');
   assert.ok(g['TW-Auto'] && g['TW-FallBack']);
   assert.ok(!g['AI-OpenAI'].proxies.includes('HongKong'));
@@ -222,7 +222,7 @@ test('a region worker that no longer exists cannot fall through to an unrelated 
   checkGroups(out);
   assert.equal(out.rules[6],'DOMAIN,a.invalid,REJECT');
   assert.equal(out.rules[7],'DOMAIN,b.invalid,REJECT');
-  assert.equal(out.rules.at(-3),'DOMAIN,c.invalid,REJECT');
+  assert.equal(out.rules.at(-5),'DOMAIN,c.invalid,REJECT');
 });
 
 test('node DNS, dialer and original dependency names survive collisions without aliasing inputs', () => {
@@ -274,17 +274,18 @@ test('node DNS and dialers reject missing regions and restore them on the next s
 test('Zoom stays ahead of general China routing, subtitle bridge and DNS defaults remain intact', () => {
   const out = run();
   const g = groups(out);
-  for (const name of ['Video-AppleTV','Apple TV 双语字幕','Meeting-Zoom','DNS-China']) {
+  for (const name of ['Video-AppleTV','Apple TV 双语字幕','Meeting-Zoom','Speedtest']) {
     assert.equal(g[name]['default-selected'],'DIRECT');
   }
   assert.equal(out.listeners[0].port,18767);
   assert.equal(out['proxy-providers']['AppleTV 字幕桥接节点'].payload[0].port,18768);
-  assert.ok(out.dns.nameserver.every(s => s.endsWith('#DNS-Global')));
+  assert.ok(out.dns.nameserver.every(s => s.endsWith('#Proxy')));
   assert.equal(out.dns['proxy-server-nameserver'].length,2);
   const zoom = out.rules.filter(r => r.includes('Meeting-Zoom'));
-  assert.equal(zoom.length,3);
-  assert.equal(zoom.filter(r => r.endsWith(',no-resolve')).length,2);
-  assert.ok(out.rules.indexOf(zoom.at(-1)) < out.rules.findIndex(r => r.includes('Country-China')));
+  assert.equal(zoom.length,5);
+  assert.equal(out.dns['enhanced-mode'],'fake-ip');
+  assert.ok(out.rules.indexOf(zoom[1]) < out.rules.findIndex(r => r.endsWith(',Country-China')));
+  assert.ok(out.rules.indexOf(zoom.at(-1)) < out.rules.indexOf('GEOIP,CN,Country-China'));
 });
 
 test('only explicitly bounded rules enter, after bridge rules and before the final catch-alls', () => {
@@ -294,7 +295,17 @@ test('only explicitly bounded rules enter, after bridge rules and before the fin
   const post = 'DOMAIN-SUFFIX,omega.invalid,Proxy';
   const input = [...pre, start, 'DOMAIN,airport.invalid,DIRECT', 'MATCH,DIRECT', end, post];
   const out = run({rules:input});
-  assert.deepEqual(plain(out.rules), plain([...base.slice(0,6),...pre,...base.slice(6,-2),post,...base.slice(-2)]));
+  const speed = base.findIndex(r=>r.startsWith('AND,((RULE-SET,Sukka-Speedtest') && r.endsWith(',Speedtest'));
+  assert.ok(speed>6);
+  assert.deepEqual(plain(out.rules.slice(0,speed+pre.length)),plain([...base.slice(0,6),...pre,...base.slice(6,speed)]));
+  const fallback=out.rules.slice(speed+pre.length,-5);
+  assert.equal(fallback.length,base.length-speed-4);
+  fallback.forEach((r,i)=>{
+    const first=base[speed+2+i];
+    assert.ok(r.includes('Sukka-Speedtest') && r.includes('Sukka-Download') && r.includes('NOT,'));
+    assert.ok(r.includes(first.slice(0,first.lastIndexOf(','))) && r.endsWith(first.slice(first.lastIndexOf(','))));
+  });
+  assert.deepEqual(plain(out.rules.slice(-5)),plain([post,...base.slice(speed,speed+2),...base.slice(-2)]));
   checkGroups(out);
 });
 
@@ -348,103 +359,95 @@ test('each rule source has a unique file, an HTTPS URL and a consumer, including
   assert.deepEqual(new Set(Object.keys(sources)),used);
   const paths = new Set(), urls = new Set();
   for (const [name,p] of Object.entries(sources)) {
+    if (p.type==='inline') {
+      assert.ok(['ipcidr','domain'].includes(p.behavior) && p.payload.length,name);
+      assert.ok(!p.url && !p.path,name);
+      continue;
+    }
     assert.equal(p.type,'http');
     assert.equal(p.interval,86400);
-    assert.equal(p.proxy,'Proxy');
+    const direct=/^https:\/\/(assets.zoom.us|cdn.jsdelivr.net|ruleset.skk.moe)\//.test(p.url) && name!=='Netflix_Supplement-CDN';
+    assert.equal(p.proxy,direct?'DIRECT':'Proxy',name);
     assert.equal(new URL(p.url).protocol,'https:');
     assert.ok(!paths.has(p.path) && !urls.has(p.url),name);
     paths.add(p.path);
     urls.add(p.url);
     if (p.format !== 'mrs') continue;
-    const ip = name.startsWith('GeoIPMRS-');
-    const file = (ip ? 'geoip/' : 'geosite/') + name.split('-').slice(1).join('-') + '.mrs';
-    assert.equal(p.path,'./ruleset/' + file);
-    assert.equal(p.url,'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/' + file);
-    assert.equal(p.behavior, ip ? 'ipcidr' : 'domain');
+    assert.ok(p.path.endsWith('.mrs'));
+    assert.ok(p.behavior==='ipcidr'||p.behavior==='domain',name);
+    if (/^Geo(Site|IP)MRS-/.test(name)) {
+      const kind=name.startsWith('GeoIPMRS-')?'ipcidr':'domain';
+      assert.equal(p.behavior,kind);
+      assert.ok(p.url.includes('MetaCubeX/meta-rules-dat'),name);
+    }
   }
+  assert.equal(paths.size,79);
   assert.equal(out['geo-auto-update'],true);
   assert.equal(out['geo-update-interval'],24);
 });
 
-test('Copilot products are independent of GitHub, Bing and general Microsoft traffic', () => {
-  const out = run({proxies:[node('AI-GitHubCopilot'),node('TW01')]});
+function position(rules,fragment,group) {
+  const i=rules.findIndex(r=>r.includes(fragment)&&r.endsWith(','+group));
+  assert.ok(i>=0,fragment+' -> '+group);
+  return i;
+}
+
+test('Copilot products keep separate selectors ahead of GitHub, Bing and Microsoft',()=>{
+  const out=run({proxies:[node('AI-GitHubCopilot'),node('TW01')]});
   checkGroups(out);
-  assert.ok(!out.proxies.some(n => n.name === 'AI-GitHubCopilot'));
-  const rules = compactRules(out);
-  const general = 'GEOSITE,category-ai-!cn,AI-GlobalAI';
-  const microsoft = 'GEOSITE,microsoft,Apps-Microsoft';
-  ordered(rules,'RULE-SET,GeoSiteMRS-github-copilot,AI-GitHubCopilot',
-    'DOMAIN,origin-tracker.githubusercontent.com,AI-GitHubCopilot',
-    'DOMAIN-WILDCARD,production-copilot-host-*.webpubsub.azure.com,AI-GitHubCopilot',
-    general,'RULE-SET,GeoSiteMRS-github,Tool-GitHub',microsoft);
-  ordered(rules,'AND,((RULE-SET,GeoSiteMRS-bing),(GEOSITE,category-ai-!cn)),AI-Copilot',
-    'DOMAIN,sydney.bing.com,AI-Copilot',general,'RULE-SET,GeoSiteMRS-bing,Tool-BingEdge',microsoft);
-  assert.ok(!rules.some(r => /,(github\.com|api\.github\.com|www\.bing\.com|edgeservices\.bing\.com),AI-/.test(r)));
-  assert.ok(!Object.hasOwn(out['rule-providers'],'Copilot_Domain'));
+  assert.ok(!out.proxies.some(n=>n.name==='AI-GitHubCopilot'));
+  const r=compactRules(out);
+  ordered(r,'RULE-SET,GeoSiteMRS-github-copilot,AI-GitHubCopilot',
+    'RULE-SET,Copilot_Domain,AI-Copilot','RULE-SET,GlobalAI_Supplement,AI-GlobalAI',
+    'RULE-SET,GeoSiteMRS-github,Tool-GitHub','RULE-SET,GeoSiteMRS-bing,Tool-BingEdge');
+  assert.ok(position(r,'production-copilot-host-','AI-GitHubCopilot') < position(r,'GeoSiteMRS-microsoft','Apps-Microsoft'));
+  assert.ok(!r.some(t=>/,(github\.com|api\.github\.com|www\.bing\.com|edgeservices\.bing\.com),AI-/.test(t)));
 });
 
-test('AI services win over catch-alls and shared OpenAI dependencies require a client process', () => {
-  const rules = compactRules(run());
-  const general = 'GEOSITE,category-ai-!cn,AI-GlobalAI';
-  for (const specific of ['GEOSITE,openai,AI-OpenAI','RULE-SET,GeoSiteMRS-anthropic,AI-Claude',
-    'RULE-SET,GeoSiteMRS-google-deepmind,AI-Gemini','RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI']) {
-    ordered(rules,specific,general,'GEOSITE,google,Apps-Google');
-  }
-  ordered(rules,'RULE-SET,GeoSiteMRS-xai,AI-Grok','RULE-SET,GeoSiteMRS-twitter,Social-Twitter',general);
-  const shared = rules.filter(r => /js\.stripe\.com|challenges\.cloudflare\.com|intercom\.io|cdn\.workos\.com/.test(r));
-  assert.equal(shared.length,1);
-  assert.ok(shared[0].startsWith('AND,') && shared[0].endsWith(',AI-OpenAI'));
-  for (const app of ['ChatGPT','Codex','codex']) assert.ok(shared[0].includes('(PROCESS-NAME,' + app + ')'));
-  assert.ok(!rules.some(r => /IP-ASN,20473|DOMAIN-SUFFIX,(stripe\.com|sentry\.io|cloudflare\.com),/.test(r)));
+test('AI services precede the general category and shared dependencies require a client process',()=>{
+  const out=run(), r=compactRules(out);
+  const general=position(r,'category-ai-!cn','AI-GlobalAI');
+  for (const [k,g] of [['openai','AI-OpenAI'],['anthropic','AI-Claude'],['google-deepmind','AI-Gemini'],['apple-intelligence','AI-AppleAI']])
+    assert.ok(position(r,k,g)<general);
+  const shared=r.find(s=>s.startsWith('AND,') && s.includes('OpenAI_Shared') && s.includes('PROCESS-NAME,ChatGPT') && s.endsWith(',AI-OpenAI'));
+  for (const app of ['ChatGPT','ChatGPT.exe','Codex','Codex.exe']) assert.ok(shared.includes('(PROCESS-NAME,'+app+')'));
+  assert.ok(out['rule-providers'].OpenAI_Shared.payload.includes('js.stripe.com'));
+  assert.ok(!r.some(s=>/IP-ASN,20473|DOMAIN-SUFFIX,(stripe\.com|sentry\.io|cloudflare\.com),/.test(s)));
+  assert.equal(r.filter(s=>s.includes('OpenAI_Voice_IP')).length,1);
 });
 
-test('Telegram uses the official CIDR feed and WhatsApp and Meta AI precede common Meta endpoints', () => {
-  const out = run(), rules = compactRules(out);
-  const tg = out['rule-providers']['Telegram-CIDR'];
+test('Telegram uses the official feed and Meta AI and WhatsApp precede Facebook',()=>{
+  const out=run(),r=compactRules(out), tg=out['rule-providers']['Telegram-CIDR'];
   assert.equal(tg.url,'https://core.telegram.org/resources/cidr.txt');
   assert.equal(tg.format,'text');
   assert.equal(tg.behavior,'ipcidr');
-  ordered(rules,'RULE-SET,GeoSiteMRS-telegram,Social-Telegram','RULE-SET,Telegram-CIDR,Social-Telegram,no-resolve');
-  ordered(rules,'RULE-SET,GeoSiteMRS-meta-ai,AI-GlobalAI','RULE-SET,GeoSiteMRS-whatsapp,Social-WhatsApp',
-    'PROCESS-NAME,WhatsApp,Social-WhatsApp','RULE-SET,GeoSiteMRS-facebook,Social-Facebook',
-    'RULE-SET,GeoSiteMRS-instagram,Social-Facebook','RULE-SET,GeoSiteMRS-messenger,Social-Facebook',
-    'RULE-SET,GeoIPMRS-facebook,Social-Facebook,no-resolve');
-  for (const name of ['Telegram_Do_Resolve','Whatsapp_Do_Resolve','Facebook_Do_Resolve']) {
-    assert.ok(!Object.hasOwn(out['rule-providers'],name));
-  }
+  ordered(r,'RULE-SET,GeoSiteMRS-meta-ai,AI-GlobalAI','RULE-SET,GeoSiteMRS-whatsapp,Social-WhatsApp',
+    'RULE-SET,GeoSiteMRS-facebook,Social-Facebook','RULE-SET,GeoSiteMRS-instagram,Social-Facebook',
+    'RULE-SET,GeoSiteMRS-messenger,Social-Facebook','RULE-SET,GeoSiteMRS-telegram,Social-Telegram',
+    'RULE-SET,Telegram-CIDR,Social-Telegram','RULE-SET,GeoIPMRS-facebook,Social-Facebook');
+  assert.ok(position(r,'PROCESS-NAME,WhatsApp','Social-WhatsApp')<position(r,'GeoSiteMRS-facebook','Social-Facebook'));
 });
 
-test('dedicated GitHub, Reddit and Office hosts precede broader CDN suffixes', () => {
-  const rules = compactRules(run());
-  for (const [specific, broad] of [
-    ['DOMAIN-SUFFIX,reddituploads.com.cdn-cf.dropbox.com,Social-Reddit', 'RULE-SET,GeoSiteMRS-dropbox,Drive-Dropbox'],
-    ['DOMAIN,github-avatars.oss-cn-hongkong.aliyuncs.com,Tool-GitHub', 'RULE-SET,GeositeCN_Domain,Country-China'],
-    ['DOMAIN-SUFFIX,microsoft.com.edgesuite.net,Apps-Microsoft', 'RULE-SET,Apple_Domain,Apps-Apple']
-  ]) {
-    ordered(rules, specific, broad);
-    assert.equal(rules.filter(r => r === specific).length, 1);
-  }
+test('News hosts are exact and Mac-only, Windows keeps the regular Apple group',()=>{
+  const input={proxies:['US01','HK01'].map(node),'external-controller-unix':'/private/var/folders/example/mihomo.sock'};
+  const m=run(input), w=run({...input,'external-controller-pipe':'pipe'});
+  checkGroups(m);checkGroups(w);
+  const names=m['rule-providers'].AppleNews_Domain.payload;
+  assert.equal(names.length,11);
+  assert.deepEqual(plain(names.filter(k=>!k.startsWith('+.'))),['gateway.icloud.com','gateway.fe2.apple-dns.net']);
+  for(const n of ['News-Apple','AI-AppleAI']) assert.equal(groups(m)[n]['default-selected'],'America');
+  assert.ok(!groups(w)['News-Apple'] && !w['rule-providers'].AppleNews_Domain);
+  assert.equal(groups(w)['AI-AppleAI']['default-selected'],'DIRECT');
+  assert.ok(position(m.rules,'AppleNews_Domain','News-Apple')<position(m.rules,'Apple_Domain','Apps-Apple'));
 });
 
-test('shared logins, cloud storage, games, video and measurement endpoints retain distinct routes', () => {
-  const out = run(), rules = compactRules(out);
-  ordered(rules,'DOMAIN,login.live.com,Apps-Microsoft','GEOSITE,onedrive,Drive-OneDrive',
-    'PROCESS-NAME,OneDrive,Drive-OneDrive','RULE-SET,GeoSiteMRS-xbox,Game-Xbox',
-    'GEOSITE,epicgames,Game-Epic','GEOSITE,microsoft,Apps-Microsoft');
-  ordered(rules,'DOMAIN,drive.googleapis.com,Drive-GoogleDrive','PROCESS-NAME,GoogleDriveFS,Drive-GoogleDrive',
-    'DOMAIN,music.youtube.com,Audio-YouTubeMusic','RULE-SET,GeoSiteMRS-youtube,Video-YouTube','GEOSITE,google,Apps-Google');
-  ordered(rules,'GEOSITE,category-speedtest,Speedtest','DOMAIN-SUFFIX,oca.nflxvideo.net,Speedtest',
-    'RULE-SET,GeositeCN_Domain,Country-China','GEOSITE,netflix,Video-Netflix','GEOSITE,disney,Video-DisneyPlus');
-  ordered(rules,'DOMAIN,www.amazon.com,Apps-Amazon','DOMAIN-SUFFIX,media-amazon.com,Apps-Amazon',
-    'RULE-SET,GeoSiteMRS-primevideo,Video-PrimeVideo','RULE-SET,GeoSiteMRS-hbo,Video-HBO','GEOSITE,amazon,Apps-Amazon');
-  ordered(rules,'RULE-SET,GeoSiteMRS-internet-archive,Drive-InternetArchive',
-    'RULE-SET,WaybackMachine_IP,Drive-InternetArchive,no-resolve');
-  for (const m of ['wikimedia,News-Wikipedia','signal,Social-Signal','notion,Tool-Notion']) {
-    assert.ok(rules.includes('RULE-SET,GeoSiteMRS-' + m));
-  }
-  for (const name of ['OpenAI_Do_Resolve','Grok_Domain','Claude_Do_Resolve','Gemini_Domain',
-    'GoogleDrive_Do_Resolve','Xbox_Do_Resolve','Netflix_Do_Resolve','Disney_Do_Resolve','HBO_Do_Resolve',
-    'PrimeVideo_Do_Resolve','Amazon_Do_Resolve','MicrosoftAPPs_Domain','GitHub_Do_Resolve']) {
-    assert.ok(!Object.hasOwn(out['rule-providers'],name));
-  }
+test('platform, app, speed and download exceptions survive China fallback',()=>{
+  const r=compactRules(run());
+  const china=position(r,'Sukka-Download','Country-China');
+  assert.ok(r[china].includes('NOT,')&&r[china].includes('Sukka-Speedtest'));
+  for(const group of ['Apps-Google','Apps-Amazon','Apps-Microsoft','Finance-PayPal','Tool-GitHub'])
+    assert.ok(position(r,'',group)<china);
+  assert.ok(position(r,'Sukka-Speedtest','Speedtest')<position(r,'Sukka-Download','Download'));
+  assert.ok(position(r,'Sukka-Download','Download')<r.indexOf('GEOIP,CN,Country-China'));
+  assert.equal(r.at(-1),'MATCH,Final');
 });
