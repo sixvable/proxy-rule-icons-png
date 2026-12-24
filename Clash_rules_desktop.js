@@ -126,7 +126,7 @@ function main(config, profileName) {
     [0,"Social-Discord",icon("Discord"),fullMenu],
     [0,"Social-LinkedIn",icon("Linkedin"),fullMenu],
     [0,"News-Wikipedia","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/news-wikipedia.png",fullMenu],
-    [0,"AI-AppleAI","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/ai-apple-siri.png",fullMenu],
+    [0,"AI-AppleAI","https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@d0fbf966d05a8c2ebbd4f5f8ef60bbd845cfe8ee/icons/ai-apple-siri.png",fullMenu],
     [0,"AI-OpenAI","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/cf/c8/33/cfc83360-f210-5c47-cee1-ef9458924dfa/AppIcon-0-0-1x_U007epad-0-0-0-1-0-P3-85-220.png/512x512bb.jpg",fullMenu],
     [0,"AI-Grok","https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/4f/c6/8b4fc632-ad34-0bf5-6003-0fa5a4723145/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-P3-0-85-220.png/512x512bb.jpg",fullMenu],
     [0,"Social-Twitter",icon("X"),fullMenu],

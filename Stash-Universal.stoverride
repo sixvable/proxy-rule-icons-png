@@ -1827,7 +1827,7 @@ proxy-groups: #!replace
   - DIRECT
   interval: -1
 - name: AI-AppleAI
-  icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/ai-apple-siri.png
+  icon: https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@d0fbf966d05a8c2ebbd4f5f8ef60bbd845cfe8ee/icons/ai-apple-siri.png
   type: select
   proxies:
   - America

@@ -213,8 +213,8 @@
   {
     "name": "ai-apple-siri",
     "file": "icons/ai-apple-siri.png",
-    "source": "https://github.com/yushu-ing/MacOverseas/blob/801cfdf294fcbcf7802dfe272beccde037b7dbab/Sources/LaunchpadViews.swift#L24",
-    "jsdelivr": "https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/ai-apple-siri.png",
-    "origin": "macOS /System/Applications/Siri.app/Contents/Resources/AppIcon.icns (ic13, Apple)"
+    "source": "https://support.apple.com/guide/mac-help/siri-ai-use-the-siri-app-q7ny3g54v9lk/mac",
+    "jsdelivr": "https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@d0fbf966d05a8c2ebbd4f5f8ef60bbd845cfe8ee/icons/ai-apple-siri.png",
+    "origin": "macOS /System/Applications/Siri AI.app/Contents/Resources/AppIcon.icns (ic13, Apple)"
   }
 ]

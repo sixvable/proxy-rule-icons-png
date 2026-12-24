@@ -218,8 +218,8 @@ append:
 
 | 文件 | 本版固定下载 | SHA-256 |
 | --- | --- | --- |
-| 桌面 JS | [v2026.12.24.6](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/v2026.12.24.6/Clash_rules_desktop.js) | `9a594d2028777dc4e1a304d42743d4af7c15dbf29e9d653f40d9d2d6061a3f01` |
-| Stash 覆写 | [v2026.12.24.6](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/v2026.12.24.6/Stash-Universal.stoverride) | `0b4bb8e9ab5f6fe1137340bf104f7c02d0f5673100211398c7b8213c08913927` |
+| 桌面 JS | [v2026.12.24.6](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/v2026.12.24.6/Clash_rules_desktop.js) | `095ac48d94e93830f97804928ef3ade51b7938d54da3d65877a01c58e459eb1a` |
+| Stash 覆写 | [v2026.12.24.6](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/v2026.12.24.6/Stash-Universal.stoverride) | `3ebbc528666fbe2080b3dc53a567010d3972aa78278c1a3a4558d5ebb65327d9` |
 
 更新时使用页首的最新版链接。回退时从[版本记录](https://github.com/sixvable/proxy-rule-icons-png/commits/main/VERSION)选择对应提交，按安装步骤替换同一版本的文件，或恢复自己的备份。固定链接锁定配置内容，上游在线规则数据仍按各自周期更新。
 
