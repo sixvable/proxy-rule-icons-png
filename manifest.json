@@ -202,5 +202,19 @@
     "file": "icons/remote-rustdesk.png",
     "source": "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/rustdesk.svg",
     "jsdelivr": "https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/remote-rustdesk.png"
+  },
+  {
+    "name": "news-apple",
+    "file": "icons/news-apple.png",
+    "source": "https://github.com/yushu-ing/MacOverseas/blob/801cfdf294fcbcf7802dfe272beccde037b7dbab/Sources/LaunchpadViews.swift#L26",
+    "jsdelivr": "https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/news-apple.png",
+    "origin": "macOS /System/Applications/News.app/Contents/Resources/AppIcon.icns (ic13, Apple)"
+  },
+  {
+    "name": "ai-apple-siri",
+    "file": "icons/ai-apple-siri.png",
+    "source": "https://github.com/yushu-ing/MacOverseas/blob/801cfdf294fcbcf7802dfe272beccde037b7dbab/Sources/LaunchpadViews.swift#L24",
+    "jsdelivr": "https://cdn.jsdelivr.net/gh/sixvable/proxy-rule-icons-png@main/icons/ai-apple-siri.png",
+    "origin": "macOS /System/Applications/Siri.app/Contents/Resources/AppIcon.icns (ic13, Apple)"
   }
 ]
