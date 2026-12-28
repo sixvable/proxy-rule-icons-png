@@ -6,7 +6,7 @@
 name: 通用分流｜Fake IP C
 desc: Stash 5.1+ · iPhone / iPad。沿用原订阅节点。支持独立下载、测速及五地 Smart。请单独启用这一份完整分流覆写。
 category: 自用分流
-version: 2026.12.24.6
+version: 2026.12.28.1
 arguments-version: 1
 arguments:
   test_interval:
@@ -70,6 +70,11 @@ dns:
   - https://8.8.8.8/dns-query
   - https://1.1.1.1/dns-query
   nameserver-policy: #!replace
+    # 仅为两个 Apple TV 点播主机指定上游，直播及其他 CDN 沿用原解析策略。
+    vod-ap-aoc.tv.apple.com:
+    - https://cloudflare-dns.com/dns-query
+    vod-ap1-aoc.tv.apple.com:
+    - https://cloudflare-dns.com/dns-query
     geosite:private:
     - system
     rule-set:Lan_Supplement:
@@ -2562,6 +2567,10 @@ rule-providers: #!replace
     type: inline
     behavior: domain
     payload:
+    - sps-media.apple.com
+    - sps-media-anon.itunes.apple.com
+    - play-edge-anon.itunes.apple.com
+    - play-anon.itunes.apple.com
     - tv.g.apple.com
     - ocvideo.apple.com
     - hls-svod.itunes.apple.com
@@ -3897,7 +3906,16 @@ rules: #!replace
 - AND,((NETWORK,udp),(DST-PORT,123)),DIRECT
 - DOMAIN,captive.apple.com,DIRECT
 - RULE-SET,Tracker_Domain,REJECT-DROP,pre-matching
+- DOMAIN,dyp2p-ali.douyucdn.cn,REJECT
+- DOMAIN,dyp2p-hw.douyucdn.cn,REJECT
+- DOMAIN,p2pchunk-hw.douyucdn.cn,REJECT
+- DOMAIN,p2pchunk-table.douyucdn.cn,REJECT
+- DOMAIN,p2pchunk-ws.douyucdn.cn,REJECT
+- DOMAIN,p2plive-ali.douyucdn.cn,REJECT
+- DOMAIN,p2plive-ws.douyucdn.cn,REJECT
 - RULE-SET,ChinaDNS_Domain,DIRECT
+# 保持“DNS 遵循分流规则”开启。该主机的 443 连接均跟随视频组，通用上游仍用 1.1.1.1 和 8.8.8.8。
+- AND,((DOMAIN,cloudflare-dns.com),(DST-PORT,443)),Video-AppleTV
 - RULE-SET,GlobalDNS_Domain,Proxy
 
 # 应用分类取自 C 版桌面规则。手机的 Apple TV 流量由视频策略组处理。

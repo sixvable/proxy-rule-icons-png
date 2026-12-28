@@ -271,6 +271,18 @@ test('node DNS and dialers reject missing regions and restore them on the next s
   assert.equal(groups(restored)['AI-OpenAI']['default-selected'],'TaiWan');
 });
 
+test('Apple TV DoH follows the video selector for only two VOD hosts', () => {
+  for (const cfg of [{}, {'external-controller-unix':'/var/folders/example/ctrl.sock'}]) {
+    const policy = run(cfg).dns['nameserver-policy'];
+    const hosts = Object.keys(policy).filter(k=>policy[k].some(s=>s.endsWith('#Video-AppleTV')));
+    assert.deepEqual(hosts.sort(), ['vod-ap-aoc.tv.apple.com','vod-ap1-aoc.tv.apple.com']);
+    for (const h of hosts) {
+      assert.deepEqual(plain(policy[h]), ['https://cloudflare-dns.com/dns-query#Video-AppleTV']);
+    }
+    assert.equal(Object.hasOwn(policy,'+.tv.apple.com'), false);
+  }
+});
+
 test('Zoom stays ahead of general China routing, subtitle bridge and DNS defaults remain intact', () => {
   const out = run();
   const g = groups(out);

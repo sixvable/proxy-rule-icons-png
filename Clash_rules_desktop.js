@@ -1,9 +1,9 @@
-// @version 2026.12.24.6
-// 2026-12-24 · macOS / Windows · Fake IP 精简版 C · Clash Verge Rev 2.6.0 / Mihomo 1.19.35
+// @version 2026.12.28.1
+// 2026-12-28 · macOS / Windows · Fake IP 精简版 C · Clash Verge Rev 2.6.0 / Mihomo 1.19.35
 // 完整桌面扩展脚本。全局扩展配置为 {}。TUN、顶层 IPv6 和 DNS 劫持由 Verge 管理。
 // 专属域名、客户端和平台规则优先于新增测速与下载。国内域名分类对这两份清单让行，IP 和 ASN 只补查未分类流量。
 // 主机归属和防火墙放行清单分开判断。共享的证书、登录、验证和云地址不能代表单一服务。
-// 国内 DNS 直连，境外 DNS 使用 Proxy。保留订阅自带的节点解析策略。
+// 国内 DNS 直连，境外 DNS 默认使用 Proxy。Apple TV 两个点播域名的 Cloudflare DoH 跟随 Video-AppleTV。保留订阅自带的节点解析策略。
 // 规则每 24 小时更新。优先复用磁盘缓存。首次使用时请确认在线规则已加载。
 // 语音 IP 及常用的 52 份在线表完全由上游提供。其余补充表按需保留短名单。
 // 完整脚本，单独启用。保留本地网络、DNS、语音端口及手写规则的原优先级。测速与下载重叠时优先测速。
@@ -371,6 +371,8 @@ function main(config, profileName) {
   ]);
   // 服务专用补充。上级域属于 CDN、对象存储或身份平台时优先精确匹配。
   domains("AppleTV_Supplement", [
+    "sps-media.apple.com", "sps-media-anon.itunes.apple.com",
+    "play-edge-anon.itunes.apple.com", "play-anon.itunes.apple.com",
     "tv.g.apple.com", "ocvideo.apple.com", "hls-svod.itunes.apple.com", "hls-amt-ve.itunes.g.aaplimg.com",
     "hls-svod-ve.itunes.g.aaplimg.com", "linear.tv.apple.com.edgesuite.net",
     "uts-api.itunes.apple.com.edgesuite.net", "tv-cdn.itunes-apple.com.akadns.net",
@@ -762,7 +764,10 @@ function main(config, profileName) {
     "https://dns.google/dns-query#Proxy",
     "https://cloudflare-dns.com/dns-query#Proxy"
   ];
+  var appleTVDoh = ["https://cloudflare-dns.com/dns-query#Video-AppleTV"];
   var dnsPolicy = {
+    "vod-ap-aoc.tv.apple.com": appleTVDoh.slice(),
+    "vod-ap1-aoc.tv.apple.com": appleTVDoh.slice(),
     "geosite:private": ["system"],
     "rule-set:Lan_Supplement": ["system"],
     "rule-set:CN_ExcludeTLD": globalDoh.slice(),
@@ -963,6 +968,13 @@ function main(config, profileName) {
       "AND,((NETWORK,UDP),(DST-PORT,123)),DIRECT",
       "OR,((DOMAIN,captive.apple.com),(DOMAIN-SUFFIX,msftconnecttest.com),(DOMAIN-SUFFIX,msftncsi.com)),DIRECT",
       "RULE-SET,Tracker_Domain,REJECT-DROP",
+      "DOMAIN,dyp2p-ali.douyucdn.cn,REJECT",
+      "DOMAIN,dyp2p-hw.douyucdn.cn,REJECT",
+      "DOMAIN,p2pchunk-hw.douyucdn.cn,REJECT",
+      "DOMAIN,p2pchunk-table.douyucdn.cn,REJECT",
+      "DOMAIN,p2pchunk-ws.douyucdn.cn,REJECT",
+      "DOMAIN,p2plive-ali.douyucdn.cn,REJECT",
+      "DOMAIN,p2plive-ws.douyucdn.cn,REJECT",
       "RULE-SET,ChinaDNS_Domain,DIRECT",
       "RULE-SET,GlobalDNS_Domain,Proxy",
 

@@ -23,7 +23,7 @@ test('the published page embeds the current matcher, template, configs and sourc
   assert.match(html,/connect-src 'none'/);
   const md=read('README.md');
   assert.equal(db.version,read('VERSION').trim());
-  assert.deepEqual(clients.map(c=>[c.name,c.rules.length]),[['macOS',175],['Windows',173],['Stash',139]]);
+  assert.deepEqual(clients.map(c=>[c.name,c.rules.length]),[['macOS',182],['Windows',180],['Stash',147]]);
   for(const c of clients) {
     const src=read(c.file), lines=src.split('\n');
     assert.equal(c.hash,crypto.createHash('sha256').update(src).digest('hex'),'Refresh snapshot for '+c.file);
@@ -66,6 +66,34 @@ test('application, platform, CDN and speed rules across three platforms',()=>{
   }
   assert.deepEqual(winners('paypal.cn'),Array(3).fill('Finance-PayPal'));
   assert.deepEqual(winners('dl.google.com'),Array(3).fill('Apps-Google'));
+});
+
+test('Apple TV VOD, live and session routes work without process names and preserve desktop subtitles',()=>{
+  for(const h of ['sps-media.apple.com','sps-media-anon.itunes.apple.com',
+    'play-edge-anon.itunes.apple.com','play-anon.itunes.apple.com','vod-ap-aoc.tv.apple.com',
+    'vod-ap1-aoc.tv.apple.com','vod-ak-aoc.tv.apple.com','vod-fa-aoc.tv.apple.com',
+    'linear.tv.apple.com','linear-ak-aoc.tv.apple.com']) {
+    assert.deepEqual(winners(h), Array(3).fill('Video-AppleTV'), h);
+  }
+  for(const h of ['uts-api.itunes.apple.com','hls-amt.itunes.apple.com']) {
+    assert.deepEqual(winners(h),['Apple TV 双语字幕','Apple TV 双语字幕','Video-AppleTV']);
+  }
+  for(const h of ['play.itunes.apple.com','s.mzstatic.com']) {
+    assert.deepEqual(winners(h),Array(3).fill('Apps-Apple'));
+  }
+  assert.deepEqual(winners('cloudflare-dns.com',{port:443}),['Proxy','Proxy','Video-AppleTV']);
+  assert.deepEqual(winners('cloudflare-dns.com',{port:853}),Array(3).fill('Proxy'));
+  for(const h of ['family.cloudflare-dns.com','1.1.1.1','8.8.8.8']) {
+    assert.deepEqual(winners(h,{port:443}),Array(3).fill('Proxy'));
+  }
+});
+
+test('only named Douyu P2P hosts take the dedicated reject rules',()=>{
+  for(const label of ['dyp2p-ali','dyp2p-hw','p2pchunk-hw','p2pchunk-table','p2pchunk-ws',
+    'p2plive-ali','p2plive-ws']) {
+    assert.deepEqual(winners(label+'.douyucdn.cn'),Array(3).fill('REJECT'));
+  }
+  assert.ok(winners('www.douyucdn.cn').every(g=>g!=='REJECT'));
 });
 
 test('URL parsing, subdomain boundaries, wildcards, regex, pre-matching and client-specific behavior',()=>{

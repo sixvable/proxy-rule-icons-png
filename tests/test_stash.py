@@ -107,6 +107,22 @@ class StashTests(unittest.TestCase):
             self.assertEqual(p["interval"], "${args.rule_interval}")
         self.assertEqual(sets["Telegram-CIDR"]["url"], "https://core.telegram.org/resources/cidr.txt")
 
+    def test_apple_tv_dns(self):
+        dns = CFG["dns"]
+        self.assertTrue(CFG["arguments"]["dns_follow_rule"]["default"])
+        self.assertEqual(dns["follow-rule"], "${args.dns_follow_rule}")
+        self.assertEqual(dns["nameserver"], ["https://8.8.8.8/dns-query", "https://1.1.1.1/dns-query"])
+        policy = dns["nameserver-policy"]
+        hosts = {"vod-ap-aoc.tv.apple.com", "vod-ap1-aoc.tv.apple.com"}
+        self.assertEqual({h for h in policy if h.endswith("tv.apple.com")}, hosts)
+        for host in hosts:
+            self.assertEqual(policy[host], ["https://cloudflare-dns.com/dns-query"])
+        rule = "AND,((DOMAIN,cloudflare-dns.com),(DST-PORT,443)),Video-AppleTV"
+        self.assertLess(RULES.index(rule), RULES.index("RULE-SET,GlobalDNS_Domain,Proxy"))
+        self.assertEqual(GROUPS["Video-AppleTV"]["proxies"][0], "DIRECT")
+        self.assertIn("America", GROUPS["Video-AppleTV"]["proxies"])
+        self.assertNotIn("#Video-AppleTV", TEXT)
+
     def test_mobile_settings(self):
         self.assertEqual(set(CFG["arguments"]), {"test_interval", "test_tolerance", "dns_follow_rule", "rule_interval"})
         self.assertIn("proxy-server-nameserver: #!append", TEXT)
