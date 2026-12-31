@@ -156,6 +156,24 @@ class StashTests(unittest.TestCase):
         self.assertLess(pos("Sukka-Download", "Download"), RULES.index("GEOIP,CN,Country-China"))
         self.assertIn("RULE-SET,Telegram-CIDR,Social-Telegram", RULES)
 
+    def test_apple_ai_suffixes(self):
+        hosts = CFG["rule-providers"]["AppleAI_Supplement"]["payload"]
+        for name in ("apple-relay.apple.com", "apple-relay.cloudflare.com",
+                     "apple-relay.fastly-edge.com", "apple-relay.mask.apple-dns.net",
+                     "cp4.cloudflare.com"):
+            self.assertEqual(hosts.count("+." + name), 1)
+            self.assertNotIn(name, hosts)
+        self.assertIn("mask-api.fe2.apple-dns.net", hosts)
+        self.assertNotIn("mask-api.icloud.com", hosts)
+        self.assertNotIn("DOMAIN,gspe1-ssl.ls.apple.com,AI-AppleAI", RULES)
+        priority = RULES.index("RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI")
+        for name in ("ls.apple.com", "mask.icloud.com", "mask-h2.icloud.com",
+                     "mask-api.icloud.com", "mask-api.fe.apple-dns.net",
+                     "mask.apple-dns.net", "mask-t.apple-dns.net"):
+            rule = "DOMAIN-SUFFIX," + name + ",AI-AppleAI"
+            self.assertEqual(RULES.count(rule), 1)
+            self.assertLess(RULES.index(rule), priority)
+
     def test_version_and_news(self):
         self.assertEqual(CFG["version"], (ROOT / "VERSION").read_text().strip())
         news = CFG["rule-providers"]["AppleNews_Domain"]

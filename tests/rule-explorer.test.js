@@ -23,7 +23,7 @@ test('the published page embeds the current matcher, template, configs and sourc
   assert.match(html,/connect-src 'none'/);
   const md=read('README.md');
   assert.equal(db.version,read('VERSION').trim());
-  assert.deepEqual(clients.map(c=>[c.name,c.rules.length]),[['macOS',194],['Windows',180],['Stash',147]]);
+  assert.deepEqual(clients.map(c=>[c.name,c.rules.length]),[['macOS',194],['Windows',180],['Stash',153]]);
   for(const c of clients) {
     const src=read(c.file), lines=src.split('\n');
     assert.equal(c.hash,crypto.createHash('sha256').update(src).digest('hex'),'Refresh snapshot for '+c.file);
@@ -137,20 +137,35 @@ test('both News gateways are exact, and Windows keeps its own Apple defaults',()
   assert.throws(()=>api.target('example.org',{asn:'ASx'}));
 });
 
-test('macOS routes Siri processes, PCC subdomains and Apple location and relay hosts',()=>{
+test('macOS and Stash route both relay and location suffixes over TCP and UDP',()=>{
   const ai='AI-AppleAI';
-  for(const suffix of ['ls.apple.com','mask.icloud.com','mask-h2.icloud.com',
-    'mask-api.icloud.com','mask-api.fe.apple-dns.net','mask.apple-dns.net','mask-t.apple-dns.net']){
+  const shared=['ls.apple.com','mask.icloud.com','mask-h2.icloud.com','mask-api.icloud.com',
+    'mask-api.fe.apple-dns.net','mask.apple-dns.net','mask-t.apple-dns.net'];
+  const relays=['apple-relay.apple.com','apple-relay.cloudflare.com',
+    'apple-relay.fastly-edge.com','apple-relay.mask.apple-dns.net','cp4.cloudflare.com'];
+  for(const suffix of [...shared,...relays]) {
     for(const host of [suffix,'test.'+suffix]) {
-      const [mac,win]=trace(host);
-      assert.equal(mac[0].rule.raw,'DOMAIN-SUFFIX,'+suffix+','+ai,host);
-      assert.notEqual(win[0].rule.group,ai,host);
+      for(const network of ['tcp','udp']) {
+        const [mac,win,stash]=trace(host,{network,port:443});
+        for(const hits of [mac,stash]) {
+          assert.equal(hits[0].rule.group,ai,host+' '+network);
+          if(shared.includes(suffix))
+            assert.equal(hits[0].rule.raw,'DOMAIN-SUFFIX,'+suffix+','+ai,host);
+        }
+        if(shared.includes(suffix))assert.notEqual(win[0].rule.group,ai,host);
+      }
     }
   }
-  for(const suffix of ['apple-relay.apple.com','apple-relay.cloudflare.com',
-    'apple-relay.fastly-edge.com','apple-relay.mask.apple-dns.net','cp4.cloudflare.com']) {
-    assert.equal(winners('test.'+suffix,{network:'udp',port:443})[0],ai,suffix);
+  for(const h of ['gspe1-ssl.ls.apple.com','gspe21-ssl.ls.apple.com','mask-api.fe2.apple-dns.net']){
+    assert.deepEqual(winners(h),[ai,'Apps-Apple',ai],h);
   }
+  for(const h of ['other.mask-api.fe2.apple-dns.net','notls.apple.com','notmask.icloud.com']){
+    assert.deepEqual(winners(h),Array(3).fill('Apps-Apple'),h);
+  }
+});
+
+test('Siri process rules are specific to macOS',()=>{
+  const ai='AI-AppleAI';
   for(const process of ['assistantd','Siri','SiriPreferenceExtension',
     'BlackPowderInferenceExtension','generativeexperiencesd','modelmanagerd']){
     const [mac,win,stash]=trace('example.org',{process,asn:'AS714'});
@@ -158,9 +173,4 @@ test('macOS routes Siri processes, PCC subdomains and Apple location and relay h
     assert.equal(win[0].rule.group,'Apps-Apple');
     assert.equal(stash[0].rule.group,'Apps-Apple');
   }
-  assert.equal(winners('mask-api.fe2.apple-dns.net')[0],ai);
-  for(const h of ['other.mask-api.fe2.apple-dns.net','notls.apple.com','notmask.icloud.com']){
-    assert.equal(winners(h)[0],'Apps-Apple',h);
-  }
-  assert.equal(winners('gspe1-ssl.ls.apple.com')[1],'Apps-Apple');
 });

@@ -1,4 +1,4 @@
-// @version 2026.12.31.2
+// @version 2026.12.31.3
 // 2026-12-31 · macOS / Windows · Fake IP 精简版 C · Clash Verge Rev 2.6.0 / Mihomo 1.19.35
 // 完整桌面扩展脚本。全局扩展配置为 {}。TUN、顶层 IPv6 和 DNS 劫持由 Verge 管理。
 // 专属域名、客户端和平台规则优先于新增测速与下载。国内域名分类对这两份清单让行，IP 和 ASN 只补查未分类流量。

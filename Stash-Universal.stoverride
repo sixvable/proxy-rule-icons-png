@@ -6,7 +6,7 @@
 name: 通用分流｜Fake IP C
 desc: Stash 5.1+ · iPhone / iPad。沿用原订阅节点。支持独立下载、测速及五地 Smart。请单独启用这一份完整分流覆写。
 category: 自用分流
-version: 2026.12.31.2
+version: 2026.12.31.3
 arguments-version: 1
 arguments:
   test_interval:
@@ -2600,18 +2600,17 @@ rule-providers: #!replace
     - guzzoni-apple-com.v.aaplimg.com
     - apple-carry-relay.cloudflare.com
     - apple-relay.akamaized.net
-    - mask-api.icloud.com
     - mask-api.fe2.apple-dns.net
     - ropes.apple.com
     - inference.issuer.apple.com
     - waitlist.issuer.apple.com
     - compute.issuer.apple.com
     - premium-inference.issuer.apple.com
-    - apple-relay.apple.com
-    - apple-relay.cloudflare.com
-    - apple-relay.fastly-edge.com
-    - apple-relay.mask.apple-dns.net
-    - cp4.cloudflare.com
+    - "+.apple-relay.apple.com"
+    - "+.apple-relay.cloudflare.com"
+    - "+.apple-relay.fastly-edge.com"
+    - "+.apple-relay.mask.apple-dns.net"
+    - "+.cp4.cloudflare.com"
   AppleIntelligence-Extra:
     behavior: domain
     format: text
@@ -3921,7 +3920,13 @@ rules: #!replace
 # 应用分类取自 C 版桌面规则。手机的 Apple TV 流量由视频策略组处理。
 - RULE-SET,GeoSiteMRS-apple-tvplus,Video-AppleTV
 - RULE-SET,AppleTV_Supplement,Video-AppleTV
-- DOMAIN,gspe1-ssl.ls.apple.com,AI-AppleAI
+- DOMAIN-SUFFIX,ls.apple.com,AI-AppleAI
+- DOMAIN-SUFFIX,mask.icloud.com,AI-AppleAI
+- DOMAIN-SUFFIX,mask-h2.icloud.com,AI-AppleAI
+- DOMAIN-SUFFIX,mask-api.icloud.com,AI-AppleAI
+- DOMAIN-SUFFIX,mask-api.fe.apple-dns.net,AI-AppleAI
+- DOMAIN-SUFFIX,mask.apple-dns.net,AI-AppleAI
+- DOMAIN-SUFFIX,mask-t.apple-dns.net,AI-AppleAI
 - RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI
 - OR,((RULE-SET,AppleAI_Supplement),(AND,((OR,((AND,((RULE-SET,AppleIntelligence-Extra),(RULE-SET,AppleIntelligence-Extra-CDN))),(AND,((RULE-SET,AppleIntelligence-Extra),(DOMAIN,cp4.cloudflare.com))),(AND,((RULE-SET,AppleIntelligence-Extra-CDN),(DOMAIN,cp4.cloudflare.com))))),(DOMAIN-REGEX,^(cp[0-9]+\.cloudflare\.com|apple-relay\.[a-z0-9.-]+)$)))),AI-AppleAI
 - DOMAIN,api.smoot.apple.cn,AI-AppleAI
