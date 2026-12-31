@@ -1,9 +1,9 @@
-// @version 2026.12.28.1
-// 2026-12-28 · macOS / Windows · Fake IP 精简版 C · Clash Verge Rev 2.6.0 / Mihomo 1.19.35
+// @version 2026.12.31.2
+// 2026-12-31 · macOS / Windows · Fake IP 精简版 C · Clash Verge Rev 2.6.0 / Mihomo 1.19.35
 // 完整桌面扩展脚本。全局扩展配置为 {}。TUN、顶层 IPv6 和 DNS 劫持由 Verge 管理。
 // 专属域名、客户端和平台规则优先于新增测速与下载。国内域名分类对这两份清单让行，IP 和 ASN 只补查未分类流量。
 // 主机归属和防火墙放行清单分开判断。共享的证书、登录、验证和云地址不能代表单一服务。
-// 国内 DNS 直连，境外 DNS 默认使用 Proxy。Apple TV 两个点播域名的 Cloudflare DoH 跟随 Video-AppleTV。保留订阅自带的节点解析策略。
+// 国内 DNS 直连，境外 DNS 使用 Proxy。保留订阅自带的节点解析策略。
 // 规则每 24 小时更新。优先复用磁盘缓存。首次使用时请确认在线规则已加载。
 // 语音 IP 及常用的 52 份在线表完全由上游提供。其余补充表按需保留短名单。
 // 完整脚本，单独启用。保留本地网络、DNS、语音端口及手写规则的原优先级。测速与下载重叠时优先测速。
@@ -387,18 +387,18 @@ function main(config, profileName) {
   domains("Aqara_Supplement", [
     "+.aqara.com", "+.aqara.cn", "aiot-rpc.ankasa.cn"
   ]);
-  // Mac 与 Stash C 共用 Siri AI、云端授权及中继表。保留常用主机，在线表未加载时仍能按域名匹配。
+  // Mac 上的 PCC 中继按后缀匹配，授权主机保留精确匹配。
   var appleAIHosts = ["+.smoot.apple.com", "guzzoni.apple.com"];
   if (appleOnMac) {
     appleAIHosts.push(
       "api-siri-prod.apple.com", "+.siri.apple.com",
       "guzzoni-apple-com.v.aaplimg.com",
       "apple-carry-relay.cloudflare.com", "apple-relay.akamaized.net",
-      "mask-api.icloud.com", "mask-api.fe2.apple-dns.net", "ropes.apple.com",
+      "mask-api.fe2.apple-dns.net", "ropes.apple.com",
       "inference.issuer.apple.com", "waitlist.issuer.apple.com",
       "compute.issuer.apple.com", "premium-inference.issuer.apple.com",
-      "apple-relay.apple.com", "apple-relay.cloudflare.com",
-      "apple-relay.fastly-edge.com", "apple-relay.mask.apple-dns.net", "cp4.cloudflare.com"
+      "+.apple-relay.apple.com", "+.apple-relay.cloudflare.com",
+      "+.apple-relay.fastly-edge.com", "+.apple-relay.mask.apple-dns.net", "+.cp4.cloudflare.com"
     );
     // News 专用域名按后缀匹配。共享网关只匹配下列两个完整主机名。
     domains("AppleNews_Domain", [
@@ -981,12 +981,29 @@ function main(config, profileName) {
       // 字幕的两个精确入口已在上方。App Store 等也使用 itunes.g.aaplimg.com，不按整个后缀判为视频。
       "RULE-SET,GeoSiteMRS-apple-tvplus,Video-AppleTV",
       "RULE-SET,AppleTV_Supplement,Video-AppleTV",
-      // 地区查询要先于通用 Apple 规则。其余定位请求保持原样。
-      "DOMAIN,gspe1-ssl.ls.apple.com," + (appleOnMac ? "AI-AppleAI" : "Apps-Apple"),
+    ].concat(appleOnMac ? [
+      // Mac 的地理服务和私密代理按 MacOverseas 的后缀清单分流。
+      "DOMAIN-SUFFIX,ls.apple.com,AI-AppleAI",
+      "DOMAIN-SUFFIX,mask.icloud.com,AI-AppleAI",
+      "DOMAIN-SUFFIX,mask-h2.icloud.com,AI-AppleAI",
+      "DOMAIN-SUFFIX,mask-api.icloud.com,AI-AppleAI",
+      "DOMAIN-SUFFIX,mask-api.fe.apple-dns.net,AI-AppleAI",
+      "DOMAIN-SUFFIX,mask.apple-dns.net,AI-AppleAI",
+      "DOMAIN-SUFFIX,mask-t.apple-dns.net,AI-AppleAI",
+    ] : ["DOMAIN,gspe1-ssl.ls.apple.com,Apps-Apple"], [
       "RULE-SET,GeoSiteMRS-apple-intelligence,AI-AppleAI",
       appleAI + ",AI-AppleAI",
       "DOMAIN,api.smoot.apple.cn,AI-AppleAI",
-    ].concat(appleOnMac ? ["RULE-SET,AppleNews_Domain,News-Apple"] : [], [
+    ], appleOnMac ? [
+      // Siri 与 Apple 智能后台进程优先于通用 Apple 域名和 IP 规则。
+      "PROCESS-NAME,assistantd,AI-AppleAI",
+      "PROCESS-NAME,Siri,AI-AppleAI",
+      "PROCESS-NAME,SiriPreferenceExtension,AI-AppleAI",
+      "PROCESS-NAME,BlackPowderInferenceExtension,AI-AppleAI",
+      "PROCESS-NAME,generativeexperiencesd,AI-AppleAI",
+      "PROCESS-NAME,modelmanagerd,AI-AppleAI",
+      "RULE-SET,AppleNews_Domain,News-Apple"
+    ] : [], [
       "RULE-SET,GeoSiteMRS-zoom,Meeting-Zoom",
       zoomServices + ",Meeting-Zoom",
       // fast.com 的页面归测速。普通视频与 FAST 测速都可能使用 Netflix OCA，媒体请求统一归 Netflix。

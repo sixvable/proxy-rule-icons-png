@@ -1,6 +1,6 @@
 # Clash Verge Rev 与 Stash 分流规则
 
-**v2026.12.28.1**　·　[选择文件](#安装)　·　[默认出口](#默认出口)　·　[分流查询](#分流查询)　·　[更新与回退](#更新与回退)
+**v2026.12.31.2**　·　[选择文件](#安装)　·　[默认出口](#默认出口)　·　[分流查询](#分流查询)　·　[更新与回退](#更新与回退)
 
 用已有订阅提供节点，按应用、网站和网络用途选择出口。桌面端使用一份跨平台脚本，移动端使用 Stash 原生覆写。两份文件共用版本号，菜单和规则会按平台调整。
 
@@ -68,6 +68,10 @@ append:
 | 微软 Copilot、GitHub Copilot | `AI-Copilot` / `AI-GitHubCopilot` | 跟随 `Proxy`，可分别更改 |
 | 测速、下载 | `Speedtest` / `Download` | 直连 / 跟随 `Final` |
 
+**macOS 的 Siri 与 Apple 智能** 使用 `AI-AppleAI`。专用云计算（PCC）的五个中继域名按后缀匹配。另有六条进程规则覆盖 `assistantd`、`Siri`、`SiriPreferenceExtension`、`BlackPowderInferenceExtension`、`generativeexperiencesd` 和 `modelmanagerd`，排在通用 Apple 规则之前。
+
+`ls.apple.com`、`mask.icloud.com`、`mask-h2.icloud.com`、`mask-api.icloud.com`、`mask-api.fe.apple-dns.net`、`mask.apple-dns.net` 和 `mask-t.apple-dns.net` 及其子域名也走 `AI-AppleAI`。这一选择会影响地图、天气、定位和 iCloud 私密代理的相关连接。原有的 `mask-api.fe2.apple-dns.net` 仍按完整主机名匹配。
+
 **Apple TV** 的点播和直播都由 `Video-AppleTV` 选路。播放会话补充匹配 `sps-media.apple.com`、`sps-media-anon.itunes.apple.com`、`play-edge-anon.itunes.apple.com` 和 `play-anon.itunes.apple.com`。桌面端的 `uts-api` 和 `hls-amt` 继续使用双语字幕策略，Stash 上这两个域名跟随视频组。
 
 仅 `vod-ap-aoc.tv.apple.com` 和 `vod-ap1-aoc.tv.apple.com` 指定 Cloudflare DoH，`vod-ak`、`vod-fa` 和 `linear` 沿用原 DNS 策略。桌面端的专用解析跟随视频组。Stash 请保持「DNS 遵循分流规则」开启，所有访问 `cloudflare-dns.com:443` 的连接都会使用视频组，通用上游 `1.1.1.1` 和 `8.8.8.8` 仍走 `Proxy`。切换出口后，已有连接与缓存可能暂时保留原结果。
@@ -90,16 +94,16 @@ append:
 
 | 示例 | 查询地址 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
-| Apple News | `gateway.icloud.com` | [News-Apple · 28](Clash_rules_desktop.js#L989) | [Apps-Apple · 156](Clash_rules_desktop.js#L1135) | [News-Apple · 24](Stash-Universal.stoverride#L3928) |
-| Siri | `api-siri-prod.apple.com` | [AI-AppleAI · 26](Clash_rules_desktop.js#L987) | [Apps-Apple · 156](Clash_rules_desktop.js#L1135) | [AI-AppleAI · 22](Stash-Universal.stoverride#L3926) |
-| GitHub 头像 | `github-avatars.oss-cn-hongkong.aliyuncs.com` | [Tool-GitHub · 126](Clash_rules_desktop.js#L1106) | [Tool-GitHub · 125](Clash_rules_desktop.js#L1106) | [Tool-GitHub · 108](Stash-Universal.stoverride#L4012) |
-| Office 下载 | `officecdn.microsoft.com.edgesuite.net` | [Apps-Microsoft · 145](Clash_rules_desktop.js#L1131) | [Apps-Microsoft · 144](Clash_rules_desktop.js#L1131) | [Apps-Microsoft · 125](Stash-Universal.stoverride#L4029) |
-| Reddit 上传 | `reddituploads.com.cdn-cf.dropbox.com` | [Drive-Dropbox · 38](Clash_rules_desktop.js#L1002) | [Drive-Dropbox · 37](Clash_rules_desktop.js#L1002) | [Drive-Dropbox · 34](Stash-Universal.stoverride#L3938) |
-| Trae | `trae.ai` | [AI-GlobalAI · 123](Clash_rules_desktop.js#L1102) | [AI-GlobalAI · 122](Clash_rules_desktop.js#L1102) | [AI-GlobalAI · 107](Stash-Universal.stoverride#L4011) |
-| MarsCode | `marscode.com` | [AI-GlobalAI · 123](Clash_rules_desktop.js#L1102) | [AI-GlobalAI · 122](Clash_rules_desktop.js#L1102) | [AI-GlobalAI · 107](Stash-Universal.stoverride#L4011) |
-| 微软 Copilot | `copilot.microsoft.com` | [AI-Copilot · 121](Clash_rules_desktop.js#L1099) | [AI-Copilot · 120](Clash_rules_desktop.js#L1099) | [AI-Copilot · 105](Stash-Universal.stoverride#L4009) |
-| GitHub Copilot | `api.githubcopilot.com` | [AI-GitHubCopilot · 116](Clash_rules_desktop.js#L1094) | [AI-GitHubCopilot · 115](Clash_rules_desktop.js#L1094) | [AI-GitHubCopilot · 100](Stash-Universal.stoverride#L4004) |
-| 测速 | `fast.com` | [Speedtest · 31](Clash_rules_desktop.js#L993) | [Speedtest · 30](Clash_rules_desktop.js#L993) | [Speedtest · 27](Stash-Universal.stoverride#L3931) |
+| Apple News | `gateway.icloud.com` | [News-Apple · 40](Clash_rules_desktop.js#L1005) | [Apps-Apple · 156](Clash_rules_desktop.js#L1152) | [News-Apple · 24](Stash-Universal.stoverride#L3928) |
+| Siri | `api-siri-prod.apple.com` | [AI-AppleAI · 32](Clash_rules_desktop.js#L995) | [Apps-Apple · 156](Clash_rules_desktop.js#L1152) | [AI-AppleAI · 22](Stash-Universal.stoverride#L3926) |
+| GitHub 头像 | `github-avatars.oss-cn-hongkong.aliyuncs.com` | [Tool-GitHub · 138](Clash_rules_desktop.js#L1123) | [Tool-GitHub · 125](Clash_rules_desktop.js#L1123) | [Tool-GitHub · 108](Stash-Universal.stoverride#L4012) |
+| Office 下载 | `officecdn.microsoft.com.edgesuite.net` | [Apps-Microsoft · 157](Clash_rules_desktop.js#L1148) | [Apps-Microsoft · 144](Clash_rules_desktop.js#L1148) | [Apps-Microsoft · 125](Stash-Universal.stoverride#L4029) |
+| Reddit 上传 | `reddituploads.com.cdn-cf.dropbox.com` | [Drive-Dropbox · 50](Clash_rules_desktop.js#L1019) | [Drive-Dropbox · 37](Clash_rules_desktop.js#L1019) | [Drive-Dropbox · 34](Stash-Universal.stoverride#L3938) |
+| Trae | `trae.ai` | [AI-GlobalAI · 135](Clash_rules_desktop.js#L1119) | [AI-GlobalAI · 122](Clash_rules_desktop.js#L1119) | [AI-GlobalAI · 107](Stash-Universal.stoverride#L4011) |
+| MarsCode | `marscode.com` | [AI-GlobalAI · 135](Clash_rules_desktop.js#L1119) | [AI-GlobalAI · 122](Clash_rules_desktop.js#L1119) | [AI-GlobalAI · 107](Stash-Universal.stoverride#L4011) |
+| 微软 Copilot | `copilot.microsoft.com` | [AI-Copilot · 133](Clash_rules_desktop.js#L1116) | [AI-Copilot · 120](Clash_rules_desktop.js#L1116) | [AI-Copilot · 105](Stash-Universal.stoverride#L4009) |
+| GitHub Copilot | `api.githubcopilot.com` | [AI-GitHubCopilot · 128](Clash_rules_desktop.js#L1111) | [AI-GitHubCopilot · 115](Clash_rules_desktop.js#L1111) | [AI-GitHubCopilot · 100](Stash-Universal.stoverride#L4004) |
+| 测速 | `fast.com` | [Speedtest · 43](Clash_rules_desktop.js#L1010) | [Speedtest · 30](Clash_rules_desktop.js#L1010) | [Speedtest · 27](Stash-Universal.stoverride#L3931) |
 
 展开分类可查默认选择和规则位置。序号指向该组的首条配置。默认值按 macOS、Windows、Stash 顺序去重。所有来源和匹配条件都可以在离线工具中查看。
 
@@ -108,18 +112,18 @@ append:
 
 | 策略组或动作 | 初始选择 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
-| AI-AppleAI | America / DIRECT | [第 24 条](Clash_rules_desktop.js#L985) | [第 25 条](Clash_rules_desktop.js#L986) | [第 20 条](Stash-Universal.stoverride#L3924) |
-| AI-Claude | TaiWan | [第 109 条](Clash_rules_desktop.js#L1087) | [第 108 条](Clash_rules_desktop.js#L1087) | [第 98 条](Stash-Universal.stoverride#L4002) |
-| AI-Copilot | Proxy | [第 121 条](Clash_rules_desktop.js#L1099) | [第 120 条](Clash_rules_desktop.js#L1099) | [第 105 条](Stash-Universal.stoverride#L4009) |
-| AI-Gemini | Proxy | [第 115 条](Clash_rules_desktop.js#L1093) | [第 114 条](Clash_rules_desktop.js#L1093) | [第 99 条](Stash-Universal.stoverride#L4003) |
-| AI-GitHubCopilot | Proxy | [第 116 条](Clash_rules_desktop.js#L1094) | [第 115 条](Clash_rules_desktop.js#L1094) | [第 100 条](Stash-Universal.stoverride#L4004) |
-| AI-GlobalAI | TaiWan | [第 87 条](Clash_rules_desktop.js#L1060) | [第 86 条](Clash_rules_desktop.js#L1060) | [第 74 条](Stash-Universal.stoverride#L3978) |
-| AI-Grok | Proxy | [第 112 条](Clash_rules_desktop.js#L1090) | [第 111 条](Clash_rules_desktop.js#L1090) | [第 96 条](Stash-Universal.stoverride#L4000) |
-| AI-OpenAI | TaiWan | [第 108 条](Clash_rules_desktop.js#L1085) | [第 107 条](Clash_rules_desktop.js#L1085) | [第 94 条](Stash-Universal.stoverride#L3998) |
-| Tool-Adobe | DIRECT | [第 124 条](Clash_rules_desktop.js#L1104) | [第 123 条](Clash_rules_desktop.js#L1104) | — |
-| Tool-BingEdge | DIRECT | [第 128 条](Clash_rules_desktop.js#L1108) | [第 127 条](Clash_rules_desktop.js#L1108) | [第 110 条](Stash-Universal.stoverride#L4014) |
-| Tool-GitHub | DIRECT | [第 126 条](Clash_rules_desktop.js#L1106) | [第 125 条](Clash_rules_desktop.js#L1106) | [第 108 条](Stash-Universal.stoverride#L4012) |
-| Tool-Notion | DIRECT | [第 130 条](Clash_rules_desktop.js#L1110) | [第 129 条](Clash_rules_desktop.js#L1110) | — |
+| AI-AppleAI | America / DIRECT | [第 24 条](Clash_rules_desktop.js#L986) | [第 25 条](Clash_rules_desktop.js#L994) | [第 20 条](Stash-Universal.stoverride#L3924) |
+| AI-Claude | TaiWan | [第 121 条](Clash_rules_desktop.js#L1104) | [第 108 条](Clash_rules_desktop.js#L1104) | [第 98 条](Stash-Universal.stoverride#L4002) |
+| AI-Copilot | Proxy | [第 133 条](Clash_rules_desktop.js#L1116) | [第 120 条](Clash_rules_desktop.js#L1116) | [第 105 条](Stash-Universal.stoverride#L4009) |
+| AI-Gemini | Proxy | [第 127 条](Clash_rules_desktop.js#L1110) | [第 114 条](Clash_rules_desktop.js#L1110) | [第 99 条](Stash-Universal.stoverride#L4003) |
+| AI-GitHubCopilot | Proxy | [第 128 条](Clash_rules_desktop.js#L1111) | [第 115 条](Clash_rules_desktop.js#L1111) | [第 100 条](Stash-Universal.stoverride#L4004) |
+| AI-GlobalAI | TaiWan | [第 99 条](Clash_rules_desktop.js#L1077) | [第 86 条](Clash_rules_desktop.js#L1077) | [第 74 条](Stash-Universal.stoverride#L3978) |
+| AI-Grok | Proxy | [第 124 条](Clash_rules_desktop.js#L1107) | [第 111 条](Clash_rules_desktop.js#L1107) | [第 96 条](Stash-Universal.stoverride#L4000) |
+| AI-OpenAI | TaiWan | [第 120 条](Clash_rules_desktop.js#L1102) | [第 107 条](Clash_rules_desktop.js#L1102) | [第 94 条](Stash-Universal.stoverride#L3998) |
+| Tool-Adobe | DIRECT | [第 136 条](Clash_rules_desktop.js#L1121) | [第 123 条](Clash_rules_desktop.js#L1121) | — |
+| Tool-BingEdge | DIRECT | [第 140 条](Clash_rules_desktop.js#L1125) | [第 127 条](Clash_rules_desktop.js#L1125) | [第 110 条](Stash-Universal.stoverride#L4014) |
+| Tool-GitHub | DIRECT | [第 138 条](Clash_rules_desktop.js#L1123) | [第 125 条](Clash_rules_desktop.js#L1123) | [第 108 条](Stash-Universal.stoverride#L4012) |
+| Tool-Notion | DIRECT | [第 142 条](Clash_rules_desktop.js#L1127) | [第 129 条](Clash_rules_desktop.js#L1127) | — |
 
 </details>
 
@@ -128,18 +132,18 @@ append:
 
 | 策略组或动作 | 初始选择 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
-| Apps-Amazon | Proxy | [第 67 条](Clash_rules_desktop.js#L1035) | [第 66 条](Clash_rules_desktop.js#L1035) | [第 54 条](Stash-Universal.stoverride#L3958) |
-| Apps-Apple | DIRECT | [第 137 条](Clash_rules_desktop.js#L1120) | [第 24 条](Clash_rules_desktop.js#L985) | [第 116 条](Stash-Universal.stoverride#L4020) |
-| Apps-Google | Proxy | [第 133 条](Clash_rules_desktop.js#L1113) | [第 132 条](Clash_rules_desktop.js#L1113) | [第 112 条](Stash-Universal.stoverride#L4016) |
-| Apps-Microsoft | DIRECT | [第 35 条](Clash_rules_desktop.js#L999) | [第 34 条](Clash_rules_desktop.js#L999) | [第 31 条](Stash-Universal.stoverride#L3935) |
-| Country-China | DIRECT | [第 146 条](Clash_rules_desktop.js#L1132) | [第 145 条](Clash_rules_desktop.js#L1132) | [第 126 条](Stash-Universal.stoverride#L4030) |
+| Apps-Amazon | Proxy | [第 79 条](Clash_rules_desktop.js#L1052) | [第 66 条](Clash_rules_desktop.js#L1052) | [第 54 条](Stash-Universal.stoverride#L3958) |
+| Apps-Apple | DIRECT | [第 149 条](Clash_rules_desktop.js#L1137) | [第 24 条](Clash_rules_desktop.js#L993) | [第 116 条](Stash-Universal.stoverride#L4020) |
+| Apps-Google | Proxy | [第 145 条](Clash_rules_desktop.js#L1130) | [第 132 条](Clash_rules_desktop.js#L1130) | [第 112 条](Stash-Universal.stoverride#L4016) |
+| Apps-Microsoft | DIRECT | [第 47 条](Clash_rules_desktop.js#L1016) | [第 34 条](Clash_rules_desktop.js#L1016) | [第 31 条](Stash-Universal.stoverride#L3935) |
+| Country-China | DIRECT | [第 158 条](Clash_rules_desktop.js#L1149) | [第 145 条](Clash_rules_desktop.js#L1149) | [第 126 条](Stash-Universal.stoverride#L4030) |
 | DIRECT | DIRECT | [第 1 条](Clash_rules_desktop.js#L957) | [第 1 条](Clash_rules_desktop.js#L957) | [第 1 条](Stash-Universal.stoverride#L3902) |
-| Download | Final | [第 167 条](Clash_rules_desktop.js#L1149) | [第 166 条](Clash_rules_desktop.js#L1149) | [第 133 条](Stash-Universal.stoverride#L4039) |
-| Final | Proxy | [第 182 条](Clash_rules_desktop.js#L1169) | [第 180 条](Clash_rules_desktop.js#L1169) | [第 147 条](Stash-Universal.stoverride#L4053) |
+| Download | Final | [第 179 条](Clash_rules_desktop.js#L1166) | [第 166 条](Clash_rules_desktop.js#L1166) | [第 133 条](Stash-Universal.stoverride#L4039) |
+| Final | Proxy | [第 194 条](Clash_rules_desktop.js#L1186) | [第 180 条](Clash_rules_desktop.js#L1186) | [第 147 条](Stash-Universal.stoverride#L4053) |
 | Proxy | HongKong | [第 21 条](Clash_rules_desktop.js#L979) | [第 21 条](Clash_rules_desktop.js#L979) | [第 17 条](Stash-Universal.stoverride#L3919) |
 | REJECT | REJECT | [第 2 条](Clash_rules_desktop.js#L958) | [第 2 条](Clash_rules_desktop.js#L958) | [第 8 条](Stash-Universal.stoverride#L3909) |
 | REJECT-DROP | REJECT-DROP | [第 12 条](Clash_rules_desktop.js#L970) | [第 12 条](Clash_rules_desktop.js#L970) | [第 7 条](Stash-Universal.stoverride#L3908) |
-| Speedtest | DIRECT | [第 31 条](Clash_rules_desktop.js#L993) | [第 30 条](Clash_rules_desktop.js#L993) | [第 27 条](Stash-Universal.stoverride#L3931) |
+| Speedtest | DIRECT | [第 43 条](Clash_rules_desktop.js#L1010) | [第 30 条](Clash_rules_desktop.js#L1010) | [第 27 条](Stash-Universal.stoverride#L3931) |
 
 </details>
 
@@ -149,16 +153,16 @@ append:
 | 策略组或动作 | 初始选择 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
 | Apple TV 双语字幕 | DIRECT | [第 4 条](Clash_rules_desktop.js#L960) | [第 4 条](Clash_rules_desktop.js#L960) | — |
-| Audio-Spotify | Proxy | [第 85 条](Clash_rules_desktop.js#L1056) | [第 84 条](Clash_rules_desktop.js#L1056) | [第 72 条](Stash-Universal.stoverride#L3976) |
-| Live-Twitch | Proxy | [第 83 条](Clash_rules_desktop.js#L1054) | [第 82 条](Clash_rules_desktop.js#L1054) | [第 70 条](Stash-Universal.stoverride#L3974) |
-| Video-Adult | Proxy | [第 79 条](Clash_rules_desktop.js#L1049) | [第 78 条](Clash_rules_desktop.js#L1049) | [第 66 条](Stash-Universal.stoverride#L3970) |
+| Audio-Spotify | Proxy | [第 97 条](Clash_rules_desktop.js#L1073) | [第 84 条](Clash_rules_desktop.js#L1073) | [第 72 条](Stash-Universal.stoverride#L3976) |
+| Live-Twitch | Proxy | [第 95 条](Clash_rules_desktop.js#L1071) | [第 82 条](Clash_rules_desktop.js#L1071) | [第 70 条](Stash-Universal.stoverride#L3974) |
+| Video-Adult | Proxy | [第 91 条](Clash_rules_desktop.js#L1066) | [第 78 条](Clash_rules_desktop.js#L1066) | [第 66 条](Stash-Universal.stoverride#L3970) |
 | Video-AppleTV | DIRECT | [第 22 条](Clash_rules_desktop.js#L982) | [第 22 条](Clash_rules_desktop.js#L982) | [第 16 条](Stash-Universal.stoverride#L3918) |
-| Video-DisneyPlus | Proxy | [第 65 条](Clash_rules_desktop.js#L1033) | [第 64 条](Clash_rules_desktop.js#L1033) | [第 52 条](Stash-Universal.stoverride#L3956) |
-| Video-FOX | Proxy | [第 77 条](Clash_rules_desktop.js#L1047) | [第 76 条](Clash_rules_desktop.js#L1047) | [第 64 条](Stash-Universal.stoverride#L3968) |
-| Video-HBO | Proxy | [第 74 条](Clash_rules_desktop.js#L1044) | [第 73 条](Clash_rules_desktop.js#L1044) | [第 61 条](Stash-Universal.stoverride#L3965) |
-| Video-Netflix | Proxy | [第 63 条](Clash_rules_desktop.js#L1030) | [第 62 条](Clash_rules_desktop.js#L1030) | [第 50 条](Stash-Universal.stoverride#L3954) |
-| Video-PrimeVideo | Proxy | [第 70 条](Clash_rules_desktop.js#L1038) | [第 69 条](Clash_rules_desktop.js#L1038) | [第 57 条](Stash-Universal.stoverride#L3961) |
-| Video-YouTube | Proxy | [第 134 条](Clash_rules_desktop.js#L1115) | [第 133 条](Clash_rules_desktop.js#L1115) | [第 113 条](Stash-Universal.stoverride#L4017) |
+| Video-DisneyPlus | Proxy | [第 77 条](Clash_rules_desktop.js#L1050) | [第 64 条](Clash_rules_desktop.js#L1050) | [第 52 条](Stash-Universal.stoverride#L3956) |
+| Video-FOX | Proxy | [第 89 条](Clash_rules_desktop.js#L1064) | [第 76 条](Clash_rules_desktop.js#L1064) | [第 64 条](Stash-Universal.stoverride#L3968) |
+| Video-HBO | Proxy | [第 86 条](Clash_rules_desktop.js#L1061) | [第 73 条](Clash_rules_desktop.js#L1061) | [第 61 条](Stash-Universal.stoverride#L3965) |
+| Video-Netflix | Proxy | [第 75 条](Clash_rules_desktop.js#L1047) | [第 62 条](Clash_rules_desktop.js#L1047) | [第 50 条](Stash-Universal.stoverride#L3954) |
+| Video-PrimeVideo | Proxy | [第 82 条](Clash_rules_desktop.js#L1055) | [第 69 条](Clash_rules_desktop.js#L1055) | [第 57 条](Stash-Universal.stoverride#L3961) |
+| Video-YouTube | Proxy | [第 146 条](Clash_rules_desktop.js#L1132) | [第 133 条](Clash_rules_desktop.js#L1132) | [第 113 条](Stash-Universal.stoverride#L4017) |
 
 </details>
 
@@ -167,17 +171,17 @@ append:
 
 | 策略组或动作 | 初始选择 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
-| Meeting-Zoom | DIRECT | [第 29 条](Clash_rules_desktop.js#L990) | [第 28 条](Clash_rules_desktop.js#L990) | [第 25 条](Stash-Universal.stoverride#L3929) |
-| News-Apple | America | [第 28 条](Clash_rules_desktop.js#L989) | — | [第 24 条](Stash-Universal.stoverride#L3928) |
-| News-Wikipedia | Proxy | [第 106 条](Clash_rules_desktop.js#L1081) | [第 105 条](Clash_rules_desktop.js#L1081) | [第 92 条](Stash-Universal.stoverride#L3996) |
-| Social-Discord | Proxy | [第 103 条](Clash_rules_desktop.js#L1078) | [第 102 条](Clash_rules_desktop.js#L1078) | [第 89 条](Stash-Universal.stoverride#L3993) |
-| Social-Facebook | Proxy | [第 92 条](Clash_rules_desktop.js#L1067) | [第 91 条](Clash_rules_desktop.js#L1067) | [第 78 条](Stash-Universal.stoverride#L3982) |
-| Social-LINE | Proxy | [第 102 条](Clash_rules_desktop.js#L1077) | [第 101 条](Clash_rules_desktop.js#L1077) | [第 88 条](Stash-Universal.stoverride#L3992) |
-| Social-LinkedIn | Proxy | [第 104 条](Clash_rules_desktop.js#L1079) | [第 103 条](Clash_rules_desktop.js#L1079) | [第 90 条](Stash-Universal.stoverride#L3994) |
-| Social-Reddit | Proxy | [第 96 条](Clash_rules_desktop.js#L1071) | [第 95 条](Clash_rules_desktop.js#L1071) | [第 82 条](Stash-Universal.stoverride#L3986) |
-| Social-Telegram | Proxy | [第 98 条](Clash_rules_desktop.js#L1073) | [第 97 条](Clash_rules_desktop.js#L1073) | [第 84 条](Stash-Universal.stoverride#L3988) |
-| Social-Twitter | Proxy | [第 113 条](Clash_rules_desktop.js#L1091) | [第 112 条](Clash_rules_desktop.js#L1091) | [第 97 条](Stash-Universal.stoverride#L4001) |
-| Social-WhatsApp | Proxy | [第 88 条](Clash_rules_desktop.js#L1061) | [第 87 条](Clash_rules_desktop.js#L1061) | [第 75 条](Stash-Universal.stoverride#L3979) |
+| Meeting-Zoom | DIRECT | [第 41 条](Clash_rules_desktop.js#L1007) | [第 28 条](Clash_rules_desktop.js#L1007) | [第 25 条](Stash-Universal.stoverride#L3929) |
+| News-Apple | America | [第 40 条](Clash_rules_desktop.js#L1005) | — | [第 24 条](Stash-Universal.stoverride#L3928) |
+| News-Wikipedia | Proxy | [第 118 条](Clash_rules_desktop.js#L1098) | [第 105 条](Clash_rules_desktop.js#L1098) | [第 92 条](Stash-Universal.stoverride#L3996) |
+| Social-Discord | Proxy | [第 115 条](Clash_rules_desktop.js#L1095) | [第 102 条](Clash_rules_desktop.js#L1095) | [第 89 条](Stash-Universal.stoverride#L3993) |
+| Social-Facebook | Proxy | [第 104 条](Clash_rules_desktop.js#L1084) | [第 91 条](Clash_rules_desktop.js#L1084) | [第 78 条](Stash-Universal.stoverride#L3982) |
+| Social-LINE | Proxy | [第 114 条](Clash_rules_desktop.js#L1094) | [第 101 条](Clash_rules_desktop.js#L1094) | [第 88 条](Stash-Universal.stoverride#L3992) |
+| Social-LinkedIn | Proxy | [第 116 条](Clash_rules_desktop.js#L1096) | [第 103 条](Clash_rules_desktop.js#L1096) | [第 90 条](Stash-Universal.stoverride#L3994) |
+| Social-Reddit | Proxy | [第 108 条](Clash_rules_desktop.js#L1088) | [第 95 条](Clash_rules_desktop.js#L1088) | [第 82 条](Stash-Universal.stoverride#L3986) |
+| Social-Telegram | Proxy | [第 110 条](Clash_rules_desktop.js#L1090) | [第 97 条](Clash_rules_desktop.js#L1090) | [第 84 条](Stash-Universal.stoverride#L3988) |
+| Social-Twitter | Proxy | [第 125 条](Clash_rules_desktop.js#L1108) | [第 112 条](Clash_rules_desktop.js#L1108) | [第 97 条](Stash-Universal.stoverride#L4001) |
+| Social-WhatsApp | Proxy | [第 100 条](Clash_rules_desktop.js#L1078) | [第 87 条](Clash_rules_desktop.js#L1078) | [第 75 条](Stash-Universal.stoverride#L3979) |
 
 </details>
 
@@ -186,10 +190,10 @@ append:
 
 | 策略组或动作 | 初始选择 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
-| Drive-Dropbox | Proxy | [第 38 条](Clash_rules_desktop.js#L1002) | [第 37 条](Clash_rules_desktop.js#L1002) | [第 34 条](Stash-Universal.stoverride#L3938) |
-| Drive-OneDrive | DIRECT | [第 36 条](Clash_rules_desktop.js#L1000) | [第 35 条](Clash_rules_desktop.js#L1000) | [第 32 条](Stash-Universal.stoverride#L3936) |
-| Home-Aqara | DIRECT | [第 33 条](Clash_rules_desktop.js#L995) | [第 32 条](Clash_rules_desktop.js#L995) | [第 29 条](Stash-Universal.stoverride#L3933) |
-| NAS-Synology | DIRECT | [第 32 条](Clash_rules_desktop.js#L994) | [第 31 条](Clash_rules_desktop.js#L994) | [第 28 条](Stash-Universal.stoverride#L3932) |
+| Drive-Dropbox | Proxy | [第 50 条](Clash_rules_desktop.js#L1019) | [第 37 条](Clash_rules_desktop.js#L1019) | [第 34 条](Stash-Universal.stoverride#L3938) |
+| Drive-OneDrive | DIRECT | [第 48 条](Clash_rules_desktop.js#L1017) | [第 35 条](Clash_rules_desktop.js#L1017) | [第 32 条](Stash-Universal.stoverride#L3936) |
+| Home-Aqara | DIRECT | [第 45 条](Clash_rules_desktop.js#L1012) | [第 32 条](Clash_rules_desktop.js#L1012) | [第 29 条](Stash-Universal.stoverride#L3933) |
+| NAS-Synology | DIRECT | [第 44 条](Clash_rules_desktop.js#L1011) | [第 31 条](Clash_rules_desktop.js#L1011) | [第 28 条](Stash-Universal.stoverride#L3932) |
 
 </details>
 
@@ -198,20 +202,20 @@ append:
 
 | 策略组或动作 | 初始选择 | macOS | Windows | Stash |
 | --- | --- | --- | --- | --- |
-| Crypto-Binance | TaiWan | [第 44 条](Clash_rules_desktop.js#L1008) | [第 43 条](Clash_rules_desktop.js#L1008) | [第 40 条](Stash-Universal.stoverride#L3944) |
-| Crypto-OKX | Proxy | [第 45 条](Clash_rules_desktop.js#L1009) | [第 44 条](Clash_rules_desktop.js#L1009) | [第 41 条](Stash-Universal.stoverride#L3945) |
-| Finance-PayPal | Proxy | [第 40 条](Clash_rules_desktop.js#L1004) | [第 39 条](Clash_rules_desktop.js#L1004) | [第 36 条](Stash-Universal.stoverride#L3940) |
-| Finance-Wise | Proxy | [第 43 条](Clash_rules_desktop.js#L1007) | [第 42 条](Clash_rules_desktop.js#L1007) | [第 39 条](Stash-Universal.stoverride#L3943) |
-| Game-EA-Origin | DIRECT | [第 59 条](Clash_rules_desktop.js#L1025) | [第 58 条](Clash_rules_desktop.js#L1025) | — |
-| Game-Epic | DIRECT | [第 56 条](Clash_rules_desktop.js#L1022) | [第 55 条](Clash_rules_desktop.js#L1022) | — |
-| Game-GOG | DIRECT | [第 57 条](Clash_rules_desktop.js#L1023) | [第 56 条](Clash_rules_desktop.js#L1023) | — |
-| Game-Nintendo | DIRECT | [第 53 条](Clash_rules_desktop.js#L1019) | [第 52 条](Clash_rules_desktop.js#L1019) | [第 47 条](Stash-Universal.stoverride#L3951) |
-| Game-PlayStation | DIRECT | [第 51 条](Clash_rules_desktop.js#L1017) | [第 50 条](Clash_rules_desktop.js#L1017) | [第 45 条](Stash-Universal.stoverride#L3949) |
-| Game-Rockstar | DIRECT | [第 58 条](Clash_rules_desktop.js#L1024) | [第 57 条](Clash_rules_desktop.js#L1024) | — |
-| Game-Steam | DIRECT | [第 55 条](Clash_rules_desktop.js#L1021) | [第 54 条](Clash_rules_desktop.js#L1021) | [第 49 条](Stash-Universal.stoverride#L3953) |
-| Game-Ubisoft | DIRECT | [第 60 条](Clash_rules_desktop.js#L1026) | [第 59 条](Clash_rules_desktop.js#L1026) | — |
-| Game-Xbox | DIRECT | [第 49 条](Clash_rules_desktop.js#L1015) | [第 48 条](Clash_rules_desktop.js#L1015) | — |
-| Shopping-eBay | Proxy | [第 46 条](Clash_rules_desktop.js#L1010) | [第 45 条](Clash_rules_desktop.js#L1010) | [第 42 条](Stash-Universal.stoverride#L3946) |
+| Crypto-Binance | TaiWan | [第 56 条](Clash_rules_desktop.js#L1025) | [第 43 条](Clash_rules_desktop.js#L1025) | [第 40 条](Stash-Universal.stoverride#L3944) |
+| Crypto-OKX | Proxy | [第 57 条](Clash_rules_desktop.js#L1026) | [第 44 条](Clash_rules_desktop.js#L1026) | [第 41 条](Stash-Universal.stoverride#L3945) |
+| Finance-PayPal | Proxy | [第 52 条](Clash_rules_desktop.js#L1021) | [第 39 条](Clash_rules_desktop.js#L1021) | [第 36 条](Stash-Universal.stoverride#L3940) |
+| Finance-Wise | Proxy | [第 55 条](Clash_rules_desktop.js#L1024) | [第 42 条](Clash_rules_desktop.js#L1024) | [第 39 条](Stash-Universal.stoverride#L3943) |
+| Game-EA-Origin | DIRECT | [第 71 条](Clash_rules_desktop.js#L1042) | [第 58 条](Clash_rules_desktop.js#L1042) | — |
+| Game-Epic | DIRECT | [第 68 条](Clash_rules_desktop.js#L1039) | [第 55 条](Clash_rules_desktop.js#L1039) | — |
+| Game-GOG | DIRECT | [第 69 条](Clash_rules_desktop.js#L1040) | [第 56 条](Clash_rules_desktop.js#L1040) | — |
+| Game-Nintendo | DIRECT | [第 65 条](Clash_rules_desktop.js#L1036) | [第 52 条](Clash_rules_desktop.js#L1036) | [第 47 条](Stash-Universal.stoverride#L3951) |
+| Game-PlayStation | DIRECT | [第 63 条](Clash_rules_desktop.js#L1034) | [第 50 条](Clash_rules_desktop.js#L1034) | [第 45 条](Stash-Universal.stoverride#L3949) |
+| Game-Rockstar | DIRECT | [第 70 条](Clash_rules_desktop.js#L1041) | [第 57 条](Clash_rules_desktop.js#L1041) | — |
+| Game-Steam | DIRECT | [第 67 条](Clash_rules_desktop.js#L1038) | [第 54 条](Clash_rules_desktop.js#L1038) | [第 49 条](Stash-Universal.stoverride#L3953) |
+| Game-Ubisoft | DIRECT | [第 72 条](Clash_rules_desktop.js#L1043) | [第 59 条](Clash_rules_desktop.js#L1043) | — |
+| Game-Xbox | DIRECT | [第 61 条](Clash_rules_desktop.js#L1032) | [第 48 条](Clash_rules_desktop.js#L1032) | — |
+| Shopping-eBay | Proxy | [第 58 条](Clash_rules_desktop.js#L1027) | [第 45 条](Clash_rules_desktop.js#L1027) | [第 42 条](Stash-Universal.stoverride#L3946) |
 
 </details>
 
@@ -219,11 +223,13 @@ append:
 
 ## 更新与回退
 
+**v2026.12.31.2** 扩展 macOS 上的 Siri、Apple 智能、地理服务和私密代理分流。Fake IP 例外与 UDP 策略保持不变。Windows 规则不变，Stash 仅同步版本号。
+
 **v2026.12.28.1** 同步 Apple TV 播放会话和点播解析，补入 7 条斗鱼 P2P 精确拦截规则。
 
 **v2026.12.24.6** 是两端首次统一编号的版本。按 `年.月.日.当日修订号` 递增。可在 [VERSION](VERSION)、桌面脚本首行和 Stash 的 `version` 字段核对。规则集默认每天检查更新。脚本和覆写本身需要另行更新，已有配置不会因仓库提交而自动替换。
 
-| 文件 | 本版固定下载 | SHA-256 |
+| 文件 | 上版固定下载 | SHA-256 |
 | --- | --- | --- |
 | 桌面 JS | [v2026.12.28.1](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/dbc0e75aaed20a6af51fbdce6264382682da6b67/Clash_rules_desktop.js) | `8cb26308f39346c294abef2d8483918ef7da9216ded70d21e0823cd2c15e92ca` |
 | Stash 覆写 | [v2026.12.28.1](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/dbc0e75aaed20a6af51fbdce6264382682da6b67/Stash-Universal.stoverride) | `173f7c6c508806a6c86ce75ee93ce6dae90ac6fffd847bca20591c62cf40f74f` |
@@ -235,7 +241,7 @@ append:
 ## 规则与图标来源
 
 - 域名和 IP 分类主要来自 [MetaCubeX](https://github.com/MetaCubeX/meta-rules-dat)。测速和下载使用 [Sukka](https://ruleset.skk.moe/) 的在线清单。Telegram 和 Zoom 采用各自公布的网段。各文件中的具体 URL 和内嵌条目可以在离线页的「规则来源」中查询。
-- Apple 专项规则参考 [MacOverseas](https://github.com/yushu-ing/MacOverseas/blob/801cfdf294fcbcf7802dfe272beccde037b7dbab/rules.json)、[iRingo News](https://github.com/NSRingo/News/blob/4b222f8691decf799d01107ce69935f776b6acaf/template/stash.handlebars) 及 Apple 网络文档。
+- Apple 专项规则参考 [MacOverseas](https://github.com/yushu-ing/MacOverseas/blob/v1.4.8/rules.json)、[iRingo News](https://github.com/NSRingo/News/blob/4b222f8691decf799d01107ce69935f776b6acaf/template/stash.handlebars) 及 Apple 网络文档。
 - 客户端说明可见 [Clash Verge Rev 全局扩展脚本](https://www.clashverge.dev/guide/script.html)、[Stash 覆写](https://stash.wiki/configuration/override)和[规则集](https://stash.wiki/rules/rule-set)。
 
 <a id="icons"></a>

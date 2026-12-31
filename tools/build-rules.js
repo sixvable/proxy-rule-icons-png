@@ -147,7 +147,7 @@ function origin(url) {
 function desktopLines(src,mac) {
   const lines=src.split('\n');
   const numbers=[], process=[];
-  let phase='';
+  let phase='', macOnly=false;
   lines.forEach((s,i)=>{
     if(s.includes('var processRules = [')) phase='process';
     else if(phase==='process' && /^  \];/.test(s)) phase='';
@@ -155,13 +155,16 @@ function desktopLines(src,mac) {
     if(s.includes('"rules":[')) phase='rules';
     if(phase!=='rules')return;
     if(/^    \]\),/.test(s)) phase='';
+    // A Mac-only array may have a one-line fallback rule for Windows.
+    else if(/^    \](?:\.concat\(|, )appleOnMac \? \[$/.test(s)) macOnly=true;
+    else if(macOnly && s.startsWith('    ] : [')) {
+      if(!mac && s.startsWith('    ] : ["')) numbers.push(i+1);
+      macOnly=false;
+    }
+    else if(macOnly && !mac) return;
     else if(s.includes('domesticMatch + ') && s.includes('processRules')) numbers.push(i+1,...process);
-    else if(/^      [^\s/]/.test(s) || s.includes('].concat(appleOnMac')) numbers.push(i+1);
+    else if(/^      [^\s/]/.test(s)) numbers.push(i+1);
   });
-  if(!mac) {
-    const skip=n=>/AppleNews_Domain|PROCESS-NAME,searchtoold/.test(lines[n-1]);
-    return numbers.filter(n=>!skip(n));
-  }
   return numbers;
 }
 async function buildClient(platform) {

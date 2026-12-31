@@ -6,7 +6,7 @@
 name: 通用分流｜Fake IP C
 desc: Stash 5.1+ · iPhone / iPad。沿用原订阅节点。支持独立下载、测速及五地 Smart。请单独启用这一份完整分流覆写。
 category: 自用分流
-version: 2026.12.28.1
+version: 2026.12.31.2
 arguments-version: 1
 arguments:
   test_interval:
