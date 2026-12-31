@@ -233,10 +233,10 @@ append:
 
 **v2026.12.24.6** 是两端首次统一编号的版本。按 `年.月.日.当日修订号` 递增。可在 [VERSION](VERSION)、桌面脚本首行和 Stash 的 `version` 字段核对。规则集默认每天检查更新。脚本和覆写本身需要另行更新，已有配置不会因仓库提交而自动替换。
 
-| 文件 | 上版固定下载 | SHA-256 |
+| 文件 | 本版固定下载 | SHA-256 |
 | --- | --- | --- |
-| 桌面 JS | [v2026.12.31.2](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/63e0bb89e1f8811ead37ce9de4a2dd2dfe93fb6a/Clash_rules_desktop.js) | `cc8711f76e356fec286a4764aa0992507b070b3e73c287bffd02beac753361c9` |
-| Stash 覆写 | [v2026.12.31.2](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/63e0bb89e1f8811ead37ce9de4a2dd2dfe93fb6a/Stash-Universal.stoverride) | `fdb41011250592d630617300b33ce7df478c41f6725006e07c3a506d9599ecce` |
+| 桌面 JS | [v2026.12.31.3](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/e710f1bbd0b72a6b84c24bfaa673491a38e425bd/Clash_rules_desktop.js) | `792f7acda2c6d4156ab0c0bd87e016531eacb73a4e6e0da93547106b2bf11656` |
+| Stash 覆写 | [v2026.12.31.3](https://raw.githubusercontent.com/sixvable/proxy-rule-icons-png/e710f1bbd0b72a6b84c24bfaa673491a38e425bd/Stash-Universal.stoverride) | `5ed885ae63a6ee772eed597a15ea03e4f98a7e35893880bc8293bb672483a7f2` |
 
 更新时使用页首的最新版链接。回退时从[版本记录](https://github.com/sixvable/proxy-rule-icons-png/commits/main/VERSION)选择对应提交，按安装步骤替换同一版本的文件，或恢复自己的备份。固定链接锁定配置内容，上游在线规则数据仍按各自周期更新。
 
